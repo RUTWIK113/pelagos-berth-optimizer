@@ -1,0 +1,4 @@
+dataset_id,transfer_house_id,pier_zone,consumption_rate_uph
+101,TH_ALPHA,NORTH_QUAY,2400
+101,TH_BETA,CENTRAL_QUAY,3000
+101,TH_GAMMA,SOUTH_QUAY,3200

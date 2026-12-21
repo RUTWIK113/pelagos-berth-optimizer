@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pelagos Terminal — Round 1 Berth Optimization Console</title>
+  <style>
+    :root {
+      --bg: #f3f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-muted: #f1f5f9;
+      --border: #d0d9e4;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --blue: #0284c7;
+      --blue-dark: #0369a1;
+      --blue-tint: #eff8ff;
+      --green: #059669;
+      --green-tint: #ecfdf5;
+      --amber: #d97706;
+      --amber-tint: #fffbeb;
+      --red: #dc2626;
+      --red-tint: #fef2f2;
+      --mono: "Cascadia Mono", "Consolas", "Courier New", monospace;
+      --sans: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* TOP STICKY HEADER */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-top: 3px solid var(--blue);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .brand-title { font-size: 16px; font-weight: 700; color: var(--text); }
+    .brand-sub { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    button:hover { background: var(--surface-muted); border-color: var(--border-strong); }
+    button.primary { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
+    button.primary:hover { background: var(--blue-dark); }
+    button.check-btn { background: var(--green); border-color: #047857; color: #fff; }
+    button.check-btn:hover { background: #047857; }
+    button.sm { padding: 5px 11px; font-size: 11.5px; border-radius: 5px; }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 28px 48px 28px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 18px 22px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid #eef2f7;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text); }
+    .panel-subtitle { font-size: 12px; color: var(--muted); }
+
+    /* CASE SPEC SUMMARY STRIP (BORDERLESS METADATA ROW) */
+    .spec-strip {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #dde5ef;
+      padding: 4px 2px 10px 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .spec-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .spec-items strong { color: var(--text); }
+
+    .controls-drawer {
+      margin-top: 10px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      width: 100%;
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .controls-drawer.open { display: grid; }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .field input, .field select, table select {
+      width: 100%;
+      min-height: 34px;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-family: var(--mono);
+      font-size: 12px;
+      outline: none;
+    }
+    table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-radius: 4px; }
+    .field input:focus, .field select:focus, table select:focus { border-color: var(--blue); background: var(--surface); }
+
+    /* UNIFIED KPI METRIC STRIP (ONE CLEAN CARD INSTEAD OF 4 BOXES) */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+    @media (max-width: 960px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+
+    .kpi-box {
+      background: transparent;
+      border: none;
+      border-right: 1px solid #eef2f7;
+      border-top: 3px solid var(--blue);
+      padding: 14px 18px;
+    }
+    .kpi-box:last-child { border-right: none; }
+    .kpi-box.good { border-top-color: var(--green); }
+    .kpi-box.warn { border-top-color: var(--amber); }
+    .kpi-box.bad  { border-top-color: var(--red); }
+    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+    .kpi-value { font-size: 22px; font-weight: 700; font-family: var(--mono); margin-top: 3px; color: var(--text); }
+    .kpi-meta { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* CLEAN INLINE PIPELINE TRACKER (NO HEAVY NESTED BOXES) */
+    .pipeline-bar {
+      background: transparent;
+      border: none;
+      padding: 2px 2px 6px 2px;
+    }
+
+    .pipeline-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .stages-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 1100px) { .stages-row { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 650px) { .stages-row { grid-template-columns: repeat(2, 1fr); } }
+
+    .stage-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.72);
+    }
+    .stage-card.running { background: var(--blue-tint); border-color: #bae6fd; }
+    .stage-card.done { background: var(--green-tint); }
+    .stage-card.fail { background: var(--red-tint); }
+    .stage-icon { width: 20px; height: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .stage-title { font-size: 11px; font-weight: 700; color: var(--text); line-height: 1.25; }
+    .stage-detail { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .stage-card.done .stage-detail { color: #065f46; }
+    .stage-card.fail .stage-detail { color: #991b1b; }
+
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .spinner-svg { animation: spin 0.9s linear infinite; }
+
+    .log-console {
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 10px 14px;
+      height: 145px;
+      overflow-y: auto;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      display: none;
+    }
+    .log-console.open { display: block; }
+    .log-line { display: flex; gap: 8px; border-bottom: 1px solid #eef2f7; padding: 2px 0; }
+    .log-ts { color: var(--muted); flex-shrink: 0; }
+    .log-lvl-OK { color: var(--green); font-weight: 700; flex-shrink: 0; }
+    .log-lvl-INFO { color: var(--blue); font-weight: 700; flex-shrink: 0; }
+    .log-lvl-ERR { color: var(--red); font-weight: 700; flex-shrink: 0; }
+
+    /* CLEAN UNDERLINE TAB BAR (NO BOXED TAB STRIP) */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid #dde5ef;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      margin-bottom: -2px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .nav-tab:hover { background: rgba(255, 255, 255, 0.6); color: var(--text); border-color: transparent; }
+    .nav-tab.active { background: transparent; color: var(--blue-dark); border-bottom-color: var(--blue); }
+    .nav-pill { font-family: var(--mono); font-size: 10.5px; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: var(--text-secondary); }
+    .nav-tab.active .nav-pill { background: var(--blue-tint); color: var(--blue-dark); }
+
+    .tab-pane { display: none; gap: 16px; }
+    .tab-pane.active { display: grid; }
+
+    /* SUBMISSION PANEL & MOVE CARDS */
+    .submission-panel {
+      border: 1px solid #bae6fd;
+      border-top: 3px solid var(--blue);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 18px 22px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .cascade-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .move-card {
+      border: 1px solid #e2e8f0;
+      border-left: 3px solid var(--blue);
+      border-radius: 6px;
+      background: var(--surface-alt);
+      padding: 12px 14px;
+    }
+    .move-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .move-route { font-family: var(--mono); font-weight: 700; font-size: 12.5px; color: var(--text); }
+    .move-save { font-family: var(--mono); font-weight: 700; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--green-tint); border: 1px solid #a7f3d0; color: #065f46; }
+    .move-meta { font-size: 11.5px; color: var(--text-secondary); margin-bottom: 6px; }
+    .move-reason { font-size: 11.5px; color: var(--blue-dark); padding-top: 4px; border-top: 1px dashed #dbeafe; }
+
+    .two-col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
+    .equal-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 1100px) { .two-col, .equal-col { grid-template-columns: 1fr; } }
+
+    .svg-frame { background: #ffffff; border: 1px solid var(--border); border-radius: 2px; padding: 8px; overflow-x: auto; }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 11.5px; color: var(--text-secondary); }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; border: 1px solid rgba(15, 23, 42, 0.25); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border: 1px solid #e2e8f0; padding: 7px 9px; text-align: left; }
+    th { background: var(--surface-muted); color: var(--text-secondary); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    td { font-family: var(--mono); font-size: 11.5px; color: var(--text); }
+    td.prose { font-family: var(--sans); font-size: 12px; }
+    tr:hover td { background: #f8fafc; }
+    tfoot td { background: #eff8ff; font-weight: 700; border-top: 2px solid var(--blue-dark); }
+
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; font-family: var(--mono); border: 1px solid; text-transform: uppercase; white-space: nowrap; }
+    .tag-pass { color: var(--green); border-color: #a7f3d0; background: var(--green-tint); }
+    .tag-fail { color: var(--red); border-color: #fecaca; background: var(--red-tint); }
+    .tag-move { color: var(--blue-dark); border-color: #bae6fd; background: var(--blue-tint); }
+    .tag-lock { color: #b45309; border-color: #fde68a; background: var(--amber-tint); }
+    .tag-stay { color: var(--muted); border-color: #e2e8f0; background: var(--surface-alt); }
+
+    .check-list { display: grid; gap: 4px; }
+    .check-item { border: none; border-bottom: 1px solid #eef2f7; background: transparent; padding: 8px 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .check-item.fail { border-radius: 6px; border: 1px solid #fecaca; background: var(--red-tint); padding: 8px 10px; }
+    .check-item.pass { border-bottom: 1px solid #eef2f7; }
+    .check-left { display: flex; align-items: flex-start; gap: 8px; }
+    .violation-detail { color: var(--red); font-family: var(--mono); font-size: 11px; margin-top: 3px; }
+
+    .status-banner { font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-alt); }
+    .status-banner.pass { border-color: #a7f3d0; background: var(--green-tint); color: #065f46; }
+    .status-banner.fail { border-color: #fecaca; background: var(--red-tint); color: #991b1b; }
+
+    .waiver-card { border: none; border-radius: 5px; padding: 7px 10px; font-size: 11.5px; margin-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .waiver-card.resolved { background: var(--green-tint); }
+    .waiver-card.retained { background: var(--amber-tint); }
+
+    .compat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+    .compat-cell { border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 10px; font-size: 11.5px; background: var(--surface-alt); }
+    .compat-cell.current { border: 2px solid var(--blue); background: var(--blue-tint); }
+    .compat-cell.ok { border-left: 3px solid var(--green); background: #ffffff; }
+    .compat-cell.blocked { border-left: 3px solid #cbd5e1; opacity: 0.85; background: #f8fafc; }
+    .compat-cell.conflict { border-left: 3px solid var(--red); background: var(--red-tint); }
+
+    .tab-btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn { padding: 5px 11px; font-size: 11px; border-radius: 6px; background: var(--surface-alt); }
+    .tab-btn.active { background: var(--blue); border-color: var(--blue-dark); color: #ffffff; }
+
+    .callout-info { background: var(--blue-tint); border: none; border-left: 3px solid var(--blue); border-radius: 4px; padding: 10px 14px; font-size: 12px; color: #0c4a6e; }
+
+    /* SIMULATION CARDS */
+    .sim-vars-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; align-items: end; }
+    .model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+    .model-card { border: 1px solid #e2e8f0; border-radius: 8px; background: var(--surface-alt); padding: 11px 13px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.12s ease, box-shadow 0.12s ease; }
+    .model-card:hover { border-color: var(--border-strong); }
+    .model-card.selected { border: 1.5px solid var(--blue); background: #ffffff; box-shadow: 0 1px 4px rgba(2, 132, 199, 0.08); }
+    .model-card.running { border-color: var(--blue-dark); background: var(--blue-tint); }
+    .model-card.done { border-left: 4px solid var(--green); }
+    .model-card.fail { border-left: 4px solid var(--red); }
+    .model-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .model-score-badge { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 3px; background: #0f172a; color: #ffffff; flex-shrink: 0; }
+    .model-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+    .mtag { font-family: var(--mono); font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; border: 1px solid #e2e8f0; background: #ffffff; color: var(--text-secondary); }
+    .mtag.EXACT, .mtag.OPT-PROOF { color: var(--blue-dark); border-color: #7dd3fc; background: var(--blue-tint); }
+    .mtag.METAHEURISTIC, .mtag.HEURISTIC { color: #065f46; border-color: #6ee7b7; background: var(--green-tint); }
+    .mtag.UNCERTAINTY, .mtag.MIN-MAX { color: #92400e; border-color: #fcd34d; background: var(--amber-tint); }
+    .model-result-line { font-family: var(--mono); font-size: 11px; color: var(--text-secondary); border-top: 1px solid #e2e8f0; padding-top: 5px; display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <!-- CLEAN EVALUATOR TOP BAR -->
+  <div class="topbar">
+    <div>
+      <div class="brand-title">Pelagos Autonomous Marine Terminal — Round 1 Solution &amp; Verifier</div>
+      <div class="brand-sub" id="datasetHeader">Loading Dataset 101 telemetry...</div>
+    </div>
+    <div class="top-actions">
+      <button class="primary" onclick="runOptimization()">Run &amp; Verify Optimal</button>
+      <button class="check-btn" onclick="exportCSV()">Download Submission CSV</button>
+      <button onclick="exportSubmissionReport()">Download Report (.txt)</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- CLEAN CASE SPECIFICATION STRIP (ADVANCED SETTINGS COLLAPSED BY DEFAULT) -->
+    <div class="spec-strip">
+      <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div class="spec-items" id="specSummary">
+          <span>DATASET: <strong>101</strong></span>
+          <span>BUDGET: <strong id="dispK">K = 4</strong></span>
+          <span>CONFLICT WINDOW: <strong id="dispDt">&Delta;t = 15 min</strong></span>
+          <span>ENGINE: <strong id="dispAlg">Exact MILP (HiGHS)</strong></span>
+          <span>STATUS: <strong id="runStatusText" style="color:var(--green);">READY</strong></span>
+        </div>
+        <button class="sm" id="toggleRulesBtn" onclick="toggleRulesDrawer()">Adjust Rules / Parameters</button>
+      </div>
+      <div class="controls-drawer" id="rulesDrawer">
+        <div class="field">
+          <label for="algSelect">Solver View</label>
+          <select id="algSelect" onchange="onAlgorithmSelectChange()">
+            <option value="Exact MILP (HiGHS)">Exact MILP (HiGHS Optimal)</option>
+            <option value="Greedy (1-Move Best Improvement)">Greedy (1-Move Heuristic)</option>
+            <option value="GA + Local Search (Benchmark)">GA + Local Search</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="budgetK">Reassignment Budget (K)</label>
+          <input id="budgetK" type="number" min="0" max="20" value="4" />
+        </div>
+        <div class="field">
+          <label for="deltaT">Conflict Window (&Delta;t min)</label>
+          <input id="deltaT" type="number" min="0" max="120" value="15" />
+        </div>
+        <div class="field">
+          <label for="corridorMode">NONE Berth Corridor Rule</label>
+          <select id="corridorMode">
+            <option value="general_purpose_none">Option A: General-Purpose</option>
+            <option value="strict_certified_only">Option B: Uncertified (Strict)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="boundaryMode">Separation Boundary</label>
+          <select id="boundaryMode">
+            <option value="true">Strict &lt; &Delta;t (PS.pdf)</option>
+            <option value="false">Inclusive &le; &Delta;t</option>
+          </select>
+        </div>
+        <div class="field">
+          <button class="primary" style="width:100%; min-height:34px;" onclick="runOptimization()">Apply &amp; Re-Run</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 CORE ROUND-1 KPI CARDS -->
+    <div class="kpi-strip">
+      <div class="kpi-box" id="kpiFeasBox">
+        <div class="kpi-label">Feasibility &amp; Rule Check</div>
+        <div class="kpi-value" id="kpiFeas">—</div>
+        <div class="kpi-meta" id="kpiFeasMeta">Independent 9-rule audit</div>
+      </div>
+      <div class="kpi-box good">
+        <div class="kpi-label">Total Harbour Transit</div>
+        <div class="kpi-value" id="kpiTransit">—</div>
+        <div class="kpi-meta" id="kpiTransitMeta">Before vs After optimization</div>
+      </div>
+      <div class="kpi-box good">
+        <div class="kpi-label">Cumulative Savings</div>
+        <div class="kpi-value" id="kpiSavings">—</div>
+        <div class="kpi-meta" id="kpiSavingsMeta">Fleet transit reduction</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Berth Reassignments</div>
+        <div class="kpi-value" id="kpiMoves">—</div>
+        <div class="kpi-meta" id="kpiMovesMeta">Shift budget compliance</div>
+      </div>
+    </div>
+
+    <!-- COMPACT EXECUTION PIPELINE BAR -->
+    <div class="pipeline-bar">
+      <div class="pipeline-head">
+        <div>
+          <span class="panel-title">Live Execution Pipeline</span>
+          <span class="panel-subtitle" id="pipelineSummaryText" style="margin-left:8px; font-family:var(--mono);">INITIALIZING</span>
+        </div>
+        <button class="sm" id="toggleLogsBtn" onclick="toggleLogs()">Show Runtime Logs</button>
+      </div>
+      <div class="stages-row" id="stagesList"></div>
+      <div class="log-console" id="logConsole"></div>
+    </div>
+
+    <!-- 3 CLEAR WORKSPACE TABS -->
+    <div class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="solution" onclick="switchTab('solution')">
+        1. Round 1 Solution &amp; Harbour Map <span class="nav-pill" id="tabPillSolution">73 min &bull; 4 moves</span>
+      </button>
+      <button class="nav-tab" data-tab="verify" onclick="switchTab('verify')">
+        2. Rule Audit &amp; What-If Verifier <span class="nav-pill" id="tabPillAudit">9/9 PASS</span>
+      </button>
+      <button class="nav-tab" data-tab="simulate" onclick="switchTab('simulate')">
+        3. 10-Model Simulation &amp; Port Data <span class="nav-pill" id="tabPillSim">10 Models</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: ROUND 1 SOLUTION & HARBOUR MAP -->
+    <div class="tab-pane active" id="pane-solution">
+      <!-- FINAL SUBMISSION DELIVERABLE TABLE (IMMEDIATELY VISIBLE!) -->
+      <div class="submission-panel">
+        <div class="panel-header" style="border-bottom-color:#bae6fd;">
+          <div>
+            <span class="panel-title" style="color:var(--blue-dark);">Round 1 Final Deliverable — Revised Berthing Roster (Dataset 101)</span>
+            <span class="panel-subtitle" style="margin-left:8px;">Original vs Revised Berth &bull; Reassignment Count &bull; Total Transit Before &amp; After</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="primary sm" onclick="exportCSV()">Download Roster (.csv)</button>
+            <button class="check-btn sm" onclick="exportSubmissionReport()">Download Report (.txt)</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="finalSubmissionTable">
+            <thead>
+              <tr>
+                <th>Voyage ID</th>
+                <th>Route &amp; Hull</th>
+                <th>Class</th>
+                <th>Channel</th>
+                <th>Original Berth</th>
+                <th>Revised Berth</th>
+                <th>Reassigned?</th>
+                <th>Transit Before</th>
+                <th>Transit After</th>
+                <th>Savings</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+        <div class="callout-info" style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong>Python Deliverable:</strong> Self-contained code in <code>main.py</code> + <code>pelagos_optimizer/</code> (<code>scipy.optimize.milp</code> HiGHS, zero extra installs).
+          </div>
+          <div style="font-family:var(--mono); font-size:11px; background:#fff; border:1px solid #bae6fd; padding:3px 9px;">
+            CLI Execution: <strong>python main.py</strong> &nbsp;|&nbsp; Tests: <strong>python -m unittest discover -s tests</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- PLAIN-ENGLISH 4-MOVE SUMMARY -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <span class="panel-title">Why These Reassignments Work (4-Step Cascade)</span>
+            <span class="panel-subtitle" style="margin-left:8px;">Plain-English operational explanation for each berth change</span>
+          </div>
+          <span class="tag tag-move" id="cascadeCountTag">4 MOVES</span>
+        </div>
+        <div class="cascade-grid" id="cascadeCards"></div>
+      </div>
+
+      <!-- ILLUSTRATIVE HARBOUR MAP -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <span class="panel-title">Illustrative Harbour Waterfront Map</span>
+            <span class="panel-subtitle" style="margin-left:8px;">3 Piers &bull; 12 Berths &bull; Click any berth to inspect eligibility in Tab 2</span>
+          </div>
+          <div class="tab-btn-group">
+            <button class="tab-btn active" id="modeCascadeBtn" onclick="setSchematicMode('cascade')">Revised Roster</button>
+            <button class="tab-btn" id="modeBaselineBtn" onclick="setSchematicMode('baseline')">Baseline Roster</button>
+          </div>
+        </div>
+        <div class="svg-frame">
+          <svg id="harbourSvg" viewBox="0 0 1320 465" style="width:100%; height:auto; display:block;"></svg>
+        </div>
+        <div class="legend-row">
+          <div class="legend-item"><span class="swatch" style="background:#fef3c7; border-color:#d97706;"></span>LOCKED / MANDATORY</div>
+          <div class="legend-item"><span class="swatch" style="background:#e0f2fe; border-color:#0284c7;"></span>REASSIGNED Vessel</div>
+          <div class="legend-item"><span class="swatch" style="background:#f1f5f9; border-color:#64748b;"></span>UNCHANGED Vessel</div>
+          <div class="legend-item"><span class="swatch" style="background:#fee2e2; border-color:#dc2626;"></span>RULE VIOLATION</div>
+          <div class="legend-item"><span class="swatch" style="background:#ffffff; border:1px dashed #dc2626;"></span>Turning-Basin Conflict Pair</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: RULE AUDIT & WHAT-IF VERIFIER -->
+    <div class="tab-pane" id="pane-verify">
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <span class="panel-title">What-If Roster Tester (Edit Any Berth)</span>
+              <span class="panel-subtitle" style="margin-left:8px;">Try breaking a lock, budget, class, or &Delta;t conflict to test the verifier</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="check-btn sm" onclick="checkCurrentRoster()">Verify Edits</button>
+              <button class="sm" onclick="resetToOptimal()">Reset to Optimal</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table id="rosterTable">
+              <thead>
+                <tr>
+                  <th>Voyage</th>
+                  <th>Class / Corr</th>
+                  <th>Dep</th>
+                  <th>Base</th>
+                  <th>Revised Berth</th>
+                  <th>Time</th>
+                  <th>Delta</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Independent 9-Rule Compliance Audit</span>
+            <span class="panel-subtitle">Checked independently of solver</span>
+          </div>
+          <div id="auditBanner" class="status-banner">—</div>
+          <div id="checksList" class="check-list" style="margin-top:10px;"></div>
+          <div style="margin-top:14px; border-top:1px solid #e2e8f0; padding-top:10px;">
+            <div class="panel-title" style="font-size:11.5px; margin-bottom:4px;">Baseline Legacy Waivers (Resolved vs Retained)</div>
+            <div id="waiversArea"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEPARTURE TIMELINE & 12-BERTH INSPECTOR -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Outbound Departure Timeline &amp; &Delta;t Turning-Basin Arcs</span>
+          <span class="panel-subtitle">Green = Baseline conflict resolved &bull; Amber = Untouched pair waived &bull; Red = Active conflict</span>
+        </div>
+        <div class="svg-frame">
+          <svg id="timelineSvg" viewBox="0 0 920 315" style="width:100%; height:auto; display:block;"></svg>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <span class="panel-title">Voyage Berth Eligibility Inspector (All 12 Berths Explained)</span>
+            <span class="panel-subtitle" style="margin-left:8px;">Shows exact transit time and why each berth is Eligible or Blocked</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label for="inspectVoyageSel" style="font-size:11px; font-weight:700; color:var(--text-secondary);">VOYAGE:</label>
+            <select id="inspectVoyageSel" onchange="onInspectVoyageChange()" style="width:230px; min-height:30px; background:var(--surface-alt); border:1px solid var(--border); font-family:var(--mono); font-size:11.5px; padding:4px 8px;"></select>
+          </div>
+        </div>
+        <div id="inspectorSummary" class="callout-info"></div>
+        <div id="compatGrid" class="compat-grid"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: 10-MODEL SIMULATION & PORT DATA -->
+    <div class="tab-pane" id="pane-simulate">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <span class="panel-title">10-Model Simulation Controls</span>
+            <span class="panel-subtitle" style="margin-left:8px;">Compare Exact, Hybrid, Heuristic &amp; Robust models under different shift rules</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="sm" onclick="toggleHyperDrawer()">Solver Tuning</button>
+            <button class="primary" onclick="runSelectedSimulation()">Simulate Selected</button>
+            <button class="check-btn" onclick="selectPreset('all'); runSelectedSimulation();">Simulate All 10</button>
+          </div>
+        </div>
+        <div class="sim-vars-row">
+          <div class="field">
+            <label for="simBudgetK">Budget (K Moves)</label>
+            <input id="simBudgetK" type="number" min="0" max="20" value="4" onchange="syncSimToTop()" />
+          </div>
+          <div class="field">
+            <label for="simDeltaT">Conflict Window (&Delta;t min)</label>
+            <input id="simDeltaT" type="number" min="0" max="120" value="15" onchange="syncSimToTop()" />
+          </div>
+          <div class="field">
+            <label for="simUncertainty">Weather Uncertainty (&plusmn;%)</label>
+            <input id="simUncertainty" type="number" min="0" max="50" step="5" value="20" />
+          </div>
+        </div>
+        <div class="controls-drawer" id="hyperDrawer">
+          <div class="field"><label for="simSeed">Random Seed</label><input id="simSeed" type="number" min="1" max="99999" value="42" /></div>
+          <div class="field"><label for="simIterations">Iterations / Gens</label><input id="simIterations" type="number" min="10" max="300" value="60" /></div>
+          <div class="field"><label for="simPopSize">GA Pop Size</label><input id="simPopSize" type="number" min="10" max="150" value="35" /></div>
+          <div class="field"><label for="simSaTemp">SA Temp (T0)</label><input id="simSaTemp" type="number" min="1" max="200" value="25" /></div>
+          <div class="field"><label for="simTabuTenure">Tabu Tenure</label><input id="simTabuTenure" type="number" min="1" max="30" value="6" /></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <span class="panel-title">Select Models (0–100 Fit Scores &amp; Tags)</span>
+            <span class="panel-subtitle" id="simSelectionCount" style="margin-left:8px;">Loading catalog...</span>
+          </div>
+          <div class="tab-btn-group">
+            <button class="tab-btn" onclick="selectPreset('all')">All 10</button>
+            <button class="tab-btn" onclick="selectPreset('top5')">Top 5</button>
+            <button class="tab-btn" onclick="selectPreset('tier1')">Exact</button>
+            <button class="tab-btn" onclick="selectPreset('tier2')">Heuristics</button>
+            <button class="tab-btn" onclick="selectPreset('tier3')">Robust</button>
+            <button class="tab-btn" onclick="selectPreset('none')">Clear</button>
+          </div>
+        </div>
+        <div class="model-grid" id="modelSelectorGrid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Simulation Comparison Chart &amp; Leaderboard</span>
+          <span class="panel-subtitle" id="simStatusSummary">Click Simulate All 10 above to compare</span>
+        </div>
+        <div class="svg-frame" style="margin-bottom:14px;">
+          <svg id="simChartSvg" viewBox="0 0 1120 295" style="width:100%; height:auto; display:block;"></svg>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="simResultsTable">
+            <thead>
+              <tr>
+                <th>Score</th>
+                <th>Model &amp; Tags</th>
+                <th>Status</th>
+                <th>Audit</th>
+                <th>Det. Transit</th>
+                <th>Sim Mean / Worst</th>
+                <th>Moves</th>
+                <th>Runtime</th>
+                <th>Inspect</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RAW PORT MATRICES (REFERENCE DATA) -->
+      <div class="equal-col">
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Reference: 12-Berth Directory</span></div>
+          <div style="overflow-x:auto;">
+            <table id="berthDirectoryTable">
+              <thead><tr><th>Berth</th><th>Pier</th><th>Classes</th><th>Corridors</th><th>Conflicts</th><th>Mand</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Reference: Berth-to-Channel Transit (min)</span></div>
+          <div style="overflow-x:auto;">
+            <table id="transitMatrixTable">
+              <thead><tr><th>Berth</th><th>CH_NORTH</th><th>CH_EAST</th><th>CH_SOUTH</th><th>Voyage</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STAGE_DEFS = [
+      { id: "load", title: "1. Load CSVs" },
+      { id: "audit", title: "2. Baseline Audit" },
+      { id: "greedy", title: "3. Greedy" },
+      { id: "ga", title: "4. GA + LS" },
+      { id: "milp", title: "5. Exact MILP" },
+      { id: "verify", title: "6. 9-Rule Check" },
+    ];
+
+    const UI_MODEL_IDS = new Set([
+      "milp", "cpsat", "hybrid_alns", "alns", "greedy",
+      "tabu", "ga_ls", "sa", "hill_climbing", "robust",
+    ]);
+
+    let STATE = {
+      dataset: null,
+      baseline_audit: null,
+      results: [],
+      selectedAlgorithm: "Exact MILP (HiGHS)",
+      activeAssignments: {},
+      activeVerification: null,
+      schematicMode: "cascade",
+      inspectedVoyageId: null,
+      logsOpen: false,
+      stages: {},
+      logs: [],
+      eventSource: null,
+      catalog: [],
+      selectedModels: new Set(["milp", "cpsat", "hybrid_alns", "alns", "greedy", "tabu", "ga_ls", "sa", "hill_climbing", "robust"]),
+      simStatuses: {},
+      simResults: [],
+      simEventSource: null,
+    };
+
+    function statusIconSvg(status) {
+      if (status === "done") {
+        return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#059669"></circle><path d="M6 10.3 L8.7 13 L14.2 7.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="square"></path></svg>`;
+      }
+      if (status === "running") {
+        return `<svg class="spinner-svg" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#bae6fd" stroke-width="2.5"></circle><path d="M10 2 A8 8 0 0 1 18 10" fill="none" stroke="#0284c7" stroke-width="2.5"></path></svg>`;
+      }
+      if (status === "fail") {
+        return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#dc2626"></circle><path d="M6.8 6.8 L13.2 13.2 M13.2 6.8 L6.8 13.2" fill="none" stroke="#ffffff" stroke-width="2"></path></svg>`;
+      }
+      return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#cbd5e1" stroke-width="2"></circle></svg>`;
+    }
+
+    function toggleRulesDrawer() {
+      const el = document.getElementById("rulesDrawer");
+      el.classList.toggle("open");
+      document.getElementById("toggleRulesBtn").textContent = el.classList.contains("open") ? "Hide Parameters" : "Adjust Rules / Parameters";
+    }
+
+    function toggleHyperDrawer() {
+      document.getElementById("hyperDrawer").classList.toggle("open");
+    }
+
+    function toggleLogs() {
+      STATE.logsOpen = !STATE.logsOpen;
+      document.getElementById("logConsole").classList.toggle("open", STATE.logsOpen);
+      document.getElementById("toggleLogsBtn").textContent = STATE.logsOpen ? "Hide Runtime Logs" : "Show Runtime Logs";
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".nav-tab").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === `pane-${tabName}`));
+    }
+
+    function resetStages(statusText = "Waiting") {
+      STAGE_DEFS.forEach(s => { STATE.stages[s.id] = { status: "pending", detail: statusText }; });
+      renderPipeline();
+    }
+
+    function appendLog(ts, level, message) {
+      STATE.logs.push({ ts, level, message });
+      if (STATE.logs.length > 100) STATE.logs.shift();
+      const box = document.getElementById("logConsole");
+      box.innerHTML = STATE.logs.map(l => `<div class="log-line"><span class="log-ts">[${l.ts}]</span><span class="log-lvl-${l.level}">[${l.level}]</span><span>${l.message}</span></div>`).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function nowTs() { return new Date().toTimeString().slice(0, 8); }
+
+    function renderPipeline() {
+      const container = document.getElementById("stagesList");
+      container.innerHTML = STAGE_DEFS.map(s => {
+        const st = STATE.stages[s.id] || { status: "pending", detail: "Waiting" };
+        return `<div class="stage-card ${st.status}"><div class="stage-icon">${statusIconSvg(st.status)}</div><div><div class="stage-title">${s.title}</div><div class="stage-detail">${st.detail}</div></div></div>`;
+      }).join("");
+    }
+
+    function currentParams() {
+      const kRaw = parseInt(document.getElementById("budgetK").value, 10);
+      const dtRaw = parseInt(document.getElementById("deltaT").value, 10);
+      const kVal = Number.isFinite(kRaw) && kRaw >= 0 ? kRaw : 0;
+      const dtVal = Number.isFinite(dtRaw) && dtRaw >= 0 ? dtRaw : 0;
+      document.getElementById("budgetK").value = String(kVal);
+      document.getElementById("deltaT").value = String(dtVal);
+      document.getElementById("dispK").textContent = `K = ${kVal}`;
+      document.getElementById("dispDt").textContent = `\u0394t = ${dtVal} min`;
+      return {
+        budget_k: kVal,
+        delta_t: dtVal,
+        corridor_mode: document.getElementById("corridorMode").value,
+        strict_lt: document.getElementById("boundaryMode").value === "true",
+      };
+    }
+
+    function runOptimization() {
+      if (STATE.eventSource) { STATE.eventSource.close(); STATE.eventSource = null; }
+      const p = currentParams();
+      resetStages("Queued");
+      STATE.logs = [];
+      document.getElementById("runStatusText").textContent = "RUNNING...";
+      document.getElementById("pipelineSummaryText").textContent = "STREAMING LIVE...";
+
+      const qs = new URLSearchParams({
+        budget_k: String(p.budget_k), delta_t: String(p.delta_t),
+        corridor_mode: p.corridor_mode, strict_lt: String(p.strict_lt),
+      });
+      const es = new EventSource(`/api/run_stream?${qs.toString()}`);
+      STATE.eventSource = es;
+
+      es.addEventListener("stage", evt => {
+        const d = JSON.parse(evt.data);
+        STATE.stages[d.id] = { status: d.status, detail: d.detail };
+        renderPipeline();
+      });
+      es.addEventListener("log", evt => {
+        const d = JSON.parse(evt.data);
+        appendLog(d.ts, d.level, d.message);
+      });
+      es.addEventListener("complete", evt => {
+        const data = JSON.parse(evt.data);
+        es.close();
+        STATE.eventSource = null;
+        document.getElementById("pipelineSummaryText").textContent = "ALL 6 STAGES COMPLETED";
+        applyServerData(data);
+      });
+      es.addEventListener("error", () => {
+        document.getElementById("runStatusText").textContent = "ERROR";
+        es.close();
+        STATE.eventSource = null;
+      });
+    }
+
+    function applyServerData(data) {
+      STATE.dataset = data.dataset;
+      STATE.baseline_audit = data.baseline_audit;
+      STATE.results = data.results || [];
+      const totalCargo = STATE.dataset.voyage_order.reduce((a, vid) => a + STATE.dataset.voyages[vid].cargo_units, 0);
+      document.getElementById("datasetHeader").textContent =
+        `DATASET ${STATE.dataset.dataset_id} | ${STATE.dataset.voyage_order.length} VOYAGES (${totalCargo.toLocaleString()} CARGO UNITS) | ${STATE.dataset.berth_order.length} BERTHS | BASELINE = ${STATE.baseline_audit.baseline_transit_time} MIN`;
+
+      const chosen = findSelectedResult();
+      if (chosen) {
+        STATE.activeAssignments = { ...chosen.assignments };
+        STATE.activeVerification = chosen.verification;
+        document.getElementById("dispAlg").textContent = chosen.algorithm;
+      }
+      if (!STATE.inspectedVoyageId || !STATE.dataset.voyages[STATE.inspectedVoyageId]) {
+        const moved = STATE.dataset.voyage_order.find(vid => STATE.activeAssignments[vid] !== STATE.dataset.voyages[vid].baseline_berth_id);
+        STATE.inspectedVoyageId = moved || STATE.dataset.voyage_order[0];
+      }
+      document.getElementById("runStatusText").textContent = "VERIFIED";
+      renderAll();
+    }
+
+    function findSelectedResult() {
+      const target = document.getElementById("algSelect").value;
+      STATE.selectedAlgorithm = target;
+      return STATE.results.find(r => r.algorithm === target) || STATE.results[STATE.results.length - 1];
+    }
+
+    function onAlgorithmSelectChange() {
+      const chosen = findSelectedResult();
+      if (chosen) {
+        STATE.activeAssignments = { ...chosen.assignments };
+        STATE.activeVerification = chosen.verification;
+        document.getElementById("dispAlg").textContent = chosen.algorithm;
+        renderAll();
+      }
+    }
+
+    function resetToOptimal() {
+      const milp = STATE.results.find(r => r.algorithm.includes("MILP")) || STATE.results[STATE.results.length - 1];
+      if (milp) {
+        document.getElementById("algSelect").value = milp.algorithm;
+        STATE.selectedAlgorithm = milp.algorithm;
+        STATE.activeAssignments = { ...milp.assignments };
+        STATE.activeVerification = milp.verification;
+        document.getElementById("dispAlg").textContent = milp.algorithm;
+        document.getElementById("runStatusText").textContent = "VERIFIED (OPTIMAL)";
+        if (STATE.stages.verify) { STATE.stages.verify = { status: "done", detail: "PASS (9/9)" }; renderPipeline(); }
+        renderAll();
+      }
+    }
+
+    async function checkCurrentRoster() {
+      const p = currentParams();
+      STATE.stages.verify = { status: "running", detail: "Checking..." };
+      renderPipeline();
+      const resp = await fetch("/api/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          assignments: STATE.activeAssignments,
+          budget_k: p.budget_k, delta_t: p.delta_t, corridor_mode: p.corridor_mode, strict_lt: p.strict_lt,
+        }),
+      });
+      const data = await resp.json();
+      STATE.activeVerification = data.verification;
+      const v = data.verification;
+      const passedCnt = v.checks.filter(c => c.passed).length;
+      STATE.stages.verify = { status: v.is_feasible ? "done" : "fail", detail: `${v.is_feasible ? "PASS" : "FAIL"} (${passedCnt}/${v.checks.length})` };
+      document.getElementById("runStatusText").textContent = v.is_feasible ? "CHECK PASSED" : "VIOLATION DETECTED";
+      appendLog(nowTs(), v.is_feasible ? "OK" : "ERR", `Manual check ${v.is_feasible ? "PASSED" : "FAILED"} (${passedCnt}/${v.checks.length} rules).`);
+      renderPipeline();
+      renderAll();
+    }
+
+    function setSchematicMode(mode) {
+      STATE.schematicMode = mode;
+      document.getElementById("modeCascadeBtn").classList.toggle("active", mode === "cascade");
+      document.getElementById("modeBaselineBtn").classList.toggle("active", mode === "baseline");
+      renderHarbourSvg();
+    }
+
+    function selectVoyageForInspection(vid, jumpToTab2 = false) {
+      STATE.inspectedVoyageId = vid;
+      const sel = document.getElementById("inspectVoyageSel");
+      if (sel) sel.value = vid;
+      renderVoyageInspector();
+      renderHarbourSvg();
+      if (jumpToTab2) switchTab("verify");
+    }
+
+    function onInspectVoyageChange() {
+      STATE.inspectedVoyageId = document.getElementById("inspectVoyageSel").value;
+      renderVoyageInspector();
+      renderHarbourSvg();
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderFinalSubmissionPanel();
+      renderCascadeCards();
+      renderHarbourSvg();
+      renderRosterTable();
+      renderAuditPanel();
+      renderTimelineSvg();
+      renderVoyageInspector();
+      renderMatrices();
+    }
+
+    function renderKpis() {
+      const v = STATE.activeVerification;
+      if (!v) return;
+      const passedCnt = v.checks.filter(c => c.passed).length;
+      const feasBox = document.getElementById("kpiFeasBox");
+      feasBox.className = "kpi-box " + (v.is_feasible ? "good" : "bad");
+      document.getElementById("kpiFeas").textContent = v.is_feasible ? "PASS (VALID)" : "FAIL (INVALID)";
+      document.getElementById("kpiFeasMeta").textContent = `${passedCnt} of ${v.checks.length} operational rules satisfied`;
+
+      document.getElementById("kpiTransit").textContent = v.total_transit_time >= 0 ? `${v.baseline_transit_time}m \u2192 ${v.total_transit_time}m` : "INVALID";
+      document.getElementById("kpiTransitMeta").textContent = `Before: ${v.baseline_transit_time} min | After: ${v.total_transit_time} min`;
+
+      document.getElementById("kpiSavings").textContent = `${v.savings_min >= 0 ? "-" : "+"}${Math.abs(v.savings_min)} min`;
+      document.getElementById("kpiSavingsMeta").textContent = `${v.savings_pct}% harbour transit reduction`;
+
+      document.getElementById("kpiMoves").textContent = `${v.reassignments_used} / ${v.budget_k}`;
+      document.getElementById("kpiMovesMeta").textContent = v.reassignments_used <= v.budget_k ? "Compliant with shift budget K" : "EXCEEDS BUDGET K";
+
+      document.getElementById("tabPillSolution").textContent = `${v.total_transit_time >= 0 ? v.total_transit_time + "m" : "ERR"} \u2022 ${v.reassignments_used} moves`;
+      document.getElementById("tabPillAudit").textContent = v.is_feasible ? `${passedCnt}/${v.checks.length} PASS` : `${passedCnt}/${v.checks.length} FAIL`;
+    }
+
+    function renderFinalSubmissionPanel() {
+      const ds = STATE.dataset, v = STATE.activeVerification;
+      if (!ds || !v) return;
+      const tbody = document.querySelector("#finalSubmissionTable tbody");
+      tbody.innerHTML = ds.voyage_order.map(vid => {
+        const voy = ds.voyages[vid];
+        const origB = voy.baseline_berth_id, revB = STATE.activeAssignments[vid];
+        const moved = revB !== origB;
+        const tOld = ds.transit_times[`${origB}|${voy.assigned_channel}`];
+        const tNew = ds.transit_times[`${revB}|${voy.assigned_channel}`];
+        const saved = tNew >= 0 ? (tOld - tNew) : null;
+        const badge = voy.locked_berth_id
+          ? `<span class="tag tag-lock">NO (LOCKED)</span>`
+          : (moved ? `<span class="tag tag-move">YES</span>` : `<span class="tag tag-stay">NO</span>`);
+        return `<tr>
+          <td><strong>${vid}</strong></td>
+          <td class="prose">${voy.origin_port}&rarr;${voy.destination_port} <span style="color:var(--muted); font-family:var(--mono);">(${voy.hull_id})</span></td>
+          <td>${voy.vessel_class}</td>
+          <td>${voy.assigned_channel}</td>
+          <td>${origB}</td>
+          <td><strong>${revB}</strong></td>
+          <td>${badge}</td>
+          <td>${tOld} min</td>
+          <td>${tNew >= 0 ? tNew + " min" : "BARRED"}</td>
+          <td style="font-weight:700; color:${saved > 0 ? "var(--green)" : (saved < 0 ? "var(--amber)" : "var(--muted)")};">
+            ${saved !== null ? (saved > 0 ? "-" + saved : (saved < 0 ? "+" + Math.abs(saved) : "0")) + " min" : "ERR"}
+          </td>
+        </tr>`;
+      }).join("");
+
+      document.querySelector("#finalSubmissionTable tfoot").innerHTML = `<tr>
+        <td colspan="4">TOTAL / ROUND 1 SUMMARY (${ds.voyage_order.length} Voyages)</td>
+        <td>Baseline</td>
+        <td>${STATE.selectedAlgorithm}</td>
+        <td>${v.reassignments_used} / ${v.budget_k} Reassignments</td>
+        <td>${v.baseline_transit_time} min</td>
+        <td>${v.total_transit_time >= 0 ? v.total_transit_time + " min" : "INVALID"}</td>
+        <td style="color:${v.savings_min >= 0 ? "var(--green)" : "var(--red)"};">${v.savings_min >= 0 ? "-" : "+"}${Math.abs(v.savings_min)} min (${v.savings_pct}%)</td>
+      </tr>`;
+    }
+
+    function renderCascadeCards() {
+      const ds = STATE.dataset;
+      if (!ds) return;
+      const grid = document.getElementById("cascadeCards");
+      const p = currentParams();
+      const moved = ds.voyage_order.filter(vid => STATE.activeAssignments[vid] !== ds.voyages[vid].baseline_berth_id);
+      document.getElementById("cascadeCountTag").textContent = `${moved.length} MOVE${moved.length === 1 ? "" : "S"}`;
+      if (moved.length === 0) {
+        grid.innerHTML = `<div class="callout-info" style="grid-column:1/-1;">No reassignments active — showing baseline berthing roster (${STATE.baseline_audit.baseline_transit_time} min).</div>`;
+        return;
+      }
+      grid.innerHTML = "";
+      moved.forEach((vid, idx) => {
+        const v = ds.voyages[vid], oldB = ds.berths[v.baseline_berth_id], newBid = STATE.activeAssignments[vid], newB = ds.berths[newBid];
+        const tOld = ds.transit_times[`${oldB.berth_id}|${v.assigned_channel}`], tNew = ds.transit_times[`${newBid}|${v.assigned_channel}`];
+        const saved = tOld - tNew;
+        const reasons = [];
+        if (v.trade_corridor !== "NONE" && oldB.designated_corridors.length && !oldB.designated_corridors.includes(v.trade_corridor)) {
+          reasons.push(`Fixes ${v.trade_corridor} corridor mismatch at ${oldB.berth_id}`);
+        }
+        ds.voyage_order.forEach(oid => {
+          if (oid === vid) return;
+          const ov = ds.voyages[oid], diff = Math.abs(v.depart_min_from_00 - ov.depart_min_from_00);
+          if ((p.strict_lt ? diff < p.delta_t : diff <= p.delta_t) && oldB.conflicting_berths.includes(ov.baseline_berth_id)) {
+            reasons.push(`Clears ${diff}m conflict w/ ${oid} (${ov.baseline_berth_id})`);
+          }
+        });
+        const successor = moved.find(otherVid => STATE.activeAssignments[otherVid] === oldB.berth_id);
+        if (successor) reasons.push(`Frees ${oldB.berth_id} for ${successor}`);
+        if (newB.designated_corridors.includes(v.trade_corridor)) reasons.push(`Matches ${v.trade_corridor} berth ${newBid}`);
+        if (!reasons.length) reasons.push(`Shorter transit to ${v.assigned_channel}`);
+
+        const card = document.createElement("div");
+        card.className = "move-card";
+        card.innerHTML = `
+          <div class="move-card-head">
+            <div class="move-route">MOVE ${idx + 1}: ${vid} &nbsp; ${oldB.berth_id} &rarr; ${newBid}</div>
+            <div class="move-save">${saved >= 0 ? "-" + saved : "+" + Math.abs(saved)}m (${tOld}m&rarr;${tNew}m)</div>
+          </div>
+          <div class="move-meta"><strong>${v.destination_port}</strong> (${v.trade_corridor}) &bull; ${v.hull_id} (${v.vessel_class}) &bull; Dep ${v.scheduled_departure}</div>
+          <div class="move-reason">${reasons.join(" &bull; ")}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function svgEl(tag, attrs = {}, textContent = null) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, val] of Object.entries(attrs)) el.setAttribute(k, String(val));
+      if (textContent !== null) el.textContent = textContent;
+      return el;
+    }
+
+    function renderHarbourSvg() {
+      const svg = document.getElementById("harbourSvg");
+      svg.innerHTML = "";
+      const ds = STATE.dataset;
+      if (!ds) return;
+      const shownAssign = {};
+      ds.voyage_order.forEach(vid => {
+        shownAssign[vid] = STATE.schematicMode === "baseline" ? ds.voyages[vid].baseline_berth_id : STATE.activeAssignments[vid];
+      });
+
+      const pierMap = new Map();
+      ds.berth_order.forEach(bid => {
+        const b = ds.berths[bid];
+        if (!pierMap.has(b.pier_sector)) pierMap.set(b.pier_sector, []);
+        pierMap.get(b.pier_sector).push(bid);
+      });
+      const maxB = Math.max(1, ...Array.from(pierMap.values()).map(a => a.length));
+      const piers = Array.from(pierMap.entries()).map(([sector, bList], idx) => ({
+        label: `${sector.replace(/_/g, " ")} (Primary: ${ds.berths[bList[0]].primary_channel})`,
+        x: 24, y: 22 + idx * 148, berths: bList,
+      }));
+      const chIds = Array.from(new Set(ds.voyage_order.map(vid => ds.voyages[vid].assigned_channel)));
+      const pal = [{ color: "#0284c7", bg: "#eff8ff" }, { color: "#059669", bg: "#ecfdf5" }, { color: "#4f46e5", bg: "#eef2ff" }, { color: "#b45309", bg: "#fffbeb" }];
+      const channels = chIds.map((id, i) => ({ id, y: 58 + i * 116, ...pal[i % pal.length] }));
+
+      const pierW = Math.max(1006, maxB * 250 + 6);
+      const totalH = Math.max(446, piers.length * 148 + 16, channels.length * 116 + 40);
+      svg.setAttribute("viewBox", `0 0 ${pierW + 314} ${totalH + 20}`);
+
+      svg.appendChild(svgEl("rect", { x: 12, y: 10, width: pierW + 24, height: totalH, fill: "#f8fafc", stroke: "#cbd5e1", "stroke-width": 1 }));
+      svg.appendChild(svgEl("rect", { x: pierW + 48, y: 10, width: 254, height: totalH, fill: "#f8fafc", stroke: "#cbd5e1", "stroke-width": 1 }));
+      svg.appendChild(svgEl("text", { x: pierW + 62, y: 32, fill: "#334155", "font-family": "sans-serif", "font-size": 11, "font-weight": "bold" }, "DEPARTURE CHANNELS"));
+
+      channels.forEach(ch => {
+        const chV = ds.voyage_order.filter(vid => ds.voyages[vid].assigned_channel === ch.id);
+        const chM = chV.reduce((a, vid) => a + Math.max(0, ds.transit_times[`${shownAssign[vid]}|${ch.id}`]), 0);
+        svg.appendChild(svgEl("rect", { x: pierW + 62, y: ch.y - 12, width: 226, height: 78, fill: ch.bg, stroke: ch.color, "stroke-width": 1.5 }));
+        svg.appendChild(svgEl("text", { x: pierW + 74, y: ch.y + 9, fill: ch.color, "font-family": "monospace", "font-size": 13, "font-weight": "bold" }, ch.id));
+        svg.appendChild(svgEl("text", { x: pierW + 74, y: ch.y + 28, fill: "#0f172a", "font-family": "monospace", "font-size": 11, "font-weight": "bold" }, `${chV.length} voyages | ${chM} min`));
+        svg.appendChild(svgEl("text", { x: pierW + 74, y: ch.y + 47, fill: "#475569", "font-family": "monospace", "font-size": 9.5 }, chV.map(v => v.replace(/^\d+_/, "")).join(", ")));
+      });
+
+      const occupants = {};
+      ds.berth_order.forEach(bid => occupants[bid] = []);
+      ds.voyage_order.forEach(vid => { if (occupants[shownAssign[vid]]) occupants[shownAssign[vid]].push(vid); });
+
+      piers.forEach(p => {
+        svg.appendChild(svgEl("rect", { x: p.x - 6, y: p.y - 6, width: p.berths.length * 250 + 6, height: 132, fill: "#ffffff", stroke: "#cbd5e1", "stroke-width": 1 }));
+        svg.appendChild(svgEl("text", { x: p.x + 2, y: p.y + 10, fill: "#334155", "font-family": "sans-serif", "font-size": 11, "font-weight": "bold" }, p.label));
+        p.berths.forEach((bid, idx) => {
+          const b = ds.berths[bid];
+          const bx = p.x + idx * 250, by = p.y + 20, bw = 232, bh = 96;
+          if (idx < p.berths.length - 1 && b.conflicting_berths.includes(p.berths[idx + 1])) {
+            svg.appendChild(svgEl("line", { x1: bx + bw, y1: by + bh / 2, x2: bx + 250, y2: by + bh / 2, stroke: "#dc2626", "stroke-width": 1.6, "stroke-dasharray": "3,3" }));
+          }
+          const occs = occupants[bid] || [];
+          const hasV = occs.length > 1 || (b.mandatory_occupancy && occs.length === 0);
+          const strokeCol = hasV ? "#dc2626" : (b.mandatory_occupancy ? "#d97706" : "#94a3b8");
+          const g = svgEl("g", { style: "cursor:pointer;" });
+          if (occs.length > 0) g.addEventListener("click", () => selectVoyageForInspection(occs[0], true));
+          g.appendChild(svgEl("rect", { x: bx, y: by, width: bw, height: bh, fill: "#ffffff", stroke: strokeCol, "stroke-width": hasV || b.mandatory_occupancy ? 2 : 1 }));
+          const corrTxt = b.designated_corridors.length ? b.designated_corridors.join("|") : "GENERAL";
+          g.appendChild(svgEl("text", { x: bx + 8, y: by + 16, fill: "#0f172a", "font-family": "monospace", "font-size": 12, "font-weight": "bold" }, bid));
+          g.appendChild(svgEl("text", { x: bx + 42, y: by + 16, fill: "#64748b", "font-family": "monospace", "font-size": 10 }, corrTxt));
+          if (b.mandatory_occupancy) {
+            g.appendChild(svgEl("rect", { x: bx + bw - 68, y: by + 4, width: 62, height: 15, fill: "#fef3c7", stroke: "#d97706", "stroke-width": 1 }));
+            g.appendChild(svgEl("text", { x: bx + bw - 63, y: by + 15, fill: "#b45309", "font-family": "monospace", "font-size": 9, "font-weight": "bold" }, "MANDATORY"));
+          }
+          g.appendChild(svgEl("text", { x: bx + 8, y: by + bh - 6, fill: "#64748b", "font-family": "monospace", "font-size": 8.8 }, b.allowed_vessel_classes.join(" | ")));
+          if (occs.length === 0) {
+            const leftBy = ds.voyage_order.find(vid => ds.voyages[vid].baseline_berth_id === bid && shownAssign[vid] !== bid);
+            g.appendChild(svgEl("text", { x: bx + 14, y: by + 54, fill: "#94a3b8", "font-family": "monospace", "font-size": 10 }, leftBy ? `[ VACATED BY ${leftBy} ]` : "[ IDLE BERTH ]"));
+          } else {
+            occs.forEach((vid, oIdx) => {
+              const v = ds.voyages[vid], isMoved = shownAssign[vid] !== v.baseline_berth_id, isLocked = Boolean(v.locked_berth_id);
+              const tVal = ds.transit_times[`${bid}|${v.assigned_channel}`], tBase = ds.transit_times[`${v.baseline_berth_id}|${v.assigned_channel}`];
+              let fillCol = "#f1f5f9", borderCol = "#64748b", subCol = "#334155";
+              if (isLocked) { fillCol = "#fef3c7"; borderCol = "#d97706"; subCol = "#92400e"; }
+              else if (isMoved) { fillCol = "#e0f2fe"; borderCol = "#0284c7"; subCol = "#0369a1"; }
+              if (occs.length > 1) { fillCol = "#fee2e2"; borderCol = "#dc2626"; subCol = "#991b1b"; }
+              const vy = by + 23 + oIdx * 26, vh = occs.length > 1 ? 24 : 50;
+              g.appendChild(svgEl("rect", { x: bx + 8, y: vy, width: bw - 16, height: vh, fill: fillCol, stroke: borderCol, "stroke-width": 1.5 }));
+              g.appendChild(svgEl("text", { x: bx + 13, y: vy + 15, fill: "#0f172a", "font-family": "monospace", "font-size": 10.5, "font-weight": "bold" }, `${vid} -> ${v.destination_port}`));
+              if (occs.length === 1) {
+                g.appendChild(svgEl("text", { x: bx + 13, y: vy + 29, fill: "#475569", "font-family": "monospace", "font-size": 9.3 }, `${v.vessel_class} | ${v.scheduled_departure} | ${v.assigned_channel}`));
+                const note = isLocked ? `LOCKED AT ${bid} (${tVal}m)` : (isMoved ? `MOVED ${v.baseline_berth_id}->${bid} (${tBase}m -> ${tVal}m)` : `UNCHANGED AT ${bid} (${tVal}m)`);
+                g.appendChild(svgEl("text", { x: bx + 13, y: vy + 43, fill: subCol, "font-family": "monospace", "font-size": 9.3, "font-weight": "bold" }, note));
+              }
+            });
+          }
+          svg.appendChild(g);
+        });
+      });
+    }
+
+    function renderRosterTable() {
+      const ds = STATE.dataset;
+      if (!ds) return;
+      document.querySelector("#rosterTable tbody").innerHTML = ds.voyage_order.map(vid => {
+        const v = ds.voyages[vid], revBid = STATE.activeAssignments[vid];
+        const tBase = ds.transit_times[`${v.baseline_berth_id}|${v.assigned_channel}`], tRev = ds.transit_times[`${revBid}|${v.assigned_channel}`];
+        const delta = tRev >= 0 ? (tRev - tBase) : "ERR";
+        const tagHtml = v.locked_berth_id
+          ? (revBid === v.locked_berth_id ? `<span class="tag tag-lock">LOCKED</span>` : `<span class="tag tag-fail">LOCK BREACH</span>`)
+          : (revBid !== v.baseline_berth_id ? `<span class="tag tag-move">REASSIGNED</span>` : `<span class="tag tag-stay">UNCHANGED</span>`);
+        const opts = ds.berth_order.map(bid => {
+          const tOpt = ds.transit_times[`${bid}|${v.assigned_channel}`];
+          return `<option value="${bid}" ${bid === revBid ? "selected" : ""}>${tOpt < 0 ? `${bid} (BARRED)` : `${bid} (${tOpt}m)`}</option>`;
+        }).join("");
+        return `<tr>
+          <td><strong>${vid}</strong></td>
+          <td>${v.vessel_class}<br/><span style="color:var(--muted); font-size:10px;">${v.trade_corridor} &bull; ${v.assigned_channel}</span></td>
+          <td>${v.scheduled_departure}</td>
+          <td>${v.baseline_berth_id} (${tBase}m)</td>
+          <td><select data-vid="${vid}" onchange="onBerthDropdownChange(this)">${opts}</select></td>
+          <td>${tRev >= 0 ? tRev + "m" : "BARRED"}</td>
+          <td style="font-weight:700; color:${typeof delta === "number" && delta < 0 ? "#059669" : (typeof delta === "number" && delta > 0 ? "#d97706" : "#64748b")}">
+            ${typeof delta === "number" ? (delta > 0 ? "+" + delta : delta) + "m" : "ERR"}
+          </td>
+          <td>${tagHtml}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function onBerthDropdownChange(sel) {
+      STATE.activeAssignments[sel.getAttribute("data-vid")] = sel.value;
+      checkCurrentRoster();
+    }
+
+    function renderAuditPanel() {
+      const v = STATE.activeVerification, ba = STATE.baseline_audit;
+      if (!v || !ba) return;
+      const banner = document.getElementById("auditBanner");
+      banner.className = "status-banner " + (v.is_feasible ? "pass" : "fail");
+      banner.textContent = v.is_feasible
+        ? `VERDICT: VALID & COMPLIANT — ${v.total_transit_time} min (${v.reassignments_used}/${v.budget_k} moves)`
+        : `VERDICT: INFEASIBLE — See failed checks below`;
+
+      document.getElementById("checksList").innerHTML = v.checks.map(c => {
+        const violHtml = c.violations.length ? `<div class="violation-detail">${c.violations.map(x => "&bull; " + x).join("<br/>")}</div>` : "";
+        return `<div class="check-item ${c.passed ? "pass" : "fail"}">
+          <div class="check-left"><div style="margin-top:1px;">${statusIconSvg(c.passed ? "done" : "fail")}</div>
+          <div><div style="font-weight:700;">${c.rule_name}</div><div style="font-size:11px; color:var(--muted);">${c.details}</div>${violHtml}</div></div>
+          <span class="tag ${c.passed ? "tag-pass" : "tag-fail"}">${c.passed ? "PASS" : "FAIL"}</span>
+        </div>`;
+      }).join("");
+
+      const activeDescs = new Set(v.legacy_waivers.map(w => w.description));
+      document.getElementById("waiversArea").innerHTML = ba.legacy_waivers.map(bw => {
+        const retained = activeDescs.has(bw.description);
+        return `<div class="waiver-card ${retained ? "retained" : "resolved"}">
+          <div><strong>[${bw.category}]</strong> ${bw.description}</div>
+          <span class="tag ${retained ? "tag-lock" : "tag-pass"}">${retained ? "RETAINED" : "RESOLVED"}</span>
+        </div>`;
+      }).join("");
+    }
+
+    function renderTimelineSvg() {
+      const svg = document.getElementById("timelineSvg");
+      svg.innerHTML = "";
+      const ds = STATE.dataset;
+      if (!ds) return;
+      const p = currentParams(), dt = p.delta_t, strictLt = p.strict_lt;
+      const minT = 55, maxT = 185, leftPad = 140, rightPad = 24, width = 920 - leftPad - rightPad;
+      const xScale = t => leftPad + ((t - minT) / (maxT - minT)) * width;
+      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 920, height: 315, fill: "#ffffff" }));
+      for (let t = 60; t <= 180; t += 15) {
+        const x = xScale(t);
+        svg.appendChild(svgEl("line", { x1: x, y1: 24, x2: x, y2: 290, stroke: "#e2e8f0", "stroke-width": 1 }));
+        svg.appendChild(svgEl("text", { x: x - 14, y: 16, fill: "#64748b", "font-family": "monospace", "font-size": 10 }, `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`));
+      }
+      const rowY = {};
+      ds.voyage_order.forEach((vid, idx) => {
+        const v = ds.voyages[vid], y = 34 + idx * 25, bid = STATE.activeAssignments[vid], moved = bid !== v.baseline_berth_id;
+        rowY[vid] = y + 9;
+        svg.appendChild(svgEl("text", { x: 8, y: y + 13, fill: moved ? "#0369a1" : "#334155", "font-family": "monospace", "font-size": 10.5, "font-weight": "bold" }, `${vid} (${bid}) ${v.scheduled_departure}`));
+        const x1 = xScale(Math.max(minT, v.depart_min_from_00 - dt)), x2 = xScale(Math.min(maxT, v.depart_min_from_00 + dt));
+        svg.appendChild(svgEl("rect", { x: x1, y: y + 3, width: x2 - x1, height: 12, fill: moved ? "#e0f2fe" : "#f1f5f9", stroke: moved ? "#0284c7" : "#94a3b8", "stroke-width": 1 }));
+        svg.appendChild(svgEl("rect", { x: xScale(v.depart_min_from_00) - 3, y: y + 1, width: 6, height: 16, fill: v.locked_berth_id ? "#d97706" : (moved ? "#0284c7" : "#334155") }));
+      });
+      const vids = ds.voyage_order;
+      for (let i = 0; i < vids.length; i++) {
+        for (let j = i + 1; j < vids.length; j++) {
+          const u = ds.voyages[vids[i]], v = ds.voyages[vids[j]], diff = Math.abs(u.depart_min_from_00 - v.depart_min_from_00);
+          if (!(strictLt ? diff < dt : diff <= dt)) continue;
+          const baseConf = ds.berths[u.baseline_berth_id].conflicting_berths.includes(v.baseline_berth_id);
+          const bu = STATE.activeAssignments[u.voyage_id], bv = STATE.activeAssignments[v.voyage_id];
+          const actConf = (bu === bv) || ds.berths[bu].conflicting_berths.includes(bv);
+          const bothUntouched = (bu === u.baseline_berth_id) && (bv === v.baseline_berth_id);
+          if (!baseConf && !actConf) continue;
+          const x1 = xScale(u.depart_min_from_00), y1 = rowY[u.voyage_id], x2 = xScale(v.depart_min_from_00), y2 = rowY[v.voyage_id], xm = Math.max(x1, x2) + 28;
+          let color = "#059669", dash = "2,2", label = `RESOLVED (${diff}m)`;
+          if (actConf && !bothUntouched) { color = "#dc2626"; dash = "none"; label = `CONFLICT (${diff}m)`; }
+          else if (actConf && bothUntouched) { color = "#d97706"; dash = "4,3"; label = `WAIVED (${diff}m)`; }
+          svg.appendChild(svgEl("path", { d: `M ${x1} ${y1} L ${xm} ${y1} L ${xm} ${y2} L ${x2} ${y2}`, fill: "none", stroke: color, "stroke-width": 1.6, "stroke-dasharray": dash }));
+          svg.appendChild(svgEl("text", { x: xm + 6, y: (y1 + y2) / 2 + 3, fill: color, "font-family": "monospace", "font-size": 10, "font-weight": "bold" }, label));
+        }
+      }
+    }
+
+    function renderVoyageInspector() {
+      const ds = STATE.dataset;
+      if (!ds) return;
+      const sel = document.getElementById("inspectVoyageSel");
+      if (sel.options.length !== ds.voyage_order.length) {
+        sel.innerHTML = ds.voyage_order.map(vid => `<option value="${vid}">${vid} (${ds.voyages[vid].destination_port}, ${ds.voyages[vid].vessel_class})</option>`).join("");
+      }
+      if (!STATE.inspectedVoyageId) STATE.inspectedVoyageId = ds.voyage_order[0];
+      sel.value = STATE.inspectedVoyageId;
+      const v = ds.voyages[STATE.inspectedVoyageId], curBid = STATE.activeAssignments[v.voyage_id], p = currentParams();
+      const tCur = ds.transit_times[`${curBid}|${v.assigned_channel}`], tBase = ds.transit_times[`${v.baseline_berth_id}|${v.assigned_channel}`];
+      document.getElementById("inspectorSummary").innerHTML = `<strong>${v.voyage_id}</strong> (${v.origin_port}&rarr;${v.destination_port}) &bull; ${v.hull_id} (<strong>${v.vessel_class}</strong>) &bull; Corridor: <strong>${v.trade_corridor}</strong> &bull; Channel: <strong>${v.assigned_channel}</strong> &bull; Baseline <strong>${v.baseline_berth_id} (${tBase}m)</strong> &rarr; Active <strong>${curBid} (${tCur}m)</strong>`;
+
+      document.getElementById("compatGrid").innerHTML = ds.berth_order.map(bid => {
+        const b = ds.berths[bid], tVal = ds.transit_times[`${bid}|${v.assigned_channel}`], isCurrent = bid === curBid, reasons = [];
+        if (v.locked_berth_id && bid !== v.locked_berth_id) reasons.push(`Locked to ${v.locked_berth_id}`);
+        if (tVal < 0) reasons.push(`Channel barred (-1)`);
+        if (bid !== v.baseline_berth_id) {
+          if (b.allowed_vessel_classes.length && !b.allowed_vessel_classes.includes(v.vessel_class)) reasons.push(`Class ${v.vessel_class} blocked`);
+          if (v.trade_corridor !== "NONE") {
+            const ok = p.corridor_mode === "general_purpose_none" ? (!b.designated_corridors.length || b.designated_corridors.includes(v.trade_corridor)) : b.designated_corridors.includes(v.trade_corridor);
+            if (!ok) reasons.push(`Corridor ${v.trade_corridor} blocked`);
+          }
+        }
+        const occ = ds.voyage_order.filter(ov => ov !== v.voyage_id && STATE.activeAssignments[ov] === bid);
+        if (occ.length) reasons.push(`Occupied by ${occ.join(",")}`);
+        ds.voyage_order.forEach(ovId => {
+          if (ovId === v.voyage_id) return;
+          const ov = ds.voyages[ovId], ovB = STATE.activeAssignments[ovId], diff = Math.abs(v.depart_min_from_00 - ov.depart_min_from_00);
+          if ((p.strict_lt ? diff < p.delta_t : diff <= p.delta_t) && b.conflicting_berths.includes(ovB)) {
+            reasons.push((bid === v.baseline_berth_id && ovB === ov.baseline_berth_id) ? `Waived conflict w/ ${ovId}` : `CONFLICT w/ ${ovId} (${ovB}, ${diff}m)`);
+          }
+        });
+        const cls = isCurrent ? "current" : (reasons.some(r => r.startsWith("CONFLICT")) ? "conflict" : (reasons.length ? "blocked" : "ok"));
+        const msg = isCurrent ? `<strong style="color:var(--blue-dark);">ACTIVE BERTH</strong>` : (!reasons.length ? `<span style="color:var(--green); font-weight:600;">ELIGIBLE (${tVal - tCur >= 0 ? "+" : ""}${tVal - tCur}m)</span>` : reasons.join(" &bull; "));
+        return `<div class="compat-cell ${cls}"><div style="display:flex; justify-content:space-between; font-family:var(--mono); font-weight:700;"><span>${bid}</span><span>${tVal >= 0 ? tVal + "m" : "BARRED"}</span></div><div style="font-size:11px; margin-top:2px;">${msg}</div></div>`;
+      }).join("");
+    }
+
+    function renderMatrices() {
+      const ds = STATE.dataset;
+      if (!ds) return;
+      document.querySelector("#berthDirectoryTable tbody").innerHTML = ds.berth_order.map(bid => {
+        const b = ds.berths[bid];
+        return `<tr><td><strong>${bid}</strong></td><td>${b.pier_sector.replace("_PIER", "")}</td><td>${b.allowed_vessel_classes.join(", ")}</td><td>${b.designated_corridors.length ? b.designated_corridors.join(", ") : "GENERAL"}</td><td>${b.conflicting_berths.length ? b.conflicting_berths.join(", ") : "NONE"}</td><td>${b.mandatory_occupancy ? `<span class="tag tag-lock">YES</span>` : "NO"}</td></tr>`;
+      }).join("");
+      const occMap = {};
+      ds.voyage_order.forEach(vid => { const b = STATE.activeAssignments[vid]; occMap[b] = occMap[b] ? `${occMap[b]}, ${vid}` : vid; });
+      const chList = Array.from(new Set(Object.keys(ds.transit_times).map(k => k.split("|")[1])));
+      document.querySelector("#transitMatrixTable thead tr").innerHTML = `<th>Berth</th>${chList.map(c => `<th>${c}</th>`).join("")}<th>Voyage</th>`;
+      document.querySelector("#transitMatrixTable tbody").innerHTML = ds.berth_order.map(bid => {
+        const vals = chList.map(ch => {
+          const t = ds.transit_times[`${bid}|${ch}`];
+          return t === undefined ? `<td>—</td>` : (t < 0 ? `<td style="color:var(--red); background:var(--red-tint);">-1</td>` : `<td>${t}m</td>`);
+        }).join("");
+        return `<tr><td><strong>${bid}</strong></td>${vals}<td>${occMap[bid] || `<span style="color:var(--muted);">Idle</span>`}</td></tr>`;
+      }).join("");
+    }
+
+    // 10-MODEL SIMULATION LAB
+    async function loadCatalog() {
+      const resp = await fetch("/api/catalog");
+      const data = await resp.json();
+      STATE.catalog = (data.catalog || []).filter(m => UI_MODEL_IDS.has(m.model_id));
+      renderModelSelector();
+    }
+
+    function syncSimToTop() {
+      document.getElementById("budgetK").value = document.getElementById("simBudgetK").value;
+      document.getElementById("deltaT").value = document.getElementById("simDeltaT").value;
+    }
+
+    function selectPreset(kind) {
+      if (kind === "all") STATE.selectedModels = new Set(STATE.catalog.map(m => m.model_id));
+      else if (kind === "top5") STATE.selectedModels = new Set(STATE.catalog.slice(0, 5).map(m => m.model_id));
+      else if (kind === "tier1") STATE.selectedModels = new Set(STATE.catalog.filter(m => m.tier === "Tier 1").map(m => m.model_id));
+      else if (kind === "tier2") STATE.selectedModels = new Set(STATE.catalog.filter(m => m.tier === "Tier 2").map(m => m.model_id));
+      else if (kind === "tier3") STATE.selectedModels = new Set(STATE.catalog.filter(m => m.tier === "Tier 3").map(m => m.model_id));
+      else STATE.selectedModels = new Set();
+      renderModelSelector();
+    }
+
+    function toggleModelSelection(mid) {
+      if (STATE.selectedModels.has(mid)) STATE.selectedModels.delete(mid);
+      else STATE.selectedModels.add(mid);
+      renderModelSelector();
+    }
+
+    function renderModelSelector() {
+      const grid = document.getElementById("modelSelectorGrid");
+      document.getElementById("simSelectionCount").textContent = `${STATE.selectedModels.size} of ${STATE.catalog.length} selected`;
+      document.getElementById("tabPillSim").textContent = `${STATE.selectedModels.size}/10 Selected`;
+      grid.innerHTML = "";
+      STATE.catalog.forEach(m => {
+        const isSel = STATE.selectedModels.has(m.model_id), st = STATE.simStatuses[m.model_id] || null;
+        const card = document.createElement("div");
+        card.className = `model-card ${isSel ? "selected" : ""} ${st ? st.status : ""}`;
+        card.onclick = () => toggleModelSelection(m.model_id);
+        const tagsHtml = m.tags.map(t => `<span class="mtag ${t}">${t}</span>`).join("");
+        const iconHtml = st ? statusIconSvg(st.status) : `<input type="checkbox" ${isSel ? "checked" : ""} onclick="event.stopPropagation(); toggleModelSelection('${m.model_id}');" />`;
+        const resLine = st && st.result
+          ? `<div class="model-result-line"><span><strong>${st.result.total_transit_time}m</strong> (sim ${st.result.sim_mean_transit}m) &bull; ${st.result.reassignments_used}mvs</span><span>${st.result.runtime_ms}ms</span></div>`
+          : `<div class="model-result-line"><span style="color:var(--muted);">${m.summary}</span></div>`;
+        card.innerHTML = `<div class="model-card-top"><div style="display:flex; align-items:center; gap:8px;">${iconHtml}<div style="font-weight:700; font-size:12px;">${m.name}</div></div><span class="model-score-badge">${m.score}/100</span></div><div class="model-tags">${tagsHtml}</div>${resLine}`;
+        grid.appendChild(card);
+      });
+    }
+
+    function runSelectedSimulation() {
+      if (STATE.selectedModels.size === 0) selectPreset("top5");
+      if (STATE.simEventSource) { STATE.simEventSource.close(); STATE.simEventSource = null; }
+      const top = currentParams();
+      const kSim = Math.max(0, parseInt(document.getElementById("simBudgetK").value, 10) || 0);
+      const dtSim = Math.max(0, parseInt(document.getElementById("simDeltaT").value, 10) || 0);
+      document.getElementById("budgetK").value = String(kSim);
+      document.getElementById("deltaT").value = String(dtSim);
+
+      STATE.simStatuses = {};
+      STATE.simResults = [];
+      STATE.selectedModels.forEach(mid => { STATE.simStatuses[mid] = { status: "pending", result: null }; });
+      renderModelSelector();
+      document.getElementById("simStatusSummary").textContent = `SIMULATING ${STATE.selectedModels.size} MODELS...`;
+
+      const qs = new URLSearchParams({
+        models: Array.from(STATE.selectedModels).join(","),
+        budget_k: String(kSim), delta_t: String(dtSim),
+        corridor_mode: top.corridor_mode, strict_lt: String(top.strict_lt),
+        uncertainty_pct: String(Math.max(0, Math.min(50, parseFloat(document.getElementById("simUncertainty").value) || 0))),
+        seed: String(parseInt(document.getElementById("simSeed").value, 10) || 42),
+        iterations: String(parseInt(document.getElementById("simIterations").value, 10) || 60),
+        pop_size: String(parseInt(document.getElementById("simPopSize").value, 10) || 35),
+        sa_temp: String(parseFloat(document.getElementById("simSaTemp").value) || 25),
+        tabu_tenure: String(parseInt(document.getElementById("simTabuTenure").value, 10) || 6),
+      });
+      const es = new EventSource(`/api/simulate_stream?${qs.toString()}`);
+      STATE.simEventSource = es;
+      es.addEventListener("log", evt => { const d = JSON.parse(evt.data); appendLog(d.ts, d.level, d.message); });
+      es.addEventListener("sim_progress", evt => {
+        const d = JSON.parse(evt.data);
+        STATE.simStatuses[d.model_id] = { status: d.status, result: d.result || null };
+        if (d.result) { STATE.simResults.push(d.result); renderSimResults(); }
+        document.getElementById("simStatusSummary").textContent = `SIMULATING (${d.index}/${d.total})...`;
+        renderModelSelector();
+      });
+      es.addEventListener("complete", evt => {
+        const data = JSON.parse(evt.data);
+        es.close();
+        STATE.simEventSource = null;
+        STATE.simResults = data.results || [];
+        document.getElementById("simStatusSummary").textContent = `COMPLETE — ${STATE.simResults.length} MODELS EVALUATED`;
+        renderSimResults();
+      });
+      es.addEventListener("error", () => { es.close(); STATE.simEventSource = null; });
+    }
+
+    function loadSimResultToWorkspace(mid) {
+      const r = STATE.simResults.find(x => x.model_id === mid);
+      if (!r) return;
+      STATE.selectedAlgorithm = `${r.algorithm} [${r.score}/100]`;
+      STATE.activeAssignments = { ...r.assignments };
+      STATE.activeVerification = r.verification;
+      document.getElementById("dispAlg").textContent = r.algorithm;
+      renderAll();
+      switchTab("solution");
+    }
+
+    function renderSimResults() {
+      const ORDER_RANK = {
+        milp: 1, cpsat: 2, hybrid_alns: 3, alns: 4, greedy: 5,
+        tabu: 6, ga_ls: 7, sa: 8, hill_climbing: 9, robust: 10,
+      };
+      const sorted = [...STATE.simResults].sort((a, b) => {
+        const ra = ORDER_RANK[a.model_id] ?? 99;
+        const rb = ORDER_RANK[b.model_id] ?? 99;
+        if (ra !== rb) return ra - rb;
+        return b.score - a.score;
+      });
+      document.querySelector("#simResultsTable tbody").innerHTML = sorted.map(r => {
+        const feas = r.verification && r.verification.is_feasible;
+        const tagsHtml = r.tags.map(t => `<span class="mtag ${t}">${t}</span>`).join(" ");
+        return `<tr>
+          <td><span class="model-score-badge">${r.score}/100</span></td>
+          <td class="prose"><strong>${r.algorithm}</strong><div class="model-tags" style="margin-top:3px;">${tagsHtml}</div></td>
+          <td>${r.status}</td>
+          <td><span class="tag ${feas ? "tag-pass" : "tag-fail"}">${feas ? "PASS" : "FAIL"}</span></td>
+          <td><strong>${r.total_transit_time}m</strong></td>
+          <td>${r.sim_mean_transit}m / ${r.sim_worst_transit}m</td>
+          <td>${r.reassignments_used}</td>
+          <td>${r.runtime_ms}ms</td>
+          <td><button class="sm" onclick="loadSimResultToWorkspace('${r.model_id}')">Inspect</button></td>
+        </tr>`;
+      }).join("");
+
+      const svg = document.getElementById("simChartSvg");
+      svg.innerHTML = "";
+      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 1120, height: 295, fill: "#ffffff" }));
+      if (!sorted.length) return;
+      const padL = 46, padR = 20, padT = 28, padB = 78, plotW = 1120 - padL - padR, plotH = 295 - padT - padB;
+      const maxVal = Math.max(130, ...sorted.map(r => Math.min(220, Math.max(r.total_transit_time, r.sim_worst_transit || 0))));
+      [0, 30, 60, 90, 120].forEach(v => {
+        if (v > maxVal) return;
+        const y = padT + plotH - (v / maxVal) * plotH;
+        svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: 1120 - padR, y2: y, stroke: "#e2e8f0", "stroke-width": 1 }));
+        svg.appendChild(svgEl("text", { x: 8, y: y + 3, fill: "#64748b", "font-family": "monospace", "font-size": 9.5 }, `${v}m`));
+      });
+      if (STATE.baseline_audit) {
+        const yb = padT + plotH - (STATE.baseline_audit.baseline_transit_time / maxVal) * plotH;
+        svg.appendChild(svgEl("line", { x1: padL, y1: yb, x2: 1120 - padR, y2: yb, stroke: "#94a3b8", "stroke-width": 1.2, "stroke-dasharray": "4,3" }));
+      }
+      const shortCode = { milp: "MILP", cpsat: "CPSAT", hybrid_alns: "HYBRID", alns: "ALNS", greedy: "GREEDY", tabu: "TABU", ga_ls: "GA+LS", sa: "SA", hill_climbing: "HILL", robust: "ROBUST" };
+      const groupW = plotW / sorted.length, barW = Math.max(12, Math.min(34, Math.floor(groupW * 0.34)));
+      sorted.forEach((r, i) => {
+        const feas = r.verification && r.verification.is_feasible, x0 = padL + i * groupW + (groupW - barW * 2 - 4) / 2, cx = x0 + barW;
+        const tDet = Math.min(maxVal, Math.max(0, r.total_transit_time)), hDet = (tDet / maxVal) * plotH;
+        const colDet = !feas ? "#dc2626" : (r.is_optimal ? "#0284c7" : "#059669");
+        svg.appendChild(svgEl("rect", { x: x0, y: padT + plotH - hDet, width: barW, height: hDet, fill: colDet }));
+        svg.appendChild(svgEl("text", { x: x0 + barW / 2, y: padT + plotH - hDet - 4, "text-anchor": "middle", fill: colDet, "font-family": "monospace", "font-size": 9.5, "font-weight": "bold" }, `${r.total_transit_time}m`));
+        const tSim = Math.min(maxVal, Math.max(0, r.sim_mean_transit || tDet)), hSim = (tSim / maxVal) * plotH;
+        svg.appendChild(svgEl("rect", { x: x0 + barW + 4, y: padT + plotH - hSim, width: barW, height: hSim, fill: "#cbd5e1" }));
+        const yLbl = padT + plotH + 15;
+        svg.appendChild(svgEl("text", { x: cx, y: yLbl, "text-anchor": "end", transform: `rotate(-30 ${cx} ${yLbl})`, fill: "#334155", "font-family": "monospace", "font-size": 9.5, "font-weight": "bold" }, `${shortCode[r.model_id] || r.model_id} (${r.score})`));
+        svg.appendChild(svgEl("text", { x: cx, y: 295 - 8, "text-anchor": "middle", fill: feas ? "#059669" : "#dc2626", "font-family": "monospace", "font-size": 8.5, "font-weight": "bold" }, feas ? "PASS" : "FAIL"));
+      });
+      svg.appendChild(svgEl("text", { x: padL, y: 15, fill: "#334155", "font-family": "monospace", "font-size": 10, "font-weight": "bold" }, "BLUE=OPTIMAL | GREEN=FEASIBLE | GREY=SIMULATED UNCERTAINTY MEAN | DASHED=BASELINE"));
+    }
+
+    function exportCSV() {
+      const ds = STATE.dataset;
+      if (!ds) return;
+      const rows = [["dataset_id","voyage_id","hull_id","vessel_class","trade_corridor","assigned_channel","scheduled_departure","baseline_berth_id","revised_berth_id","reassigned","locked","baseline_transit_min","revised_transit_min","savings_min"]];
+      ds.voyage_order.forEach(vid => {
+        const v = ds.voyages[vid], rev = STATE.activeAssignments[vid];
+        const tb = ds.transit_times[`${v.baseline_berth_id}|${v.assigned_channel}`], tr = ds.transit_times[`${rev}|${v.assigned_channel}`];
+        rows.push([ds.dataset_id, vid, v.hull_id, v.vessel_class, v.trade_corridor, v.assigned_channel, v.scheduled_departure, v.baseline_berth_id, rev, rev !== v.baseline_berth_id ? "YES" : "NO", v.locked_berth_id ? "YES" : "NO", tb, tr, tb - tr]);
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" }));
+      a.download = `${ds.dataset_id}_revised_berthing_roster.csv`;
+      a.click();
+    }
+
+    function exportSubmissionReport() {
+      const ds = STATE.dataset, v = STATE.activeVerification;
+      if (!ds || !v) return;
+      const lines = [
+        "========================================================================================",
+        "PELAGOS AUTONOMOUS MARINE TERMINAL — ROUND 1 SUBMISSION REPORT",
+        `Dataset ID                  : ${ds.dataset_id}`,
+        `Active Solver View          : ${STATE.selectedAlgorithm}`,
+        `Rule Verification           : ${v.is_feasible ? "PASS (FEASIBLE)" : "FAIL (INVALID)"}`,
+        `Reassignment Budget (K)     : ${v.budget_k}`,
+        `Number of Reassignments     : ${v.reassignments_used}`,
+        `Total Transit Time (Before) : ${v.baseline_transit_time} min`,
+        `Total Transit Time (After)  : ${v.total_transit_time} min`,
+        `Cumulative Transit Savings  : ${v.savings_min} min (${v.savings_pct}%)`,
+        "========================================================================================",
+        "",
+        "Voyage   | Hull     | Class      | Orig Berth | Rev Berth | Reassigned | T_Before | T_After | Saved",
+        "----------------------------------------------------------------------------------------",
+      ];
+      ds.voyage_order.forEach(vid => {
+        const voy = ds.voyages[vid], origB = voy.baseline_berth_id, revB = STATE.activeAssignments[vid];
+        const tOld = ds.transit_times[`${origB}|${voy.assigned_channel}`], tNew = ds.transit_times[`${revB}|${voy.assigned_channel}`], saved = tOld - tNew;
+        lines.push(`${vid.padEnd(8)} | ${voy.hull_id.padEnd(8)} | ${voy.vessel_class.padEnd(10)} | ${origB.padEnd(10)} | ${revB.padEnd(9)} | ${(revB !== origB ? "YES" : "NO").padEnd(10)} | ${String(tOld).padStart(6)} m | ${String(tNew).padStart(5)} m | ${(saved >= 0 ? "-" + saved : "+" + Math.abs(saved)).padStart(5)}m`);
+      });
+      lines.push("----------------------------------------------------------------------------------------");
+      lines.push(`TOTAL    | ${ds.voyage_order.length} ships |            |            |           | ${String(v.reassignments_used + " moves").padEnd(10)} | ${String(v.baseline_transit_time).padStart(6)} m | ${String(v.total_transit_time).padStart(5)} m | ${("-" + v.savings_min).padStart(5)}m`);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/plain;charset=utf-8;" }));
+      a.download = `${ds.dataset_id}_round1_submission_report.txt`;
+      a.click();
+    }
+
+    resetStages("Initializing");
+    loadCatalog();
+    runOptimization();
+  </script>
+</body>
+</html>

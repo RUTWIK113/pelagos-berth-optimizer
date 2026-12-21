@@ -1,0 +1,3 @@
+dataset_id,parameter_name,parameter_value,unit,description
+101,reassignment_budget_K,4,voyages,Maximum number of voyages whose baseline berth assignment may be modified
+101,conflict_window_delta_t,15,minutes,Minimum departure time separation required between conflicting berths

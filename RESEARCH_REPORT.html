@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pelagos Terminal — Research Progress &amp; 20-Model Evaluation Report</title>
+  <style>
+    :root {
+      --bg: #f3f6f9;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --secondary: #334155;
+      --muted: #64748b;
+      --blue: #0284c7;
+      --blue-dark: #0369a1;
+      --blue-tint: #eff8ff;
+      --green: #059669;
+      --green-tint: #ecfdf5;
+      --amber: #d97706;
+      --amber-tint: #fffbeb;
+      --mono: "Cascadia Mono", "Consolas", monospace;
+      --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; border-radius: 0 !important; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13.5px; line-height: 1.6; }
+    .page { max-width: 1120px; margin: 24px auto; background: var(--surface); border: 1px solid var(--border); border-top: 5px solid var(--blue); padding: 36px 44px; }
+    h1 { font-size: 24px; margin: 0 0 4px 0; color: var(--text); }
+    .subtitle { font-size: 13px; color: var(--muted); font-family: var(--mono); margin-bottom: 22px; }
+    h2 { font-size: 16px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue-dark); border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin-top: 30px; }
+    h3 { font-size: 14px; color: var(--text); margin-top: 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0; }
+    .kpi { border: 1px solid var(--border); border-left: 4px solid var(--blue); background: #f8fafc; padding: 12px 14px; }
+    .kpi.green { border-left-color: var(--green); }
+    .kpi-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .kpi-val { font-family: var(--mono); font-size: 21px; font-weight: 700; margin-top: 2px; }
+    .kpi-sub { font-size: 11px; color: var(--secondary); margin-top: 2px; }
+    .phase-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 16px 0; }
+    .phase { border: 1px solid var(--border); border-top: 3px solid var(--blue); background: #f8fafc; padding: 10px; font-size: 11.5px; }
+    .phase strong { display: block; color: var(--blue-dark); margin-bottom: 3px; font-family: var(--mono); }
+    .fig { border: 1px solid var(--border); background: #ffffff; padding: 12px; margin: 16px 0; text-align: center; }
+    .fig img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+    .fig-cap { font-size: 11.5px; color: var(--muted); margin-top: 8px; font-family: var(--mono); }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 12px; }
+    th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; }
+    th { background: #f1f5f9; font-size: 11px; text-transform: uppercase; color: var(--secondary); }
+    .mono { font-family: var(--mono); }
+    .callout { background: var(--blue-tint); border: 1px solid #bae6fd; border-left: 4px solid var(--blue); padding: 12px 14px; margin: 14px 0; }
+    .tag { display: inline-block; padding: 2px 6px; font-family: var(--mono); font-size: 10px; font-weight: 700; border: 1px solid; }
+    .tag-1 { color: var(--blue-dark); border-color: #7dd3fc; background: var(--blue-tint); }
+    .tag-2 { color: var(--green); border-color: #6ee7b7; background: var(--green-tint); }
+    .tag-3 { color: var(--amber); border-color: #fcd34d; background: var(--amber-tint); }
+    .print-btn { float: right; background: var(--blue); color: #fff; border: 1px solid var(--blue-dark); padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 12px; }
+    @media print {
+      body { background: #ffffff; }
+      .page { margin: 0; border: none; padding: 16px; max-width: 100%; }
+      .print-btn { display: none; }
+      .fig, table { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+    <h1>Pelagos Autonomous Marine Terminal — Research Progress Report</h1>
+    <div class="subtitle">20-Model Algorithmic Evaluation, Mathematical Formulation &amp; Empirical Benchmark (Dataset 101)</div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-lbl">Models Evaluated</div><div class="kpi-val">20</div><div class="kpi-sub">Heuristics, Exact, Decomp &amp; ML</div></div>
+      <div class="kpi green"><div class="kpi-lbl">Optimal Transit Time</div><div class="kpi-val">73 min</div><div class="kpi-sub">Down from 114 min (-35.96%)</div></div>
+      <div class="kpi"><div class="kpi-lbl">MILP Solve Time</div><div class="kpi-val">~5 ms</div><div class="kpi-sub">0.0% proven optimality gap</div></div>
+      <div class="kpi green"><div class="kpi-lbl">Verification Suite</div><div class="kpi-val">14 / 14</div><div class="kpi-sub">Includes 60-voyage stress test</div></div>
+    </div>
+
+    <h2>1. Research Progression Timeline</h2>
+    <div class="phase-row">
+      <div class="phase"><strong>PHASE 1</strong>Audited 9 telemetry CSVs, 9 operational rules, &amp; legacy waivers.</div>
+      <div class="phase"><strong>PHASE 2</strong>Evaluated 20 optimization methods across 4 algorithmic tiers.</div>
+      <div class="phase"><strong>PHASE 3</strong>Formulated 0-1 MILP with asymmetric legacy-waiver cuts.</div>
+      <div class="phase"><strong>PHASE 4</strong>Benchmarked MILP vs Greedy vs GA+LS on Dataset 101.</div>
+      <div class="phase"><strong>PHASE 5</strong>Hardened with 14 edge-case tests &amp; live SSE console.</div>
+    </div>
+
+    <h2>2. 20-Model Algorithmic Evaluation Landscape</h2>
+    <p>Every candidate algorithm was scored against Pelagos's operational reality: discrete berth assignment, tight pairwise turning-basin conflicts (&Delta;t = 15 min), immovable Harbour Master locks, mandatory flagship occupancy, asymmetric legacy waivers, and self-contained Python execution.</p>
+    <div class="fig">
+      <img src="research_docs/chart_1_model_landscape.png" alt="20-Model Evaluation Landscape" />
+      <div class="fig-cap">Figure 1: Suitability ranking of all 20 evaluated approaches across exact, heuristic, decomposition, and uncertainty paradigms.</div>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Rank</th><th>Model / Paradigm</th><th>Family</th><th>Proves Optimal?</th><th>Score</th><th>Research Assessment</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="mono">1</td><td><strong>Exact MILP (HiGHS)</strong></td><td>Exact</td><td>Yes</td><td class="mono">98</td><td><span class="tag tag-1">CHOSEN PRIMARY</span> Fixed departures yield static linear conflict cuts; zero external solver installs; Round-2 continuous ready.</td></tr>
+        <tr><td class="mono">2</td><td><strong>CP-SAT (OR-Tools)</strong></td><td>Exact</td><td>Yes</td><td class="mono">94</td><td>Co-equal exact candidate if external bindings are allowed and variable cast-off schedules are introduced later.</td></tr>
+        <tr><td class="mono">3</td><td><strong>Hybrid ALNS + Exact Repair</strong></td><td>Hybrid</td><td>Conditional</td><td class="mono">90</td><td>Best escalation architecture if future terminals scale beyond full-model MILP time budgets.</td></tr>
+        <tr><td class="mono">4</td><td>Constraint Programming (CP)</td><td>Exact</td><td>Solver-dep.</td><td class="mono">84</td><td>Clean logical rules; superseded by CP-SAT and MILP for pure 0-1 assignment.</td></tr>
+        <tr><td class="mono">5</td><td>Branch and Cut</td><td>Exact Core</td><td>Yes</td><td class="mono">82</td><td>Core cutting-plane engine operating internally inside HiGHS MILP.</td></tr>
+        <tr><td class="mono">6</td><td>Branch and Bound</td><td>Exact Core</td><td>Yes</td><td class="mono">78</td><td>Tree-pruning backbone behind MILP solvers.</td></tr>
+        <tr><td class="mono">7</td><td>LNS / ALNS</td><td>Metaheuristic</td><td>No</td><td class="mono">76</td><td>Best pure metaheuristic structure via coordinated destroy-and-repair of conflict clusters.</td></tr>
+        <tr><td class="mono">8</td><td><strong>Greedy (1-Move)</strong></td><td>Heuristic</td><td>No</td><td class="mono">70</td><td><span class="tag tag-2">IMPLEMENTED #2</span> Fast sanity baseline; matches 73m on Dataset 101 only because B12 starts empty.</td></tr>
+        <tr><td class="mono">9</td><td>Tabu Search</td><td>Metaheuristic</td><td>No</td><td class="mono">68</td><td>Strongest single-trajectory metaheuristic with memory to prevent move cycling.</td></tr>
+        <tr><td class="mono">10</td><td><strong>Genetic Algorithm + LS</strong></td><td>Metaheuristic</td><td>No</td><td class="mono">64</td><td><span class="tag tag-3">IMPLEMENTED #3</span> Heavy constraint-repair overhead; reached 81m (+8m gap) in 294ms.</td></tr>
+        <tr><td class="mono">11</td><td>Simulated Annealing</td><td>Metaheuristic</td><td>No</td><td class="mono">58</td><td>Escapes shallow local minima; sensitive to temperature cooling schedules.</td></tr>
+        <tr><td class="mono">12</td><td>Hill Climbing</td><td>Heuristic</td><td>No</td><td class="mono">48</td><td>Trapped in local optima whenever swaps or multi-step cascades are needed.</td></tr>
+        <tr><td class="mono">13</td><td>Column Generation</td><td>Decomp.</td><td>With B&amp;P</td><td class="mono">44</td><td>Overkill when each berth serves at most one vessel per tidal cycle.</td></tr>
+        <tr><td class="mono">14</td><td>Lagrangian Relaxation</td><td>Relaxation</td><td>Bounds</td><td class="mono">42</td><td>Produces lower bounds; recovering conflict-free primal solutions is difficult.</td></tr>
+        <tr><td class="mono">15</td><td>Robust Optimization</td><td>Uncertainty</td><td>Model-dep.</td><td class="mono">40</td><td>Future extension if transit times fluctuate across uncertain weather ranges.</td></tr>
+        <tr><td class="mono">16</td><td>Stochastic Programming</td><td>Uncertainty</td><td>Model-dep.</td><td class="mono">38</td><td>Future extension for scenario-weighted harbour congestion planning.</td></tr>
+        <tr><td class="mono">17</td><td>Ant Colony Optimization</td><td>Metaheuristic</td><td>No</td><td class="mono">34</td><td>Sequential path construction struggles with coupled pairwise berth conflicts.</td></tr>
+        <tr><td class="mono">18</td><td>Minimum Cost Flow</td><td>Network</td><td>Subset</td><td class="mono">30</td><td>Cannot model pairwise &Delta;t turning-basin conflicts natively.</td></tr>
+        <tr><td class="mono">19</td><td>Discrete PSO</td><td>Metaheuristic</td><td>No</td><td class="mono">26</td><td>Continuous particle velocity equations are awkward for discrete conflict assignment.</td></tr>
+        <tr><td class="mono">20</td><td>ML / Reinforcement Learning</td><td>Learning</td><td>No</td><td class="mono">22</td><td>Cannot guarantee hard constraint satisfaction; ML belongs upstream predicting transit times.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>3. Empirical Benchmark &amp; The 4-Move Cascade</h2>
+    <div class="fig">
+      <img src="research_docs/chart_2_empirical_benchmark.png" alt="Empirical Benchmark" />
+      <div class="fig-cap">Figure 2: Actual execution benchmark on Dataset 101 across Baseline, GA + Local Search, Greedy, and Exact MILP.</div>
+    </div>
+    <div class="fig">
+      <img src="research_docs/chart_4_cascade_architecture.png" alt="4-Move Cascade" />
+      <div class="fig-cap">Figure 3: Coordinated 4-voyage handover cascade discovered by Exact MILP, cutting total transit from 114 min to 73 min.</div>
+    </div>
+
+    <h2>4. Budget Sensitivity &amp; Per-Voyage Impact</h2>
+    <div class="fig">
+      <img src="research_docs/chart_3_k_sensitivity_and_voyages.png" alt="K Sensitivity and Per-Voyage Savings" />
+      <div class="fig-cap">Figure 4: Left — MILP sensitivity across K=0..6 showing K=5 eliminates the final legacy waiver at zero extra transit cost. Right — Before vs. after transit time by voyage.</div>
+    </div>
+
+    <div class="callout">
+      <strong>Key Research Finding — Legacy Waivers &amp; Corridor Semantics:</strong> Treating <code>designated_corridors = NONE</code> as general-purpose berths (per <code>PS.pdf</code> Page 4) unlocks the 4-move cascade to <strong>73 min</strong>, whereas treating <code>NONE</code> as uncertified restricts 5 of 12 berths and traps the fleet at <strong>82 min</strong>. Furthermore, increasing budget from <strong>K=4 to K=5</strong> leaves transit at 73 min while resolving the last retained legacy waiver (<code>V101_09 / V101_10</code>).
+    </div>
+  </div>
+</body>
+</html>

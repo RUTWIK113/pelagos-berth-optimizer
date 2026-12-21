@@ -1,0 +1,28 @@
+========================================================================================
+PELAGOS AUTONOMOUS MARINE TERMINAL — ROUND 1 SUBMISSION REPORT
+Dataset ID                  : 101
+Optimization Engine         : Exact MILP (HiGHS) (OPTIMAL, gap=0.0%)
+Rule Verification           : PASS (FEASIBLE)
+Reassignment Budget (K)     : 4
+Number of Reassignments     : 4
+Total Transit Time (Before) : 114 min
+Total Transit Time (After)  : 73 min
+Cumulative Transit Savings  : 41 min (35.96%)
+========================================================================================
+
+REVISED BERTHING ROSTER (ALL VOYAGES):
+Voyage   | Hull     | Class      | Orig Berth | Rev Berth | Reassigned | T_Before | T_After | Saved 
+----------------------------------------------------------------------------------------
+V101_01  | H101_01  | FEEDER     | B01        | B01       | NO         |      6 m |     6 m |    +0m
+V101_02  | H101_02  | PANAMAX    | B11        | B03       | YES        |     24 m |     8 m |   +16m
+V101_03  | H101_05  | FEEDER     | B02        | B02       | NO         |      7 m |     7 m |    +0m
+V101_04  | H101_04  | PANAMAX    | B03        | B12       | YES        |     24 m |     8 m |   +16m
+V101_05  | H101_07  | FEEDER     | B05        | B05       | NO         |      6 m |     6 m |    +0m
+V101_06  | H101_06  | ULCV       | B06        | B11       | YES        |     15 m |     7 m |    +8m
+V101_07  | H101_03  | NEOPANAMAX | B07        | B06       | YES        |      8 m |     7 m |    +1m
+V101_08  | H101_08  | NEOPANAMAX | B04        | B04       | NO         |     13 m |    13 m |    +0m
+V101_09  | H101_09  | ULCV       | B09        | B09       | NO         |      5 m |     5 m |    +0m
+V101_10  | H101_10  | PANAMAX    | B10        | B10       | NO         |      6 m |     6 m |    +0m
+----------------------------------------------------------------------------------------
+TOTAL    | 10 ships |            |            |           | 4 moves    |    114 m |    73 m |   +41m
+========================================================================================

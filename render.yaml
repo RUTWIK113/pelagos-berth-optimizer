@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: pelagos-berth-optimizer
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py --no-browser
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
