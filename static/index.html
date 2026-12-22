@@ -464,7 +464,7 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
           <button class="nav-tab active" data-tab="solution" onclick="switchTab('solution')">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
             Harbour Simulation &amp; Roster
-            <span class="nav-pill" id="tabPillSolution">73m | 4 moves</span>
+            <span class="nav-pill" id="tabPillSolution">73 min | 4 moves</span>
           </button>
           <button class="nav-tab" data-tab="verify" onclick="switchTab('verify')">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
@@ -499,7 +499,7 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
             </div>
             <div class="sim-readout">
               <span class="tag tag-move" id="simStepBadge">BASELINE (0/4)</span>
-              <span id="simStepNarrative" style="font-family:var(--sans); font-weight:600; color:var(--text);">Baseline (114m)</span>
+              <span id="simStepNarrative" style="font-family:var(--sans); font-weight:600; color:var(--text);">Baseline (114 min)</span>
               <span>TRANSIT: <strong id="simLiveTransit" style="color:var(--blue-dark); font-size:13px;">114 min</strong> <span id="simLiveDelta" style="color:var(--muted); font-weight:700;">(0 min saved)</span></span>
             </div>
           </div>
@@ -824,15 +824,15 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
       }
       if (id === "audit") {
         const m = detail.match(/Baseline\s+(\d+)\s*min,\s*(\d+)\s+waiver/i);
-        return m ? `${m[1]}m · ${m[2]}w` : detail;
+        return m ? `${m[1]} min · ${m[2]}w` : detail;
       }
       if (id === "greedy") {
         const m = detail.match(/(-?\d+)\s*min,\s*(\d+)\s+move/i);
-        return m ? `${m[1]}m (${m[2]}mvs)` : detail;
+        return m ? `${m[1]} min (${m[2]}mvs)` : detail;
       }
       if (id === "cpsat" || id === "milp") {
         const m = detail.match(/^(\w+)\s+(-?\d+)\s*min/i);
-        return m ? `${m[2]}m ${m[1].slice(0, 3)}` : detail;
+        return m ? `${m[2]} min ${m[1].slice(0, 3)}` : detail;
       }
       if (id === "verify") {
         const m = detail.match(/(PASS|FAIL)\s*\((\d+\/\d+)/i);
@@ -1069,19 +1069,19 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
         const m = pb.animatingMove;
         const v = ds.voyages[m.vid];
         badge.textContent = `MOVING ${pb.stepIndex + 1}/${total}`;
-        narr.textContent = `${m.vid} (${v.vessel_class.slice(0, 4)}): ${m.fromBid} -> ${m.toBid} (-${m.saved}m)`;
+        narr.textContent = `${m.vid} (${v.vessel_class.slice(0, 4)}): ${m.fromBid} -> ${m.toBid} (-${m.saved} min)`;
       } else if (total === 0) {
         badge.textContent = "NO MOVES"; narr.textContent = "All vessels moored in baseline berths.";
       } else if (pb.stepIndex === 0) {
         badge.textContent = `BASELINE (0/${total})`;
-        narr.textContent = `Baseline (${baseT}m) · Ready`;
+        narr.textContent = `Baseline (${baseT} min) · Ready`;
       } else if (pb.stepIndex >= total) {
         badge.textContent = `COMPLETE (${total}/${total})`;
         narr.textContent = `All ${total} moored`;
       } else {
         const lastM = pb.moves[pb.stepIndex - 1];
         badge.textContent = `STEP ${pb.stepIndex}/${total}`;
-        narr.textContent = `${lastM.vid} @ ${lastM.toBid} (-${lastM.saved}m)`;
+        narr.textContent = `${lastM.vid} @ ${lastM.toBid} (-${lastM.saved} min)`;
       }
     }
 
@@ -1451,7 +1451,7 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 48);
             ctx.textAlign = "center";
             ctx.fillStyle = conflictState === "CONFLICT" ? "#fca5a5" : (conflictState === "WAIVED" ? "#fcd34d" : "#94a3b8");
             ctx.font = "700 9.5px 'JetBrains Mono', monospace";
-            ctx.fillText(conflictState === "CONFLICT" ? "CONFLICT <15m" : (conflictState === "WAIVED" ? "WAIVED BASIN" : "BASIN PAIR"), mx, my + 13);
+            ctx.fillText(conflictState === "CONFLICT" ? `CONFLICT <${p.delta_t} min` : (conflictState === "WAIVED" ? "WAIVED BASIN" : "BASIN PAIR"), mx, my + 13);
           }
 
           drawPierCrane(ctx, bx + bw / 2, pierY - 6, occs.length > 0);
@@ -1496,11 +1496,11 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 48);
           const tBase = ds.transit_times[`${v.baseline_berth_id}|${v.assigned_channel}`];
           const bob = Math.sin(tSec * 1.4 + oIdx + c.pierIdx * 1.7 + c.bx * 0.01) * 1.2;
 
-          let kind = "UNCHANGED", statusTxt = `UNCHANGED (${tNow}m)`;
+          let kind = "UNCHANGED", statusTxt = `UNCHANGED (${tNow} min)`;
           if (occs.length > 1) { kind = "CONFLICT"; statusTxt = `COLLISION @ ${bid}!`; }
-          else if (isLocked) { kind = "LOCKED"; statusTxt = `LOCKED @ ${bid} (${tNow}m)`; }
-          else if (isMovedDone) { kind = "REASSIGNED"; statusTxt = `MOVED ${v.baseline_berth_id}->${bid} (${tBase}->${tNow}m, -${tBase - tNow}m)`; }
-          else if (isPlannedToMove) { kind = "PENDING"; statusTxt = `BASE @ ${bid} (${tNow}m) -> ${STATE.activeAssignments[vid]}`; }
+          else if (isLocked) { kind = "LOCKED"; statusTxt = `LOCKED @ ${bid} (${tNow} min)`; }
+          else if (isMovedDone) { kind = "REASSIGNED"; statusTxt = `MOVED ${v.baseline_berth_id}->${bid} (${tBase}->${tNow} min, -${tBase - tNow} min)`; }
+          else if (isPlannedToMove) { kind = "PENDING"; statusTxt = `BASE @ ${bid} (${tNow} min) -> ${STATE.activeAssignments[vid]}`; }
 
           drawVesselSprite(ctx, c.cx, c.shipCy + bob + oIdx * 14, 0, v, kind, statusTxt, false, c.pierY + 47, pb.hoverVoyageId === vid);
           pb.shipHitboxes.push({ vid, bid, x: c.bx + 5, y: c.slipY, w: c.bw - 10, h: 74 });
@@ -1541,7 +1541,7 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 48);
           ctx.restore();
         }
 
-        drawVesselSprite(ctx, pose.x, pose.y, pose.angle, v, "SAILING", `SAILING ${m.fromBid}->${m.toBid} (-${m.saved}m)`, true, null, true);
+        drawVesselSprite(ctx, pose.x, pose.y, pose.angle, v, "SAILING", `SAILING ${m.fromBid}->${m.toBid} (-${m.saved} min)`, true, null, true);
       }
 
       drawCompassRose(ctx, 1296, 44);
@@ -1592,7 +1592,7 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 48);
         if (SPRITES.buoyRed && SPRITES.buoyRed.complete) ctx.drawImage(SPRITES.buoyRed, 434, 34 + b1, 20, 26);
         if (SPRITES.buoyGreen && SPRITES.buoyGreen.complete) ctx.drawImage(SPRITES.buoyGreen, 822, 30 + b2, 16, 32);
 
-        drawChannelHudCard(ctx, 478, 9, 318, 54, `${northId} (NORTH)`, "#38bdf8", chV, chM, true);
+        drawChannelHudCard(ctx, 468, 9, 338, 54, `${northId} (NORTH)`, "#38bdf8", chV, chM, true);
       }
 
       if (southId) {
@@ -1624,7 +1624,7 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 48);
         if (SPRITES.buoyRed && SPRITES.buoyRed.complete) ctx.drawImage(SPRITES.buoyRed, 434, 688 + b1, 20, 26);
         if (SPRITES.buoyGreen && SPRITES.buoyGreen.complete) ctx.drawImage(SPRITES.buoyGreen, 822, 682 + b2, 16, 32);
 
-        drawChannelHudCard(ctx, 478, 687, 318, 55, `${southId} (SOUTH)`, "#34d399", chV, chM, true);
+        drawChannelHudCard(ctx, 468, 687, 338, 55, `${southId} (SOUTH)`, "#34d399", chV, chM, true);
       }
 
       if (eastId) {
@@ -1677,7 +1677,7 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 48);
       if (compact) {
         ctx.fillStyle = "#f8fafc";
         ctx.font = "700 10.5px 'JetBrains Mono', monospace";
-        ctx.fillText(`${chV.length} ships | ${chM}m (${chV.map(v => v.replace(/^\d+_/, "")).join(", ")})`, x + 10, y + 40, w - 20);
+        ctx.fillText(`${chV.length} ships | ${chM} min (${chV.map(v => v.replace(/^\d+_/, "")).join(", ")})`, x + 10, y + 40, w - 20);
       } else {
         ctx.fillStyle = "#f8fafc";
         ctx.font = "700 12px 'JetBrains Mono', monospace";
@@ -1964,19 +1964,19 @@ ctx.shadowColor = "rgba(0, 0, 0, 0.65)"; ctx.shadowBlur = 9;
       const isCur = shownAssign[v.voyage_id] === bid;
       const ok = !reasons.length;
       const col = isCur ? "#38bdf8" : (ok ? "#10b981" : (reasons.includes("CONFLICT") ? "#ef4444" : "#64748b"));
-      const txt = isCur ? `ACTIVE (${tVal}m)` : (ok ? `ELIGIBLE (${tVal}m)` : `NO: ${reasons[0]}`);
+      const txt = isCur ? `ACTIVE (${tVal} min)` : (ok ? `ELIGIBLE (${tVal} min)` : `NO: ${reasons[0]}`);
 
       ctx.save();
       ctx.fillStyle = "rgba(6, 16, 33, 0.92)";
       ctx.strokeStyle = col;
       ctx.lineWidth = 1;
-      roundRect(ctx, slipX + slipW - 116, slipY + 3, 112, 16, 3);
+      roundRect(ctx, slipX + slipW - 126, slipY + 3, 122, 16, 3);
       ctx.fill();
       ctx.stroke();
       ctx.textAlign = "center";
       ctx.fillStyle = col;
       ctx.font = "700 8.5px 'Cascadia Mono', monospace";
-      ctx.fillText(txt, slipX + slipW - 60, slipY + 14);
+      ctx.fillText(txt, slipX + slipW - 65, slipY + 14);
       ctx.restore();
     }
 
@@ -2018,7 +2018,7 @@ ctx.shadowColor = "rgba(0, 0, 0, 0.65)"; ctx.shadowBlur = 9;
           html += `<div style="color:#38bdf8; font-weight:700; margin-bottom:3px;">${v.voyage_id} | ${v.destination_port}</div>`;
           html += `<div>Hull: ${v.hull_id} (<strong>${v.vessel_class}</strong>)</div>`;
           html += `<div>Dep: ${v.scheduled_departure} | Chan: ${v.assigned_channel}</div>`;
-          html += `<div>Baseline: ${v.baseline_berth_id} (${tBase}m) -> Optimal: ${STATE.activeAssignments[v.voyage_id]} (${tRev}m)</div>`;
+          html += `<div>Baseline: ${v.baseline_berth_id} (${tBase} min) -> Optimal: ${STATE.activeAssignments[v.voyage_id]} (${tRev} min)</div>`;
           html += `<div style="color:${v.locked_berth_id ? "#fcd34d" : "#6ee7b7"}; margin-top:3px;">Click ship to inspect all 12 berths</div>`;
         } else if (berthHit) {
           const b = ds.berths[berthHit.bid];
@@ -2088,7 +2088,7 @@ ctx.shadowColor = "rgba(0, 0, 0, 0.65)"; ctx.shadowBlur = 9;
       document.getElementById("kpiSavingsMeta").textContent = `${v.savings_pct}% total transit reduction`;
       document.getElementById("kpiMoves").textContent = `${v.reassignments_used} / ${v.budget_k}`;
       document.getElementById("kpiMovesMeta").textContent = v.reassignments_used <= v.budget_k ? `Within limit of ${v.budget_k}` : "Exceeds budget limit";
-      document.getElementById("tabPillSolution").textContent = `${v.total_transit_time >= 0 ? v.total_transit_time + "m" : "ERR"} | ${v.reassignments_used} moves`;
+      document.getElementById("tabPillSolution").textContent = `${v.total_transit_time >= 0 ? v.total_transit_time + " min" : "ERR"} | ${v.reassignments_used} moves`;
       document.getElementById("tabPillAudit").textContent = v.is_feasible ? `${passedCnt}/${v.checks.length} Pass` : `${passedCnt}/${v.checks.length} Fail`;
     }
 
@@ -2123,7 +2123,7 @@ ctx.shadowColor = "rgba(0, 0, 0, 0.65)"; ctx.shadowBlur = 9;
         ds.voyage_order.forEach(oid => {
           if (oid === m.vid) return;
           const ov = ds.voyages[oid], diff = Math.abs(v.depart_min_from_00 - ov.depart_min_from_00);
-          if ((p.strict_lt ? diff < p.delta_t : diff <= p.delta_t) && oldB.conflicting_berths.includes(ov.baseline_berth_id)) reasons.push(`Clears ${diff}m conflict with ${oid}`);
+          if ((p.strict_lt ? diff < p.delta_t : diff <= p.delta_t) && oldB.conflicting_berths.includes(ov.baseline_berth_id)) reasons.push(`Clears ${diff} min conflict with ${oid}`);
         });
         const successor = moves.find(other => other.toBid === oldB.berth_id);
         if (successor) reasons.push(`Frees ${oldB.berth_id} for ${successor.vid}`);
@@ -2141,7 +2141,7 @@ ctx.shadowColor = "rgba(0, 0, 0, 0.65)"; ctx.shadowBlur = 9;
         };
         card.innerHTML = `
           <div class="move-card-head"><div class="move-route">STEP ${idx + 1} · ${m.vid}</div><div class="move-save">${m.saved >= 0 ? "-" + m.saved : "+" + Math.abs(m.saved)} min</div></div>
-          <div class="move-route-line">${m.fromBid} -> ${m.toBid} (${m.tOld}m -> ${m.tNew}m)</div>
+          <div class="move-route-line">${m.fromBid} -> ${m.toBid} (${m.tOld} min -> ${m.tNew} min)</div>
           <div class="move-meta"><strong>${v.destination_port}</strong> (${v.trade_corridor}) · ${v.vessel_class} · Dep ${v.scheduled_departure}</div>
           <div class="move-reason">${reasons.join(" | ")}</div>
         `;
@@ -2168,9 +2168,9 @@ ctx.shadowColor = "rgba(0, 0, 0, 0.65)"; ctx.shadowBlur = 9;
           : (revBid !== v.baseline_berth_id ? `<span class="tag tag-move">REASSIGNED</span>` : `<span class="tag tag-stay">UNCHANGED</span>`);
         const opts = ds.berth_order.map(bid => {
           const tOpt = ds.transit_times[`${bid}|${v.assigned_channel}`];
-          return `<option value="${bid}" ${bid === revBid ? "selected" : ""}>${tOpt < 0 ? `${bid} (BARRED)` : `${bid} (${tOpt}m)`}</option>`;
+          return `<option value="${bid}" ${bid === revBid ? "selected" : ""}>${tOpt < 0 ? `${bid} (BARRED)` : `${bid} (${tOpt} min)`}</option>`;
         }).join("");
-        return `<tr><td><strong>${vid}</strong></td><td>${v.vessel_class}<br/><span style="color:var(--muted); font-size:10px;">${v.trade_corridor} | ${v.assigned_channel}</span></td><td>${v.scheduled_departure}</td><td>${v.baseline_berth_id} (${tBase}m)</td><td><select data-vid="${vid}" onchange="onBerthDropdownChange(this)">${opts}</select></td><td>${tRev >= 0 ? tRev + "m" : "BARRED"}</td><td style="font-weight:700; color:${typeof delta === "number" && delta < 0 ? "#059669" : (typeof delta === "number" && delta > 0 ? "#d97706" : "#64748b")}">${typeof delta === "number" ? (delta > 0 ? "+" + delta : delta) + "m" : "ERR"}</td><td>${tagHtml}</td></tr>`;
+        return `<tr><td><strong>${vid}</strong></td><td>${v.vessel_class}<br/><span style="color:var(--muted); font-size:10px;">${v.trade_corridor} | ${v.assigned_channel}</span></td><td>${v.scheduled_departure}</td><td>${v.baseline_berth_id} (${tBase} min)</td><td><select data-vid="${vid}" onchange="onBerthDropdownChange(this)">${opts}</select></td><td>${tRev >= 0 ? tRev + " min" : "BARRED"}</td><td style="font-weight:700; color:${typeof delta === "number" && delta < 0 ? "#059669" : (typeof delta === "number" && delta > 0 ? "#d97706" : "#64748b")}">${typeof delta === "number" ? (delta > 0 ? "+" + delta : delta) + " min" : "ERR"}</td><td>${tagHtml}</td></tr>`;
       }).join("");
     }
 
@@ -2229,9 +2229,9 @@ STATE.activeAssignments[sel.getAttribute("data-vid")] = sel.value; checkCurrentR
           const bothUntouched = (bu === u.baseline_berth_id) && (bv === v.baseline_berth_id);
           if (!baseConf && !actConf) continue;
           const x1 = xScale(u.depart_min_from_00), y1 = rowY[u.voyage_id], x2 = xScale(v.depart_min_from_00), y2 = rowY[v.voyage_id], xm = Math.max(x1, x2) + 28;
-          let color = "#059669", dash = "2,2", label = `CLEARED (${diff}m)`;
-          if (actConf && !bothUntouched) { color = "#dc2626"; dash = "none"; label = `CONFLICT (${diff}m)`; }
-          else if (actConf && bothUntouched) { color = "#d97706"; dash = "4,3"; label = `WAIVED (${diff}m)`; }
+          let color = "#059669", dash = "2,2", label = `CLEARED (${diff} min)`;
+          if (actConf && !bothUntouched) { color = "#dc2626"; dash = "none"; label = `CONFLICT (${diff} min)`; }
+          else if (actConf && bothUntouched) { color = "#d97706"; dash = "4,3"; label = `WAIVED (${diff} min)`; }
           svg.appendChild(svgEl("path", { d: `M ${x1} ${y1} L ${xm} ${y1} L ${xm} ${y2} L ${x2} ${y2}`, fill: "none", stroke: color, "stroke-width": 1.6, "stroke-dasharray": dash }));
           svg.appendChild(svgEl("text", { x: xm + 6, y: (y1 + y2) / 2 + 3, fill: color, "font-family": "monospace", "font-size": 10, "font-weight": "bold" }, label));
         }
@@ -2247,7 +2247,7 @@ STATE.activeAssignments[sel.getAttribute("data-vid")] = sel.value; checkCurrentR
       sel.value = STATE.inspectedVoyageId;
       const v = ds.voyages[STATE.inspectedVoyageId], curBid = STATE.activeAssignments[v.voyage_id], p = currentParams();
       const tCur = ds.transit_times[`${curBid}|${v.assigned_channel}`], tBase = ds.transit_times[`${v.baseline_berth_id}|${v.assigned_channel}`];
-      document.getElementById("inspectorSummary").innerHTML = `<strong>${v.voyage_id}</strong> (${v.origin_port} to ${v.destination_port}) | ${v.hull_id} (<strong>${v.vessel_class}</strong>) | Corridor: <strong>${v.trade_corridor}</strong> | Channel: <strong>${v.assigned_channel}</strong> | Baseline <strong>${v.baseline_berth_id} (${tBase}m)</strong> to Active <strong>${curBid} (${tCur}m)</strong>`;
+      document.getElementById("inspectorSummary").innerHTML = `<strong>${v.voyage_id}</strong> (${v.origin_port} to ${v.destination_port}) | ${v.hull_id} (<strong>${v.vessel_class}</strong>) | Corridor: <strong>${v.trade_corridor}</strong> | Channel: <strong>${v.assigned_channel}</strong> | Baseline <strong>${v.baseline_berth_id} (${tBase} min)</strong> to Active <strong>${curBid} (${tCur} min)</strong>`;
       document.getElementById("compatGrid").innerHTML = ds.berth_order.map(bid => {
         const b = ds.berths[bid], tVal = ds.transit_times[`${bid}|${v.assigned_channel}`], isCurrent = bid === curBid, reasons = [];
         if (v.locked_berth_id && bid !== v.locked_berth_id) reasons.push(`Locked to ${v.locked_berth_id}`);
@@ -2265,12 +2265,12 @@ STATE.activeAssignments[sel.getAttribute("data-vid")] = sel.value; checkCurrentR
           if (ovId === v.voyage_id) return;
           const ov = ds.voyages[ovId], ovB = STATE.activeAssignments[ovId], diff = Math.abs(v.depart_min_from_00 - ov.depart_min_from_00);
           if ((p.strict_lt ? diff < p.delta_t : diff <= p.delta_t) && b.conflicting_berths.includes(ovB)) {
-            reasons.push((bid === v.baseline_berth_id && ovB === ov.baseline_berth_id) ? `Waived conflict with ${ovId}` : `Conflict with ${ovId} (${ovB}, ${diff}m)`);
+            reasons.push((bid === v.baseline_berth_id && ovB === ov.baseline_berth_id) ? `Waived conflict with ${ovId}` : `Conflict with ${ovId} (${ovB}, ${diff} min)`);
           }
         });
         const cls = isCurrent ? "current" : (reasons.some(r => r.startsWith("Conflict")) ? "conflict" : (reasons.length ? "blocked" : "ok"));
-        const msg = isCurrent ? `<strong style="color:var(--blue-dark);">ACTIVE BERTH</strong>` : (!reasons.length ? `<span style="color:var(--green); font-weight:600;">ELIGIBLE (${tVal - tCur >= 0 ? "+" : ""}${tVal - tCur}m)</span>` : reasons.join(" | "));
-        return `<div class="compat-cell ${cls}"><div style="display:flex; justify-content:space-between; font-family:var(--mono); font-weight:700;"><span>${bid}</span><span>${tVal >= 0 ? tVal + "m" : "BARRED"}</span></div><div style="font-size:11px; margin-top:2px;">${msg}</div></div>`;
+        const msg = isCurrent ? `<strong style="color:var(--blue-dark);">ACTIVE BERTH</strong>` : (!reasons.length ? `<span style="color:var(--green); font-weight:600;">ELIGIBLE (${tVal - tCur >= 0 ? "+" : ""}${tVal - tCur} min)</span>` : reasons.join(" | "));
+        return `<div class="compat-cell ${cls}"><div style="display:flex; justify-content:space-between; font-family:var(--mono); font-weight:700;"><span>${bid}</span><span>${tVal >= 0 ? tVal + " min" : "BARRED"}</span></div><div style="font-size:11px; margin-top:2px;">${msg}</div></div>`;
       }).join("");
     }
 

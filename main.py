@@ -54,12 +54,12 @@ def export_submission_report(dataset, result, base_audit, out_path: str) -> None
         lines.append(
             f"{vid:8s} | {v.hull_id:8s} | {v.vessel_class:10s} | {v.baseline_berth_id:10s} | "
             f"{rev_b:9s} | {('YES' if rev_b != v.baseline_berth_id else 'NO'):10s} | "
-            f"{t_old:6d} m | {t_new:5d} m | {t_old - t_new:+5d}m"
+            f"{t_old:4d} min | {t_new:3d} min | {t_old - t_new:+4d} min"
         )
     lines.extend([
         "-" * 88,
         f"{'TOTAL':8s} | {'10 ships':8s} | {'':10s} | {'':10s} | {'':9s} | {f'{result.reassignments_used} moves':10s} | "
-        f"{base_audit.baseline_transit_time:6d} m | {result.total_transit_time:5d} m | {base_audit.baseline_transit_time - result.total_transit_time:+5d}m",
+        f"{base_audit.baseline_transit_time:4d} min | {result.total_transit_time:3d} min | {base_audit.baseline_transit_time - result.total_transit_time:+4d} min",
         "=" * 88,
     ])
     with open(out_path, mode="w", encoding="utf-8") as f:
@@ -95,12 +95,12 @@ def main() -> None:
     ]
 
     print("\n--- Algorithm Benchmark ---")
-    print(f"{'Algorithm':36s} | {'Status':8s} | {'Feas':4s} | {'Time(m)':7s} | {'Save':5s} | {'Moves':5s} | {'Runtime':8s}")
-    print("-" * 86)
+    print(f"{'Algorithm':36s} | {'Status':8s} | {'Feas':4s} | {'Time(min)':9s} | {'Save':5s} | {'Moves':5s} | {'Runtime':8s}")
+    print("-" * 88)
     for r in results:
         feas = "PASS" if (r.verification and r.verification.is_feasible) else "FAIL"
         save = base_audit.baseline_transit_time - r.total_transit_time if r.total_transit_time >= 0 else 0
-        print(f"{r.algorithm:36s} | {r.status:8s} | {feas:4s} | {r.total_transit_time:7d} | {save:5d} | {r.reassignments_used:5d} | {r.runtime_ms:6.2f}ms")
+        print(f"{r.algorithm:36s} | {r.status:8s} | {feas:4s} | {r.total_transit_time:9d} | {save:5d} | {r.reassignments_used:5d} | {r.runtime_ms:6.2f}ms")
 
     milp_res = results[-1]
     print("\n--- Revised Berthing Roster (Exact MILP Optimal) ---")

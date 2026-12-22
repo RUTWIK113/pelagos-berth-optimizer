@@ -240,7 +240,7 @@ class PelagosHandler(BaseHTTPRequestHandler):
             if corridor_mode not in ("general_purpose_none", "strict_certified_only"):
                 raise ValueError(f"Unsupported corridor_mode: {corridor_mode!r}")
             dt_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-            log(f"Loaded Dataset {ds.dataset_id}: {len(ds.voyage_order)} voyages, {len(ds.berth_order)} berths (K={budget_k}, dt={delta_t}m).", "OK")
+            log(f"Loaded Dataset {ds.dataset_id}: {len(ds.voyage_order)} voyages, {len(ds.berth_order)} berths (K={budget_k}, dt={delta_t} min).", "OK")
             self._emit_sse("stage", {"id": "load", "status": "done", "detail": f"{len(ds.voyage_order)} voyages, {len(ds.berth_order)} berths ({dt_ms} ms)"})
 
             self._emit_sse("stage", {"id": "audit", "status": "running", "detail": "Auditing baseline roster & legacy waivers..."})
@@ -327,7 +327,7 @@ class PelagosHandler(BaseHTTPRequestHandler):
             baseline_audit = verify_roster(
                 ds, baseline_assign, budget_k=budget_k, delta_t=delta_t, corridor_mode=corridor_mode, strict_lt=strict_lt
             )
-            log(f"Simulation started: {len(model_ids)} models | K={budget_k}, dt={delta_t}m, uncertainty={uncertainty_pct}%, seed={seed}.")
+            log(f"Simulation started: {len(model_ids)} models | K={budget_k}, dt={delta_t} min, uncertainty={uncertainty_pct}%, seed={seed}.")
 
             sim_results = []
             for idx_m, mid in enumerate(model_ids, start=1):
@@ -343,7 +343,7 @@ class PelagosHandler(BaseHTTPRequestHandler):
                 lvl = "OK" if ver.is_feasible else "ERR"
                 log(
                     f"[{idx_m}/{len(model_ids)}] {res['algorithm']} (Score {res['score']}) -> "
-                    f"{res['status']} {res['total_transit_time']}m (sim mean={res['sim_mean_transit']}m, {res['runtime_ms']}ms).",
+                    f"{res['status']} {res['total_transit_time']} min (sim mean={res['sim_mean_transit']} min, {res['runtime_ms']}ms).",
                     lvl,
                 )
                 self._emit_sse("sim_progress", {"model_id": mid, "status": "done" if ver.is_feasible else "fail", "result": res, "index": idx_m, "total": len(model_ids)})
