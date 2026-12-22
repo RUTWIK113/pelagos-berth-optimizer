@@ -171,6 +171,21 @@ class PelagosHandler(BaseHTTPRequestHandler):
             self.wfile.write(body)
             return
 
+        if parsed.path in ("/manual", "/Pelagos_Simulation_Manual.pdf"):
+            pdf_path = os.path.join(BASE_DIR, "Pelagos_Simulation_Manual.pdf")
+            if os.path.isfile(pdf_path):
+                with open(pdf_path, "rb") as f:
+                    body = f.read()
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "application/pdf")
+                self.send_header("Content-Disposition", "inline; filename=Pelagos_Simulation_Manual.pdf")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            self.send_error(HTTPStatus.NOT_FOUND, "Manual Not Found")
+            return
+
         if parsed.path.startswith("/assets/"):
             rel_name = os.path.basename(urllib.parse.unquote(parsed.path[len("/assets/"):]))
             assets_dir = os.path.join(STATIC_DIR, "assets")
