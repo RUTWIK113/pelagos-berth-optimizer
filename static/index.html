@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pelagos Berth Allocation Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -25,8 +28,8 @@
       --amber-tint: #fffbeb;
       --red: #dc2626;
       --red-tint: #fef2f2;
-      --mono: "Cascadia Mono", "Consolas", "Courier New", monospace;
-      --sans: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+      --mono: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+      --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -38,6 +41,8 @@
       font-family: var(--sans);
       font-size: 13px;
       line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
 
     /* TOP APPLICATION HEADER */
@@ -143,8 +148,10 @@
       overflow-y: auto;
       flex: 1;
       font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
       font-size: 11px;
-      line-height: 1.48;
+      line-height: 1.52;
       color: var(--text-secondary);
       background: #ffffff;
     }
@@ -178,6 +185,8 @@
       flex: 1;
       font-family: var(--mono);
       font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
     }
     .rolling-item {
       display: flex;
@@ -335,23 +344,26 @@
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .spinner-svg { animation: spin 0.9s linear infinite; }
 
-    /* HIGH-VISIBILITY SEGMENTED TABS */
+    /* CONNECTED SOLID-BUTTON TABS WITH CONTINUOUS BORDER AROUND DETAILS */
+    .tabs-section {
+      display: flex;
+      flex-direction: column;
+    }
     .nav-tabs {
-      display: inline-flex;
+      display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      padding: 5px;
-      background: #e2e8f0;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      width: fit-content;
-      max-width: 100%;
+      position: relative;
+      z-index: 3;
+      margin-bottom: -2px;
     }
     .nav-tab {
-      background: transparent;
-      border: 1.5px solid transparent;
-      border-radius: 7px;
-      padding: 9px 18px;
+      background: #e2e8f0;
+      border: 2px solid #cbd5e1;
+      border-bottom: none;
+      border-radius: 9px 9px 0 0;
+      padding: 10px 20px;
+      font-family: var(--sans);
       font-size: 13px;
       font-weight: 700;
       color: #334155;
@@ -359,18 +371,44 @@
       align-items: center;
       gap: 8px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      margin-top: 4px;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
     }
-    .nav-tab:hover { background: rgba(255, 255, 255, 0.72); color: #0f172a; border-color: transparent; }
-    .nav-tab.active {
-      background: #ffffff;
-      color: var(--blue-dark);
-      border-color: #38bdf8;
-      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.16);
+    .nav-tab:hover { background: #eef3f8; color: #0f172a; border-color: #94a3b8; }
+    .nav-tab.active,
+    .nav-tab.active:hover {
+      margin-top: 0;
+      padding-top: 12px;
+      background: var(--blue);
+      color: #ffffff;
+      border: 2px solid var(--blue);
+      border-bottom: 2px solid var(--blue);
+      box-shadow: 0 -2px 10px rgba(2, 132, 199, 0.14);
     }
-    .nav-pill { font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #cbd5e1; color: #1e293b; }
-    .nav-tab.active .nav-pill { background: var(--blue-tint); color: var(--blue-dark); }
-    .nav-tab[data-tab="verify"] .nav-pill { background: #d1fae5; color: #065f46; }
+    .nav-pill {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      color: #1e293b;
+    }
+    .nav-tab.active .nav-pill { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+    .nav-tab[data-tab="verify"]:not(.active) .nav-pill { background: #d1fae5; color: #065f46; }
+
+    .tab-content-frame {
+      position: relative;
+      z-index: 2;
+      background: #f8fafc;
+      border: 2px solid var(--blue);
+      border-radius: 0 10px 10px 10px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.08);
+    }
+    .tab-content-frame.second-active {
+      border-radius: 10px;
+    }
 
     .tab-pane { display: none; gap: 14px; }
     .tab-pane.active { display: grid; }
@@ -599,21 +637,23 @@
         <span style="font-family:var(--mono); font-size:10.5px; font-weight:700; color:var(--blue-dark); white-space:nowrap;">Open Event Log</span>
       </div>
 
-      <!-- PROMINENT SEGMENTED WORKSPACE TABS -->
-      <div class="nav-tabs" role="tablist">
-        <button class="nav-tab active" data-tab="solution" onclick="switchTab('solution')">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
-          Harbour Simulation &amp; Roster
-          <span class="nav-pill" id="tabPillSolution">73m | 4 moves</span>
-        </button>
-        <button class="nav-tab" data-tab="verify" onclick="switchTab('verify')">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-          Rule Checks &amp; Manual Editor
-          <span class="nav-pill" id="tabPillAudit">9/9 Pass</span>
-        </button>
-      </div>
+      <!-- CONNECTED SOLID-BUTTON WORKSPACE TABS + CONTINUOUS BORDER SHELL -->
+      <div class="tabs-section">
+        <div class="nav-tabs" role="tablist">
+          <button class="nav-tab active" data-tab="solution" onclick="switchTab('solution')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+            Harbour Simulation &amp; Roster
+            <span class="nav-pill" id="tabPillSolution">73m | 4 moves</span>
+          </button>
+          <button class="nav-tab" data-tab="verify" onclick="switchTab('verify')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            Rule Checks &amp; Manual Editor
+            <span class="nav-pill" id="tabPillAudit">9/9 Pass</span>
+          </button>
+        </div>
 
-      <!-- TAB 1: SIMULATION WORKBENCH & FINAL ROSTER -->
+        <div class="tab-content-frame" id="tabContentFrame">
+          <!-- TAB 1: SIMULATION WORKBENCH & FINAL ROSTER -->
       <div class="tab-pane active" id="pane-solution">
         <div class="sim-studio">
           <div class="sim-toolbar">
@@ -775,6 +815,8 @@
           </div>
           <div id="inspectorSummary" class="callout-info"></div>
           <div id="compatGrid" class="compat-grid"></div>
+        </div>
+      </div>
         </div>
       </div>
     </div>
@@ -951,6 +993,8 @@
     function switchTab(tabName) {
       document.querySelectorAll(".nav-tab").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName));
       document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === `pane-${tabName}`));
+      const frame = document.getElementById("tabContentFrame");
+      if (frame) frame.classList.toggle("second-active", tabName !== "solution");
     }
 
     function resetStages(statusText = "Waiting") {
