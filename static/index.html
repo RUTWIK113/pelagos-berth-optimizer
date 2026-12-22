@@ -24,16 +24,13 @@ body {
 }
 .topbar {
   position: sticky; top: 0; z-index: 60; background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(10px); border-bottom: 1px solid var(--hairline); padding: 8px 20px;
+  backdrop-filter: blur(10px); border-bottom: 1px solid var(--hairline); padding: 7px 18px;
   display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
 }
-.brand-title { font-size: 15px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
-.brand-sub { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+.brand-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; }
+.brand-title { font-size: 14.5px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+.brand-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .top-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-.status-chip {
-  font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-  background: var(--green-tint); color: #065f46; border: 1px solid #a7f3d0; letter-spacing: 0.02em;
-}
 button {
   background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px;
   padding: 6px 12px; font-family: var(--sans); font-size: 12px; font-weight: 600; cursor: pointer;
@@ -51,12 +48,12 @@ button.ghost { background: transparent; border-color: transparent; color: var(--
 button.ghost:hover { background: var(--surface-hover); }
 button.sm { padding: 4px 10px; font-size: 11.5px; border-radius: 6px; }
 .app-shell {
-  max-width: 1760px; margin: 0 auto; padding: 10px 20px 34px 20px; display: grid;
+  max-width: 1780px; margin: 0 auto; padding: 8px 16px 28px 16px; display: grid;
   grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: start;
 }
 .app-shell.logs-collapsed { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 1140px) {.app-shell { grid-template-columns: minmax(0, 1fr); } }
-.main-col { display: grid; gap: 10px; min-width: 0; }
+.main-col { display: grid; gap: 8px; min-width: 0; }
 .command-deck {
   background: var(--surface); border: 1px solid #dbe4f0; border-radius: 10px;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); overflow: hidden;
@@ -146,17 +143,17 @@ to { opacity: 1; transform: translateY(0); }
 .panel-title { font-size: 13px; font-weight: 700; color: var(--text); letter-spacing: 0.01em; }
 .panel-subtitle { font-size: 12px; color: var(--muted); }
 .params-bar {
-  background: transparent; border-bottom: 1px solid var(--hairline); padding: 9px 14px;
-  display: grid; grid-template-columns: 1.3fr 0.7fr 0.75fr 1.15fr 0.95fr auto; gap: 9px; align-items: end;
+  background: transparent; border-bottom: 1px solid var(--hairline); padding: 6px 12px;
+  display: grid; grid-template-columns: 1.3fr 0.7fr 0.75fr 1.15fr 0.95fr auto; gap: 8px; align-items: end;
 }
 @media (max-width: 1050px) {.params-bar { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
 .field label {
-  display: block; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase;
-  letter-spacing: 0.04em; margin-bottom: 3px;
+  display: block; font-size: 9.5px; font-weight: 700; color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.04em; margin-bottom: 2px;
 }
 .field input, .field select, table select {
-  width: 100%; min-height: 31px; background: var(--surface-soft); color: var(--text);
-  border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-family: var(--mono);
+  width: 100%; min-height: 29px; background: var(--surface-soft); color: var(--text);
+  border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; font-family: var(--mono);
   font-size: 11.5px; outline: none;
 }
 table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-radius: 5px; }
@@ -170,7 +167,7 @@ table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-rad
 }
 @media (max-width: 900px) {.kpi-strip { grid-template-columns: repeat(2, 1fr); } }
 .kpi-box {
-  padding: 7px 14px; position: relative; display: flex; align-items: baseline;
+  padding: 5px 12px; position: relative; display: flex; align-items: baseline;
   justify-content: space-between; gap: 10px; min-width: 0;
 }
 .kpi-box + .kpi-box::before {
@@ -202,15 +199,15 @@ table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-rad
 .tabs-section { display: flex; flex-direction: column; }
 .nav-tabs { display: flex; flex-wrap: wrap; gap: 6px; position: relative; z-index: 3; margin-bottom: -2px; }
 .nav-tab {
-  background: #e2e8f0; border: 2px solid #cbd5e1; border-bottom: none; border-radius: 9px 9px 0 0;
-  padding: 10px 20px; font-family: var(--sans); font-size: 13px; font-weight: 700; color: #334155;
-  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 4px;
+  background: #e2e8f0; border: 2px solid #cbd5e1; border-bottom: none; border-radius: 8px 8px 0 0;
+  padding: 7px 16px; font-family: var(--sans); font-size: 12.5px; font-weight: 700; color: #334155;
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 3px;
   transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 .nav-tab:hover { background: #eef3f8; color: #0f172a; border-color: #94a3b8; }
 .nav-tab.active,
 .nav-tab.active:hover {
-  margin-top: 0; padding-top: 12px; background: var(--blue); color: #ffffff;
+  margin-top: 0; padding-top: 9px; background: var(--blue); color: #ffffff;
   border: 2px solid var(--blue); border-bottom: 2px solid var(--blue);
   box-shadow: 0 -2px 10px rgba(2, 132, 199, 0.14);
 }
@@ -222,7 +219,7 @@ table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-rad
 .nav-tab[data-tab="verify"]:not(.active) .nav-pill { background: #d1fae5; color: #065f46; }
 .tab-content-frame {
   position: relative; z-index: 2; background: #f8fafc; border: 2px solid var(--blue);
-  border-radius: 0 10px 10px 10px; padding: 11px 12px; box-shadow: 0 4px 16px rgba(2, 132, 199, 0.08);
+  border-radius: 0 10px 10px 10px; padding: 9px 10px; box-shadow: 0 4px 16px rgba(2, 132, 199, 0.08);
 }
 .tab-content-frame.second-active { border-radius: 10px; }
 .tab-pane { display: none; gap: 14px; }
@@ -242,7 +239,7 @@ table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-rad
 .sim-toolbar button.primary.sm { background: #0284c7; border-color: #0ea5e9; color: #ffffff; }
 .sim-toolbar button.primary.sm:hover { background: #0369a1; }
 .sim-transport { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
-.sim-readout { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11.5px; color: #e2e8f0; }
+.sim-readout { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; color: #e2e8f0; min-width: 0; }
 .sim-readout .tag-move { background: rgba(14, 165, 233, 0.22); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
 .sim-progress-track { width: 100%; height: 3px; background: #0f294a; overflow: hidden; }
 .sim-progress-fill {
@@ -254,7 +251,7 @@ table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-rad
   overflow: hidden;
 }
 #harbourCanvas {
-  display: block; width: min(100%, calc((100vh - 150px) * 16 / 9)); max-width: 100%;
+  display: block; width: min(100%, calc((100vh - 210px) * 16 / 9)); max-width: 100%;
   aspect-ratio: 16 / 9; height: auto; cursor: crosshair;
 }
 .sim-studio:fullscreen { display: flex; flex-direction: column; width: 100vw; height: 100vh; border-radius: 0; }
@@ -275,7 +272,7 @@ table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-rad
 .legend-row { display: flex; flex-wrap: wrap; gap: 12px; }
 .legend-item { display: flex; align-items: center; gap: 6px; }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(255, 255, 255, 0.25); }
-.sim-top-layout { display: grid; grid-template-columns: minmax(0, 1fr) 304px; gap: 12px; align-items: stretch; }
+.sim-top-layout { display: grid; grid-template-columns: minmax(0, 1fr) 338px; gap: 12px; align-items: stretch; }
 .reassignments-side { display: flex; flex-direction: column; min-width: 0; padding: 13px 14px; }
 .reassignments-side .panel-header { margin-bottom: 9px; align-items: flex-start; }
 .reassignments-side .cascade-grid { display: flex; flex-direction: column; gap: 8px; flex: 1; }
@@ -362,17 +359,16 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
 </head>
 <body>
   <div class="topbar">
-    <div>
+    <div class="brand-row">
       <div class="brand-title">Pelagos Berth Allocation Simulator</div>
       <div class="brand-sub" id="datasetHeader">Loading Dataset 101 telemetry...</div>
     </div>
     <div class="top-actions">
-      <span class="status-chip" id="runStatusText">READY</span>
-      <button class="check-btn" onclick="exportCSV()">
+      <button class="check-btn sm" onclick="exportCSV()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
         Export Roster CSV
       </button>
-      <button id="toggleLogsTopBtn" onclick="toggleLogsSidebar()">
+      <button class="sm" id="toggleLogsTopBtn" onclick="toggleLogsSidebar()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
         Show Logs (<span id="logCountBadge">0</span>)
       </button>
@@ -413,7 +409,7 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
           </select>
         </div>
         <div class="field">
-          <button class="primary" style="min-height:31px; padding:0 15px;" onclick="runOptimization()">
+          <button class="primary" style="min-height:29px; padding:0 15px;" onclick="runOptimization()">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
             Save &amp; Run
           </button>
@@ -825,11 +821,6 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
       if (STATE.eventSource) { STATE.eventSource.close(); STATE.eventSource = null; }
       const p = currentParams();
       resetStages("Queued");
-      const stChip = document.getElementById("runStatusText");
-      stChip.textContent = "RUNNING";
-      stChip.style.background = "#eff8ff";
-      stChip.style.color = "#0369a1";
-      stChip.style.borderColor = "#bae6fd";
       appendLog(nowTs(), "INFO", `Saving parameters and running optimization (K=${p.budget_k}, dt=${p.delta_t} min)...`);
 
       const qs = new URLSearchParams({
@@ -842,7 +833,7 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
       es.addEventListener("stage", evt => { const d = JSON.parse(evt.data); STATE.stages[d.id] = { status: d.status, detail: d.detail }; renderPipeline(); });
       es.addEventListener("log", evt => { const d = JSON.parse(evt.data); appendLog(d.ts, d.level, d.message); });
       es.addEventListener("complete", evt => { const data = JSON.parse(evt.data); es.close(); STATE.eventSource = null; applyServerData(data); });
-      es.addEventListener("error", () => { stChip.textContent = "ERROR"; es.close(); STATE.eventSource = null; });
+      es.addEventListener("error", () => { es.close(); STATE.eventSource = null; });
     }
 
     function applyServerData(data) {
@@ -861,11 +852,6 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
         const moved = STATE.dataset.voyage_order.find(vid => STATE.activeAssignments[vid] !== STATE.dataset.voyages[vid].baseline_berth_id);
         STATE.inspectedVoyageId = moved || STATE.dataset.voyage_order[0];
       }
-      const stChip = document.getElementById("runStatusText");
-      stChip.textContent = "VERIFIED";
-      stChip.style.background = "#ecfdf5";
-      stChip.style.color = "#065f46";
-      stChip.style.borderColor = "#a7f3d0";
       prepareVisualMoves(true);
       renderAll();
     }
@@ -893,7 +879,6 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
         STATE.selectedAlgorithm = milp.algorithm;
         STATE.activeAssignments = { ...milp.assignments };
         STATE.activeVerification = milp.verification;
-        document.getElementById("runStatusText").textContent = "VERIFIED";
         if (STATE.stages.verify) { STATE.stages.verify = { status: "done", detail: "PASS (9/9)" }; renderPipeline(); }
         prepareVisualMoves(false);
         renderAll();
@@ -912,7 +897,6 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
       STATE.activeVerification = data.verification;
       const v = data.verification, passedCnt = v.checks.filter(c => c.passed).length;
       STATE.stages.verify = { status: v.is_feasible ? "done" : "fail", detail: `${v.is_feasible ? "PASS" : "FAIL"} (${passedCnt}/${v.checks.length})` };
-      document.getElementById("runStatusText").textContent = v.is_feasible ? "VALID" : "INVALID";
       appendLog(nowTs(), v.is_feasible ? "OK" : "ERR", `Manual check ${v.is_feasible ? "passed" : "failed"} (${passedCnt}/${v.checks.length} rules).`);
       prepareVisualMoves(false);
       renderPipeline();
@@ -1039,19 +1023,19 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
         const m = pb.animatingMove;
         const v = ds.voyages[m.vid];
         badge.textContent = `MOVING ${pb.stepIndex + 1}/${total}`;
-        narr.textContent = `Escorting ${m.vid} (${v.destination_port}, ${v.vessel_class}) from ${m.fromBid} to ${m.toBid} (${m.tOld} to ${m.tNew} min)`;
+        narr.textContent = `${m.vid} (${v.vessel_class.slice(0, 4)}): ${m.fromBid} -> ${m.toBid} (-${m.saved}m)`;
       } else if (total === 0) {
-badge.textContent = "NO MOVES"; narr.textContent = "All vessels moored in baseline berths.";
+        badge.textContent = "NO MOVES"; narr.textContent = "All vessels moored in baseline berths.";
       } else if (pb.stepIndex === 0) {
         badge.textContent = `BASELINE (0/${total})`;
-        narr.textContent = `Baseline roster (${baseT} min). Click Play to animate ${total} reassignments.`;
+        narr.textContent = `Baseline (${baseT}m) · Ready`;
       } else if (pb.stepIndex >= total) {
         badge.textContent = `COMPLETE (${total}/${total})`;
-        narr.textContent = `All ${total} vessels moored at optimal berths (${curT} min, ${diff} min saved).`;
+        narr.textContent = `All ${total} moored`;
       } else {
         const lastM = pb.moves[pb.stepIndex - 1];
         badge.textContent = `STEP ${pb.stepIndex}/${total}`;
-        narr.textContent = `Moored ${lastM.vid} at ${lastM.toBid} (${lastM.tOld} to ${lastM.tNew} min). Ready for next step.`;
+        narr.textContent = `${lastM.vid} @ ${lastM.toBid} (-${lastM.saved}m)`;
       }
     }
 
