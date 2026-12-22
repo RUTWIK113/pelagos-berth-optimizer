@@ -234,8 +234,14 @@ table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-rad
   height: 100%; background: linear-gradient(90deg, var(--blue), var(--green)); width: 0%;
   transition: width 0.25s ease;
 }
-.harbour-stage { position: relative; background: #04172f; }
-#harbourCanvas { display: block; width: 100%; height: auto; cursor: crosshair; }
+.harbour-stage {
+  position: relative; background: #04172f; display: flex; justify-content: center; align-items: center;
+  overflow: hidden;
+}
+#harbourCanvas {
+  display: block; width: min(100%, calc((100vh - 195px) * 16 / 9)); max-width: 100%;
+  aspect-ratio: 16 / 9; height: auto; cursor: crosshair;
+}
 .hover-hud {
   position: absolute; pointer-events: none; z-index: 20; background: rgba(15, 23, 42, 0.94);
   border: 1px solid rgba(56, 189, 248, 0.6); border-radius: 7px; padding: 9px 12px;
@@ -626,8 +632,10 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
       });
     }
 
-    const LOGICAL_W = 1460;
-    const LOGICAL_H = 880;
+    const LOGICAL_W = 1600;
+    const LOGICAL_H = 900;
+    const PIER_STARTS = [112, 196, 138];
+    const getPierStartX = pierIdx => PIER_STARTS[pierIdx] !== undefined ? PIER_STARTS[pierIdx] : 138;
 
     let STATE = {
       dataset: null,
@@ -1014,13 +1022,14 @@ badge.textContent = "NO MOVES"; narr.textContent = "All vessels moored in baseli
       const berthCoords = {};
       let pierIdx = 0;
       pierMap.forEach((bList, sector) => {
-        const pierY = 148 + pierIdx * 214;
+        const pierY = 128 + pierIdx * 214;
+        const startX = getPierStartX(pierIdx);
+        const bw = 212;
         bList.forEach((bid, bIdx) => {
-          const bx = 86 + bIdx * 218;
-          const bw = 218;
-          const slipY = pierY + 66;
-          const shipCy = pierY + 104;
-          const basinY = pierY + 182;
+          const bx = startX + bIdx * bw;
+          const slipY = pierY + 60;
+          const shipCy = pierY + 98;
+          const basinY = pierY + 178;
           berthCoords[bid] = { bid, sector, pierIdx, pierY, bx, bw, cx: bx + bw / 2, slipY, shipCy, basinY };
         });
         pierIdx++;
@@ -1052,16 +1061,12 @@ badge.textContent = "NO MOVES"; narr.textContent = "All vessels moored in baseli
     }
 
     function computeWaterRoute(c1, c2) {
-      const fairwayX = 1086;
+      const fairwayX = 1175;
       const raw = c1.pierIdx === c2.pierIdx
         ? [{ x: c1.cx, y: c1.shipCy }, { x: c1.cx, y: c1.basinY }, { x: c2.cx, y: c2.basinY }, { x: c2.cx, y: c2.shipCy }]
         : [
-            { x: c1.cx, y: c1.shipCy },
-            { x: c1.cx, y: c1.basinY },
-            { x: fairwayX, y: c1.basinY },
-            { x: fairwayX, y: c2.basinY },
-            { x: c2.cx, y: c2.basinY },
-            { x: c2.cx, y: c2.shipCy },
+            { x: c1.cx, y: c1.shipCy }, { x: c1.cx, y: c1.basinY }, { x: fairwayX, y: c1.basinY },
+            { x: fairwayX, y: c2.basinY }, { x: c2.cx, y: c2.basinY }, { x: c2.cx, y: c2.shipCy }
           ];
       return buildFilletedWaypoints(raw, 28);
     }
@@ -1192,12 +1197,12 @@ pb.stepIndex = 0; pb.currentRoster = rosterAtStep(0);
       ctx.fillStyle = sheen;
       ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-      const fairGrad = ctx.createLinearGradient(1025, 0, 1145, 0);
+      const fairGrad = ctx.createLinearGradient(1110, 0, 1240, 0);
       fairGrad.addColorStop(0, "rgba(3, 18, 38, 0)");
       fairGrad.addColorStop(0.5, "rgba(3, 105, 161, 0.24)");
       fairGrad.addColorStop(1, "rgba(3, 18, 38, 0)");
       ctx.fillStyle = fairGrad;
-      ctx.fillRect(1025, 90, 120, LOGICAL_H - 180);
+      ctx.fillRect(1110, 86, 130, LOGICAL_H - 172);
 
       ctx.save();
       ctx.lineWidth = 1.2;
@@ -1253,29 +1258,30 @@ pb.stepIndex = 0; pb.currentRoster = rosterAtStep(0);
 
       let pierIdx = 0;
       pierMap.forEach((bList, sector) => {
-        const pierY = 148 + pierIdx * 214;
-        const pierTotalW = bList.length * 218;
+        const pierY = 128 + pierIdx * 214;
+        const startX = getPierStartX(pierIdx);
+        const bw = 212;
+        const pierTotalW = bList.length * bw;
 
         ctx.fillStyle = "rgba(2, 8, 18, 0.55)";
-        ctx.fillRect(86, pierY + 6, pierTotalW + 58, 64);
+        ctx.fillRect(startX, pierY + 5, pierTotalW + 58, 58);
 
         bList.forEach((bid, bIdx) => {
           const b = ds.berths[bid];
-          const bx = 86 + bIdx * 218;
-          const bw = 218;
+          const bx = startX + bIdx * bw;
           const occs = occupants[bid] || [];
 
           if (SPRITES.dockSection && SPRITES.dockSection.complete) {
-            ctx.drawImage(SPRITES.dockSection, bx, pierY, bw, 62);
+            ctx.drawImage(SPRITES.dockSection, bx, pierY, bw, 56);
           } else {
-ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 62);
+ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 56);
           }
 
-          const glow = ctx.createRadialGradient(bx + bw / 2, pierY + 62, 6, bx + bw / 2, pierY + 62, 115);
+          const glow = ctx.createRadialGradient(bx + bw / 2, pierY + 56, 6, bx + bw / 2, pierY + 56, 110);
           glow.addColorStop(0, occs.length ? "rgba(253, 224, 71, 0.14)" : "rgba(56, 189, 248, 0.06)");
           glow.addColorStop(1, "rgba(0, 0, 0, 0)");
           ctx.fillStyle = glow;
-          ctx.fillRect(bx - 10, pierY + 20, bw + 20, 145);
+          ctx.fillRect(bx - 10, pierY + 18, bw + 20, 140);
 
           const isAnimOrigin = pb.animatingMove && pb.animatingMove.fromBid === bid;
           const isAnimTarget = pb.animatingMove && pb.animatingMove.toBid === bid;
@@ -1284,8 +1290,8 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 62);
           const isDestOfMovedShip = occs.some(vid => STATE.activeAssignments[vid] !== ds.voyages[vid].baseline_berth_id && shownAssign[vid] === bid);
           const hasViolation = occs.length > 1 || (b.mandatory_occupancy && occs.length === 0 && !isAnimTarget);
 
-          const slipX = bx + 6, slipY = pierY + 66, slipW = bw - 12, slipH = 86;
-          pb.berthHitboxes.push({ bid, x: bx, y: pierY, w: bw, h: 152 });
+          const slipX = bx + 6, slipY = pierY + 60, slipW = bw - 12, slipH = 80;
+          pb.berthHitboxes.push({ bid, x: bx, y: pierY, w: bw, h: 144 });
 
           let slipStroke = "rgba(56, 189, 248, 0.25)", slipFill = "rgba(6, 24, 48, 0.22)", dash = [5, 5], lw = 1.2;
           if (hasViolation) { slipStroke = "#ef4444"; slipFill = "rgba(239, 68, 68, 0.18)"; dash = []; lw = 2.2; }
@@ -1312,7 +1318,7 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 62);
           ctx.fillStyle = b.mandatory_occupancy ? "rgba(120, 53, 15, 0.90)" : "rgba(7, 18, 36, 0.88)";
           ctx.strokeStyle = b.mandatory_occupancy ? "#f59e0b" : "#38bdf8";
           ctx.lineWidth = 1;
-          roundRect(ctx, bx + 8, pierY + 14, bw - 16, 22, 3);
+          roundRect(ctx, bx + 8, pierY + 12, bw - 16, 21, 3);
           ctx.fill();
           ctx.stroke();
 
@@ -1321,21 +1327,21 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 62);
 
           ctx.textAlign = "left";
           ctx.fillStyle = "#f8fafc";
-          ctx.font = "700 11px 'Cascadia Mono', monospace";
-          ctx.fillText(bid, bx + 14, pierY + 28.5);
+          ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+          ctx.fillText(bid, bx + 14, pierY + 26);
           ctx.fillStyle = "#7dd3fc";
-          ctx.font = "600 9.5px 'Cascadia Mono', monospace";
-          ctx.fillText(corrTxt, bx + 44, pierY + 28.5);
+          ctx.font = "600 9px 'JetBrains Mono', monospace";
+          ctx.fillText(corrTxt, bx + 42, pierY + 26);
 
           ctx.textAlign = "right";
           if (b.mandatory_occupancy) {
             ctx.fillStyle = "#fcd34d";
-            ctx.font = "700 9px 'Cascadia Mono', monospace";
-            ctx.fillText("MANDATORY", bx + bw - 14, pierY + 28.5);
+            ctx.font = "700 8.8px 'JetBrains Mono', monospace";
+            ctx.fillText("MANDATORY", bx + bw - 13, pierY + 26);
           } else {
             ctx.fillStyle = "#cbd5e1";
-            ctx.font = "600 8.5px 'Cascadia Mono', monospace";
-            ctx.fillText(b.allowed_vessel_classes.slice(0, 2).map(x => x.slice(0, 4)).join("|"), bx + bw - 14, pierY + 28.5);
+            ctx.font = "600 8.3px 'JetBrains Mono', monospace";
+            ctx.fillText(b.allowed_vessel_classes.slice(0, 2).map(x => x.slice(0, 4)).join("|"), bx + bw - 13, pierY + 26);
           }
 
           if (bIdx < bList.length - 1 && b.conflicting_berths.includes(bList[bIdx + 1])) {
@@ -1362,41 +1368,41 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 62);
             ctx.setLineDash([4, 3]);
             ctx.beginPath();
             ctx.moveTo(mx - 34, my - 4);
-            ctx.quadraticCurveTo(mx, my + 11, mx + 34, my - 4);
+            ctx.quadraticCurveTo(mx, my + 10, mx + 34, my - 4);
             ctx.stroke();
             ctx.restore();
 
             ctx.textAlign = "center";
             ctx.fillStyle = conflictState === "CONFLICT" ? "#fca5a5" : (conflictState === "WAIVED" ? "#fcd34d" : "#64748b");
-            ctx.font = "700 8px 'Cascadia Mono', monospace";
-            ctx.fillText(conflictState === "CONFLICT" ? "CONFLICT <15m" : (conflictState === "WAIVED" ? "WAIVED BASIN" : "BASIN PAIR"), mx, my + 12);
+            ctx.font = "700 8px 'JetBrains Mono', monospace";
+            ctx.fillText(conflictState === "CONFLICT" ? "CONFLICT <15m" : (conflictState === "WAIVED" ? "WAIVED BASIN" : "BASIN PAIR"), mx, my + 11);
           }
 
-          drawPierCrane(ctx, bx + bw / 2, pierY, occs.length > 0);
+          drawPierCrane(ctx, bx + bw / 2, pierY - 3, occs.length > 0);
 
           if (occs.length === 0) {
             ctx.textAlign = "center";
-            ctx.font = "700 10px 'Cascadia Mono', monospace";
-            if (isAnimTarget) { ctx.fillStyle = "#38bdf8"; ctx.fillText(`INCOMING: ${pb.animatingMove.vid}`, bx + bw / 2, slipY + 46); }
-            else if (isAnimOrigin) { ctx.fillStyle = "#fbbf24"; ctx.fillText(`UNDOCKING: ${pb.animatingMove.vid}`, bx + bw / 2, slipY + 46); }
-            else if (isOrigOfMovedShip) { ctx.fillStyle = "#f59e0b"; ctx.fillText(`VACATED BERTH (${bid})`, bx + bw / 2, slipY + 46); }
-            else { ctx.fillStyle = "rgba(148, 163, 184, 0.55)"; ctx.fillText("OPEN WATER SLIP", bx + bw / 2, slipY + 46); }
+            ctx.font = "700 9.5px 'JetBrains Mono', monospace";
+            if (isAnimTarget) { ctx.fillStyle = "#38bdf8"; ctx.fillText(`INCOMING: ${pb.animatingMove.vid}`, bx + bw / 2, slipY + 42); }
+            else if (isAnimOrigin) { ctx.fillStyle = "#fbbf24"; ctx.fillText(`UNDOCKING: ${pb.animatingMove.vid}`, bx + bw / 2, slipY + 42); }
+            else if (isOrigOfMovedShip) { ctx.fillStyle = "#f59e0b"; ctx.fillText(`VACATED BERTH (${bid})`, bx + bw / 2, slipY + 42); }
+            else { ctx.fillStyle = "rgba(148, 163, 184, 0.55)"; ctx.fillText("OPEN WATER SLIP", bx + bw / 2, slipY + 42); }
           }
         });
 
-        const endX = 86 + pierTotalW;
-        if (SPRITES.dockEndcap && SPRITES.dockEndcap.complete) ctx.drawImage(SPRITES.dockEndcap, endX, pierY, 62, 62);
+        const endX = startX + pierTotalW;
+        if (SPRITES.dockEndcap && SPRITES.dockEndcap.complete) ctx.drawImage(SPRITES.dockEndcap, endX, pierY, 60, 56);
 
         ctx.fillStyle = "rgba(6, 16, 32, 0.90)";
-        roundRect(ctx, 90, pierY - 12, 280, 19, 3);
+        roundRect(ctx, startX + 4, pierY - 13, 276, 18, 3);
         ctx.fill();
         ctx.strokeStyle = "#1e3a5f";
         ctx.lineWidth = 1;
         ctx.stroke();
         ctx.textAlign = "left";
         ctx.fillStyle = "#38bdf8";
-        ctx.font = "700 10px 'Segoe UI', sans-serif";
-        ctx.fillText(`${sector.replace(/_/g, " ")} | PRIMARY: ${ds.berths[bList[0]].primary_channel}`, 97, pierY + 1);
+        ctx.font = "700 9.5px 'Inter', sans-serif";
+        ctx.fillText(`${sector.replace(/_/g, " ")} | PRIMARY: ${ds.berths[bList[0]].primary_channel}`, startX + 11, pierY - 1);
 
         pierIdx++;
       });
@@ -1420,8 +1426,8 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 62);
           else if (isMovedDone) { kind = "REASSIGNED"; statusTxt = `MOVED ${v.baseline_berth_id}->${bid} (${tBase}m->${tNow}m, -${tBase - tNow}m)`; }
           else if (isPlannedToMove) { kind = "PENDING"; statusTxt = `BASELINE @ ${bid} (${tNow}m) -> ${STATE.activeAssignments[vid]}`; }
 
-          drawVesselSprite(ctx, c.cx, c.shipCy + bob + oIdx * 14, 0, v, kind, statusTxt, false, c.pierY + 60, pb.hoverVoyageId === vid);
-          pb.shipHitboxes.push({ vid, bid, x: c.bx + 6, y: c.slipY, w: c.bw - 12, h: 86 });
+          drawVesselSprite(ctx, c.cx, c.shipCy + bob + oIdx * 14, 0, v, kind, statusTxt, false, c.pierY + 55, pb.hoverVoyageId === vid);
+          pb.shipHitboxes.push({ vid, bid, x: c.bx + 6, y: c.slipY, w: c.bw - 12, h: 80 });
         });
       });
 
@@ -1462,7 +1468,7 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 62);
         drawVesselSprite(ctx, pose.x, pose.y, pose.angle, v, "SAILING", `SAILING ${m.fromBid}->${m.toBid} (-${m.saved}m)`, true, null, true);
       }
 
-      drawCompassRose(ctx, 1388, 66);
+      drawCompassRose(ctx, 1538, 56);
       ctx.restore();
     }
 
@@ -1472,12 +1478,14 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 62);
       const southId = chIds.find(c => c.includes("SOUTH"));
       const eastId = chIds.find(c => c.includes("EAST"));
 
-      drawBreakwater(ctx, 84, 92, 445, 22, true, tSec);
-      drawBreakwater(ctx, 910, 92, 540, 22, false, tSec);
-      drawBreakwater(ctx, 84, 766, 445, 22, true, tSec);
-      drawBreakwater(ctx, 910, 766, 540, 22, false, tSec);
-      drawBreakwater(ctx, 1170, 236, 280, 20, true, tSec);
-      drawBreakwater(ctx, 1170, 624, 280, 20, false, tSec);
+      drawCurvedBreakwater(ctx, [{ x: 138, y: 74 }, { x: 310, y: 58 }, { x: 515, y: 88 }], true, tSec);
+      drawCurvedBreakwater(ctx, [{ x: 952, y: 88 }, { x: 1170, y: 60 }, { x: 1390, y: 86 }, { x: 1485, y: 122 }], false, tSec);
+
+      drawCurvedBreakwater(ctx, [{ x: 142, y: 786 }, { x: 325, y: 766 }, { x: 515, y: 794 }], true, tSec);
+      drawCurvedBreakwater(ctx, [{ x: 952, y: 794 }, { x: 1185, y: 766 }, { x: 1410, y: 792 }, { x: 1525, y: 750 }], false, tSec);
+
+      drawCurvedBreakwater(ctx, [{ x: 1218, y: 194 }, { x: 1365, y: 228 }, { x: 1558, y: 210 }], false, tSec);
+      drawCurvedBreakwater(ctx, [{ x: 1218, y: 672 }, { x: 1365, y: 638 }, { x: 1558, y: 654 }], true, tSec);
 
       if (northId) {
         const chV = ds.voyage_order.filter(vid => ds.voyages[vid].assigned_channel === northId);
@@ -1487,16 +1495,16 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 62);
         ctx.strokeStyle = "#38bdf8";
         ctx.lineWidth = 1.3;
         ctx.setLineDash([6, 5]);
-        roundRect(ctx, 540, 8, 358, 108, 6);
+        roundRect(ctx, 542, 8, 384, 86, 6);
         ctx.fill();
         ctx.stroke();
 
-        const flow = (tSec * 22) % 28;
+        const flow = (tSec * 22) % 24;
         ctx.strokeStyle = "#38bdf8";
         ctx.globalAlpha = 0.55;
         ctx.setLineDash([]);
-        for (let y = 104 - flow; y > 18; y -= 28) {
-          [570, 868].forEach(cx => {
+        for (let y = 84 - flow; y > 16; y -= 24) {
+          [574, 894].forEach(cx => {
             ctx.beginPath();
             ctx.moveTo(cx - 8, y + 6); ctx.lineTo(cx, y); ctx.lineTo(cx + 8, y + 6);
             ctx.stroke();
@@ -1505,10 +1513,10 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 62);
         ctx.restore();
 
         const b1 = Math.sin(tSec * 2.1) * 2.5, b2 = Math.cos(tSec * 2.0) * 2.5;
-        if (SPRITES.buoyRed && SPRITES.buoyRed.complete) ctx.drawImage(SPRITES.buoyRed, 514, 62 + b1, 22, 28);
-        if (SPRITES.buoyGreen && SPRITES.buoyGreen.complete) ctx.drawImage(SPRITES.buoyGreen, 902, 54 + b2, 16, 36);
+        if (SPRITES.buoyRed && SPRITES.buoyRed.complete) ctx.drawImage(SPRITES.buoyRed, 514, 52 + b1, 22, 28);
+        if (SPRITES.buoyGreen && SPRITES.buoyGreen.complete) ctx.drawImage(SPRITES.buoyGreen, 932, 46 + b2, 16, 34);
 
-        drawChannelHudCard(ctx, 600, 18, 238, 76, `${northId} (NORTH)`, "#38bdf8", chV, chM);
+        drawChannelHudCard(ctx, 612, 14, 244, 74, `${northId} (NORTH)`, "#38bdf8", chV, chM);
       }
 
       if (southId) {
@@ -1519,16 +1527,16 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 62);
         ctx.strokeStyle = "#34d399";
         ctx.lineWidth = 1.3;
         ctx.setLineDash([6, 5]);
-        roundRect(ctx, 540, 764, 358, 108, 6);
+        roundRect(ctx, 542, 792, 384, 98, 6);
         ctx.fill();
         ctx.stroke();
 
-        const flow = (tSec * 22) % 28;
+        const flow = (tSec * 22) % 24;
         ctx.strokeStyle = "#34d399";
         ctx.globalAlpha = 0.55;
         ctx.setLineDash([]);
-        for (let y = 776 + flow; y < 862; y += 28) {
-          [570, 868].forEach(cx => {
+        for (let y = 804 + flow; y < 882; y += 24) {
+          [574, 894].forEach(cx => {
             ctx.beginPath();
             ctx.moveTo(cx - 8, y - 6); ctx.lineTo(cx, y); ctx.lineTo(cx + 8, y - 6);
             ctx.stroke();
@@ -1537,10 +1545,10 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 62);
         ctx.restore();
 
         const b1 = Math.sin(tSec * 2.2 + 1) * 2.5, b2 = Math.cos(tSec * 1.9 + 1) * 2.5;
-        if (SPRITES.buoyRed && SPRITES.buoyRed.complete) ctx.drawImage(SPRITES.buoyRed, 514, 790 + b1, 22, 28);
-        if (SPRITES.buoyGreen && SPRITES.buoyGreen.complete) ctx.drawImage(SPRITES.buoyGreen, 902, 782 + b2, 16, 36);
+        if (SPRITES.buoyRed && SPRITES.buoyRed.complete) ctx.drawImage(SPRITES.buoyRed, 514, 804 + b1, 22, 28);
+        if (SPRITES.buoyGreen && SPRITES.buoyGreen.complete) ctx.drawImage(SPRITES.buoyGreen, 932, 796 + b2, 16, 34);
 
-        drawChannelHudCard(ctx, 600, 786, 238, 76, `${southId} (SOUTH)`, "#34d399", chV, chM);
+        drawChannelHudCard(ctx, 612, 802, 244, 78, `${southId} (SOUTH)`, "#34d399", chV, chM);
       }
 
       if (eastId) {
@@ -1551,7 +1559,7 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 62);
         ctx.strokeStyle = "#818cf8";
         ctx.lineWidth = 1.3;
         ctx.setLineDash([6, 5]);
-        roundRect(ctx, 1170, 266, 278, 348, 6);
+        roundRect(ctx, 1252, 254, 322, 356, 6);
         ctx.fill();
         ctx.stroke();
 
@@ -1559,8 +1567,8 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 62);
         ctx.strokeStyle = "#818cf8";
         ctx.globalAlpha = 0.52;
         ctx.setLineDash([]);
-        for (let x = 1196 + flow; x < 1435; x += 36) {
-          [295, 585].forEach(cy => {
+        for (let x = 1276 + flow; x < 1560; x += 36) {
+          [284, 582].forEach(cy => {
             ctx.beginPath();
             ctx.moveTo(x - 6, cy - 8); ctx.lineTo(x, cy); ctx.lineTo(x - 6, cy + 8);
             ctx.stroke();
@@ -1569,10 +1577,10 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 62);
         ctx.restore();
 
         const b1 = Math.sin(tSec * 2.0 + 2) * 2.5, b2 = Math.cos(tSec * 2.1 + 2) * 2.5;
-        if (SPRITES.buoyRed && SPRITES.buoyRed.complete) ctx.drawImage(SPRITES.buoyRed, 1148, 252 + b1, 22, 28);
-        if (SPRITES.buoyGreen && SPRITES.buoyGreen.complete) ctx.drawImage(SPRITES.buoyGreen, 1152, 594 + b2, 16, 36);
+        if (SPRITES.buoyRed && SPRITES.buoyRed.complete) ctx.drawImage(SPRITES.buoyRed, 1226, 238 + b1, 22, 28);
+        if (SPRITES.buoyGreen && SPRITES.buoyGreen.complete) ctx.drawImage(SPRITES.buoyGreen, 1230, 616 + b2, 16, 34);
 
-        drawChannelHudCard(ctx, 1192, 392, 236, 96, `${eastId} (EAST)`, "#818cf8", chV, chM);
+        drawChannelHudCard(ctx, 1292, 386, 244, 88, `${eastId} (EAST)`, "#818cf8", chV, chM);
       }
     }
 
@@ -1738,64 +1746,118 @@ ctx.shadowColor = "rgba(0, 0, 0, 0.65)"; ctx.shadowBlur = 9;
       ctx.restore();
     }
 
-    function drawBreakwater(ctx, x, y, w, h, greenBeacon, tSec) {
+    function drawCurvedBreakwater(ctx, pts, greenBeacon, tSec) {
+      if (!pts || pts.length < 2) return;
       ctx.save();
-      ctx.fillStyle = "#1e293b";
-      ctx.strokeStyle = "#334155";
-      ctx.lineWidth = 1.5;
-      ctx.fillRect(x, y, w, h);
-      ctx.strokeRect(x, y, w, h);
-      ctx.fillStyle = "#475569";
-      ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
 
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.72)";
+      ctx.lineWidth = 26;
+      ctx.beginPath();
+      pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.stroke();
+
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 20;
+      ctx.beginPath();
+      pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.stroke();
+
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 11;
+      ctx.beginPath();
+      pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.stroke();
+
+      const tip = greenBeacon ? pts[pts.length - 1] : pts[0];
       const pulse = 0.5 + 0.5 * Math.sin(tSec * 3.2 + (greenBeacon ? 0 : 1.5));
-      const bx = x + (greenBeacon ? w - 8 : 8), by = y + h / 2;
-      const bg = ctx.createRadialGradient(bx, by, 2, bx, by, 20);
+      const bg = ctx.createRadialGradient(tip.x, tip.y, 2, tip.x, tip.y, 22);
       bg.addColorStop(0, `rgba(${greenBeacon ? "16, 185, 129" : "239, 68, 68"}, ${0.45 + pulse * 0.4})`);
-      bg.addColorStop(1, "rgba(0,0,0,0)");
+      bg.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = bg;
       ctx.beginPath();
-      ctx.arc(bx, by, 20, 0, Math.PI * 2);
+      ctx.arc(tip.x, tip.y, 22, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = greenBeacon ? "#10b981" : "#ef4444";
       ctx.beginPath();
-      ctx.arc(bx, by, 3.8, 0, Math.PI * 2);
+      ctx.arc(tip.x, tip.y, 4, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
     function drawWesternPortInfrastructure(ctx, tSec) {
+      const coastPts = [
+        [0, 0], [186, 0], [162, 46], [112, 92], [112, 246], [166, 294], [196, 340],
+        [196, 466], [154, 514], [138, 554], [138, 712], [174, 764], [216, 838], [184, 900], [0, 900]
+      ];
       ctx.save();
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(0, 0, 86, LOGICAL_H);
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(60, 0, 26, LOGICAL_H);
-      ctx.fillStyle = "#eab308";
-      ctx.fillRect(82, 0, 4, LOGICAL_H);
-
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
-      ctx.setLineDash([8, 8]);
       ctx.beginPath();
-      ctx.moveTo(70, 10); ctx.lineTo(70, LOGICAL_H - 10);
+      coastPts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x + 28, y) : ctx.lineTo(x + 28, y));
+      ctx.closePath();
+      ctx.fillStyle = "rgba(14, 165, 233, 0.08)";
+      ctx.fill();
+
+      ctx.beginPath();
+      coastPts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+      ctx.closePath();
+      const landGrad = ctx.createLinearGradient(0, 0, 210, 0);
+      landGrad.addColorStop(0, "#0b1324");
+      landGrad.addColorStop(0.72, "#132038");
+      landGrad.addColorStop(1, "#1e293b");
+      ctx.fillStyle = landGrad;
+      ctx.fill();
+
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      coastPts.slice(1, -1).forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+      ctx.stroke();
+
+      ctx.strokeStyle = "#eab308";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      coastPts.slice(2, -2).forEach(([x, y], i) => i === 0 ? ctx.moveTo(x - 4, y) : ctx.lineTo(x - 4, y));
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([7, 7]);
+      ctx.beginPath();
+      coastPts.slice(2, -2).forEach(([x, y], i) => i === 0 ? ctx.moveTo(x - 24, y) : ctx.lineTo(x - 24, y));
       ctx.stroke();
       ctx.setLineDash([]);
 
-      const cols = ["#0284c7", "#dc2626", "#d97706", "#059669", "#475569"];
-      for (let row = 0; row < 16; row++) {
-        const cy = 24 + row * 52;
-        for (let c = 0; c < 3; c++) {
-          ctx.fillStyle = cols[(row + c * 2) % cols.length];
-          ctx.fillRect(10 + c * 15, cy, 12, 36);
+      const yardColors = ["#0284c7", "#dc2626", "#d97706", "#059669", "#475569"];
+      const yardBlocks = [
+        [14, 46, 3, 2], [14, 132, 3, 3], [16, 326, 5, 4], [14, 570, 3, 3], [16, 756, 5, 3]
+      ];
+      yardBlocks.forEach(([bx, by, cols, rows], grp) => {
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            ctx.fillStyle = yardColors[(grp + r + c * 2) % yardColors.length];
+            ctx.fillRect(bx + c * 15, by + r * 28, 12, 22);
+          }
         }
-      }
+      });
+
+      const rockyCapes = [[150, 42], [160, 294], [150, 514], [186, 804]];
+      rockyCapes.forEach(([rx, ry]) => {
+        ctx.fillStyle = "#334155";
+        for (let k = 0; k < 5; k++) {
+          ctx.beginPath();
+          ctx.arc(rx + (k % 3) * 7 - 6, ry + Math.floor(k / 3) * 6 - 4, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
 
       ctx.fillStyle = "#94a3b8";
-      ctx.font = "700 10px 'Cascadia Mono', monospace";
+      ctx.font = "700 9.5px 'JetBrains Mono', monospace";
       ctx.save();
-      ctx.translate(48, LOGICAL_H / 2);
+      ctx.translate(106, 405);
       ctx.rotate(-Math.PI / 2);
       ctx.textAlign = "center";
-      ctx.fillText("WEST TERMINAL QUAY", 0, 0);
+      ctx.fillText("CENTRAL PENINSULA QUAY", 0, 0);
       ctx.restore();
       ctx.restore();
     }
@@ -1892,8 +1954,9 @@ ctx.shadowColor = "rgba(0, 0, 0, 0.65)"; ctx.shadowBlur = 9;
         }
         hud.innerHTML = html;
         hud.style.display = "block";
-        const px = Math.min(rect.width - 260, Math.max(10, evt.clientX - rect.left + 16));
-        const py = Math.min(rect.height - 130, Math.max(10, evt.clientY - rect.top - 10));
+        const stageRect = canvas.parentElement.getBoundingClientRect();
+        const px = Math.min(stageRect.width - 260, Math.max(10, evt.clientX - stageRect.left + 16));
+        const py = Math.min(stageRect.height - 130, Math.max(10, evt.clientY - stageRect.top - 10));
         hud.style.left = `${px}px`;
         hud.style.top = `${py}px`;
       });
