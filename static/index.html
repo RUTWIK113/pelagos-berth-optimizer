@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pelagos Terminal — Visual Berth Reassignment Simulator</title>
+  <title>Pelagos Autonomous Marine Terminal — Round 1 Berth Optimizer</title>
   <style>
     :root {
       --bg: #f3f6f9;
@@ -39,7 +39,7 @@
       line-height: 1.5;
     }
 
-    /* TOP STICKY HEADER */
+    /* TOP STICKY BAR */
     .topbar {
       position: sticky;
       top: 0;
@@ -56,8 +56,9 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
 
-    .brand-title { font-size: 16px; font-weight: 700; color: var(--text); }
-    .brand-sub { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    .brand-title { font-size: 16px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .round-badge { font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--blue-tint); color: var(--blue-dark); border: 1px solid #bae6fd; }
+    .brand-sub { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 2px; }
     .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     button {
@@ -83,7 +84,7 @@
 
     /* APP SHELL WITH COLLAPSIBLE RIGHT LOG SIDEBAR */
     .app-shell {
-      max-width: 1600px;
+      max-width: 1620px;
       margin: 0 auto;
       padding: 16px 24px 44px 24px;
       display: grid;
@@ -117,9 +118,7 @@
       max-height: calc(100vh - 92px);
       overflow: hidden;
     }
-    .app-shell.logs-collapsed .log-sidebar {
-      display: none;
-    }
+    .app-shell.logs-collapsed .log-sidebar { display: none; }
 
     .log-sidebar-head {
       padding: 11px 14px;
@@ -177,7 +176,7 @@
     .panel-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text); }
     .panel-subtitle { font-size: 12px; color: var(--muted); }
 
-    /* CASE SPEC SUMMARY STRIP */
+    /* CASE SPEC STRIP */
     .spec-strip {
       border-bottom: 1px solid #dde5ef;
       padding: 2px 2px 10px 2px;
@@ -213,7 +212,7 @@
     table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-radius: 4px; }
     .field input:focus, .field select:focus, table select:focus { border-color: var(--blue); background: var(--surface); }
 
-    /* UNIFIED KPI STRIP */
+    /* ROUND 1 CORE METRICS STRIP */
     .kpi-strip {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -270,7 +269,7 @@
       border: 1px solid #e2e8f0;
       border-radius: 6px;
       padding: 10px 14px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -297,7 +296,7 @@
       height: 100%;
       background: var(--blue);
       width: 100%;
-      transition: width 0.3s ease;
+      transition: width 0.25s ease;
     }
 
     /* SUBMISSION PANEL & MOVE CARDS */
@@ -323,7 +322,8 @@
     .equal-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
     @media (max-width: 1050px) { .two-col, .equal-col { grid-template-columns: 1fr; } }
 
-    .svg-frame { background: #ffffff; border: 1px solid var(--border); border-radius: 4px; padding: 8px; overflow-x: auto; }
+    .svg-frame { background: #e0f2fe; border: 1px solid #93c5fd; border-radius: 4px; padding: 6px; overflow-x: auto; }
+    .svg-frame-light { background: #ffffff; border: 1px solid var(--border); border-radius: 4px; padding: 8px; overflow-x: auto; }
     .legend-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 11.5px; color: var(--text-secondary); }
     .legend-item { display: flex; align-items: center; gap: 6px; }
     .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; border: 1px solid rgba(15, 23, 42, 0.25); }
@@ -365,39 +365,22 @@
     .compat-cell.conflict { border-left: 3px solid var(--red); background: var(--red-tint); }
 
     .tab-btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab-btn { padding: 5px 10px; font-size: 11px; border-radius: 6px; background: var(--surface-alt); }
-    .tab-btn.active { background: var(--blue); border-color: var(--blue-dark); color: #ffffff; }
     .callout-info { background: var(--blue-tint); border-left: 3px solid var(--blue); border-radius: 4px; padding: 10px 14px; font-size: 12px; color: #0c4a6e; }
-
-    /* SIMULATION MODEL CARDS */
-    .sim-vars-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; align-items: end; }
-    .model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 10px; }
-    .model-card { border: 1px solid #e2e8f0; border-radius: 8px; background: var(--surface-alt); padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
-    .model-card.selected { border: 1.5px solid var(--blue); background: #ffffff; }
-    .model-card.running { border-color: var(--blue-dark); background: var(--blue-tint); }
-    .model-card.done { border-left: 4px solid var(--green); }
-    .model-card.fail { border-left: 4px solid var(--red); }
-    .model-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .model-score-badge { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 3px; background: #0f172a; color: #ffffff; flex-shrink: 0; }
-    .model-tags { display: flex; flex-wrap: wrap; gap: 4px; }
-    .mtag { font-family: var(--mono); font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; border: 1px solid #e2e8f0; background: #ffffff; color: var(--text-secondary); }
-    .mtag.EXACT, .mtag.OPT-PROOF { color: var(--blue-dark); border-color: #7dd3fc; background: var(--blue-tint); }
-    .mtag.METAHEURISTIC, .mtag.HEURISTIC { color: #065f46; border-color: #6ee7b7; background: var(--green-tint); }
-    .mtag.UNCERTAINTY, .mtag.MIN-MAX { color: #92400e; border-color: #fcd34d; background: var(--amber-tint); }
-    .model-result-line { font-family: var(--mono); font-size: 11px; color: var(--text-secondary); border-top: 1px solid #e2e8f0; padding-top: 5px; display: flex; justify-content: space-between; }
   </style>
 </head>
 <body>
-  <!-- TOP STICKY BAR -->
+  <!-- TOP STICKY BAR (ROUND 1 SCOPE) -->
   <div class="topbar">
     <div>
-      <div class="brand-title">Pelagos Autonomous Marine Terminal — Berth Reassignment Simulator</div>
+      <div class="brand-title">
+        Pelagos Autonomous Marine Terminal — Berth Reassignment Optimizer
+        <span class="round-badge">ROUND 1 ONLY</span>
+      </div>
       <div class="brand-sub" id="datasetHeader">Loading Dataset 101 telemetry...</div>
     </div>
     <div class="top-actions">
-      <button class="primary" onclick="runOptimization()">Run &amp; Verify Optimal</button>
-      <button class="check-btn" onclick="exportCSV()">Download Roster CSV</button>
-      <button onclick="exportSubmissionReport()">Download Report (.txt)</button>
+      <button class="primary" onclick="runOptimization()">Run Optimization</button>
+      <button class="check-btn" onclick="exportCSV()">Download Revised Roster (.csv)</button>
       <button id="toggleLogsTopBtn" onclick="toggleLogsSidebar()">Hide Logs (<span id="logCountBadge">0</span>)</button>
     </div>
   </div>
@@ -405,17 +388,18 @@
   <!-- MAIN WORKSPACE + COLLAPSIBLE RIGHT LOG SIDEBAR -->
   <div class="app-shell" id="appShell">
     <div class="main-col">
-      <!-- CASE SPEC STRIP -->
+      <!-- ROUND 1 SPEC BAR -->
       <div class="spec-strip">
         <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div class="spec-items">
+            <span>SCOPE: <strong>Round 1 (Min Cumulative Transit)</strong></span>
             <span>DATASET: <strong>101</strong></span>
             <span>BUDGET: <strong id="dispK">K = 4</strong></span>
             <span>CONFLICT WINDOW: <strong id="dispDt">&Delta;t = 15 min</strong></span>
-            <span>ENGINE: <strong id="dispAlg">Exact MILP (HiGHS)</strong></span>
+            <span>SOLVER: <strong id="dispAlg">Exact MILP (HiGHS)</strong></span>
             <span>STATUS: <strong id="runStatusText" style="color:var(--green);">READY</strong></span>
           </div>
-          <button class="sm" id="toggleRulesBtn" onclick="toggleRulesDrawer()">Adjust Rules / Parameters</button>
+          <button class="sm" id="toggleRulesBtn" onclick="toggleRulesDrawer()">Adjust Parameters</button>
         </div>
         <div class="controls-drawer" id="rulesDrawer">
           <div class="field">
@@ -446,54 +430,53 @@
         </div>
       </div>
 
-      <!-- 4 CORE KPI CARDS -->
+      <!-- ROUND 1 CORE EVALUATION METRICS ONLY -->
       <div class="kpi-strip">
         <div class="kpi-box" id="kpiFeasBox">
-          <div class="kpi-label">Feasibility &amp; Rule Check</div>
+          <div class="kpi-label">Round 1 Feasibility</div>
           <div class="kpi-value" id="kpiFeas">—</div>
-          <div class="kpi-meta" id="kpiFeasMeta">Independent 9-rule audit</div>
+          <div class="kpi-meta" id="kpiFeasMeta">9 operational rules</div>
         </div>
         <div class="kpi-box good">
-          <div class="kpi-label">Total Harbour Transit</div>
+          <div class="kpi-label">Harbour Transit (Before &rarr; After)</div>
           <div class="kpi-value" id="kpiTransit">—</div>
           <div class="kpi-meta" id="kpiTransitMeta">Before vs After optimization</div>
         </div>
         <div class="kpi-box good">
-          <div class="kpi-label">Cumulative Savings</div>
+          <div class="kpi-label">Cumulative Transit Reduction</div>
           <div class="kpi-value" id="kpiSavings">—</div>
-          <div class="kpi-meta" id="kpiSavingsMeta">Fleet transit reduction</div>
+          <div class="kpi-meta" id="kpiSavingsMeta">Minutes saved across fleet</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Berth Reassignments</div>
           <div class="kpi-value" id="kpiMoves">—</div>
-          <div class="kpi-meta" id="kpiMovesMeta">Shift budget compliance</div>
+          <div class="kpi-meta" id="kpiMovesMeta">Shift budget K compliance</div>
         </div>
       </div>
 
       <!-- INLINE 6-STAGE PIPELINE TRACKER -->
       <div class="stages-row" id="stagesList"></div>
 
-      <!-- 3 WORKSPACE TABS -->
+      <!-- 3 ROUND 1 WORKSPACE TABS -->
       <div class="nav-tabs" role="tablist">
         <button class="nav-tab active" data-tab="solution" onclick="switchTab('solution')">
-          1. Visual Simulation &amp; Round 1 Solution <span class="nav-pill" id="tabPillSolution">73 min &bull; 4 moves</span>
+          1. Harbour Water Simulation &amp; Round 1 Roster <span class="nav-pill" id="tabPillSolution">73m &bull; 4 moves</span>
         </button>
         <button class="nav-tab" data-tab="verify" onclick="switchTab('verify')">
-          2. Rule Audit &amp; What-If Verifier <span class="nav-pill" id="tabPillAudit">9/9 PASS</span>
+          2. Round 1 Rule Audit &amp; What-If Tester <span class="nav-pill" id="tabPillAudit">9/9 PASS</span>
         </button>
-        <button class="nav-tab" data-tab="simulate" onclick="switchTab('simulate')">
-          3. 10-Model Simulation &amp; Port Data <span class="nav-pill" id="tabPillSim">10 Models</span>
+        <button class="nav-tab" data-tab="telemetry" onclick="switchTab('telemetry')">
+          3. Dataset 101 Telemetry &amp; Round 1 Solvers <span class="nav-pill">7 CSVs</span>
         </button>
       </div>
 
-      <!-- TAB 1: VISUAL SIMULATION & ROUND 1 SOLUTION -->
+      <!-- TAB 1: HARBOUR VISUAL SIMULATION & ROUND 1 DELIVERABLE -->
       <div class="tab-pane active" id="pane-solution">
-        <!-- ANIMATED HARBOUR BERTH SIMULATION -->
         <div class="panel">
           <div class="panel-header">
             <div>
-              <span class="panel-title">Animated Harbour Berth Reassignment Simulation</span>
-              <span class="panel-subtitle" style="margin-left:8px;">Watch ships undock and glide smoothly from baseline berths into optimal berths</span>
+              <span class="panel-title">Visual Harbour Basin Simulation — Water Bodies, Piers, Berths &amp; Ships</span>
+              <span class="panel-subtitle" style="margin-left:8px;">Ships undock into open basin water, transit the fairway channel, and moor in target berths</span>
             </div>
             <div class="tab-btn-group">
               <button class="primary sm" id="playSimBtn" onclick="playVisualSimulation()">&#9654; Play Reassignment Simulation</button>
@@ -507,10 +490,10 @@
           <div class="sim-player-bar">
             <div class="sim-step-status">
               <span class="tag tag-move" id="simStepBadge">FINAL STATE</span>
-              <span id="simStepNarrative" style="font-family:var(--sans); font-weight:600; color:var(--text);">Showing optimal revised roster — click &#9654; Play to watch the 4-step cascade from Baseline.</span>
+              <span id="simStepNarrative" style="font-family:var(--sans); font-weight:600; color:var(--text);">Showing optimal revised roster — click &#9654; Play to watch vessels navigate from baseline berths.</span>
             </div>
             <div style="font-family:var(--mono); font-size:12px;">
-              LIVE TRANSIT: <strong id="simLiveTransit" style="color:var(--blue-dark); font-size:14px;">73 min</strong>
+              LIVE HARBOUR TRANSIT: <strong id="simLiveTransit" style="color:var(--blue-dark); font-size:14px;">73 min</strong>
               <span id="simLiveDelta" style="color:var(--green); font-weight:700; margin-left:6px;">(-41 min)</span>
             </div>
           </div>
@@ -520,47 +503,46 @@
           </div>
 
           <div class="svg-frame">
-            <svg id="harbourSvg" viewBox="0 0 1320 475" style="width:100%; height:auto; display:block;"></svg>
+            <svg id="harbourSvg" viewBox="0 0 1320 556" style="width:100%; height:auto; display:block;"></svg>
           </div>
+
           <div class="legend-row">
-            <div class="legend-item"><span class="swatch" style="background:#fef3c7; border-color:#d97706;"></span>LOCKED / MANDATORY Ship</div>
-            <div class="legend-item"><span class="swatch" style="background:#e0f2fe; border-color:#0284c7;"></span>REASSIGNED / MOVING Ship</div>
-            <div class="legend-item"><span class="swatch" style="background:#f1f5f9; border-color:#64748b;"></span>UNCHANGED Ship</div>
-            <div class="legend-item"><span class="swatch" style="background:#fee2e2; border-color:#dc2626;"></span>CONFLICT / RULE VIOLATION</div>
-            <div class="legend-item"><span class="swatch" style="background:#ffffff; border:1px dashed #dc2626;"></span>Turning-Basin Conflict Link</div>
+            <div class="legend-item"><span class="swatch" style="background:#bae6fd; border-color:#0284c7;"></span>Open Harbour &amp; Fairway Water</div>
+            <div class="legend-item"><span class="swatch" style="background:#e2e8f0; border-color:#64748b;"></span>Concrete Pier Quay &amp; Breakwater</div>
+            <div class="legend-item"><span class="swatch" style="background:#fef3c7; border-color:#d97706;"></span>Locked / Mandatory Ship</div>
+            <div class="legend-item"><span class="swatch" style="background:#dbeafe; border-color:#0284c7;"></span>Reassigned / Sailing Ship</div>
+            <div class="legend-item"><span class="swatch" style="background:#f8fafc; border-color:#475569;"></span>Unchanged Ship</div>
+            <div class="legend-item"><span class="swatch" style="background:#fee2e2; border-color:#dc2626;"></span>Turning-Basin Conflict Zone / Violation</div>
           </div>
         </div>
 
-        <!-- 4-STEP CASCADE EXPLANATION CARDS -->
+        <!-- PROPOSED BERTH REASSIGNMENTS (CLICKABLE STEPS) -->
         <div class="panel">
           <div class="panel-header">
             <div>
-              <span class="panel-title">Reassignment Cascade Steps</span>
-              <span class="panel-subtitle" style="margin-left:8px;">Click any step card to highlight or jump to that move</span>
+              <span class="panel-title">Proposed Berth Reassignments (Step-by-Step Cascade)</span>
+              <span class="panel-subtitle" style="margin-left:8px;">Click any step card to animate that ship moving across the harbour basin</span>
             </div>
             <span class="tag tag-move" id="cascadeCountTag">4 MOVES</span>
           </div>
           <div class="cascade-grid" id="cascadeCards"></div>
         </div>
 
-        <!-- ROUND 1 FINAL DELIVERABLE TABLE -->
+        <!-- ROUND 1 DELIVERABLE TABLE -->
         <div class="submission-panel">
           <div class="panel-header" style="border-bottom-color:#bae6fd;">
             <div>
-              <span class="panel-title" style="color:var(--blue-dark);">Round 1 Final Deliverable — Revised Berthing Roster (Dataset 101)</span>
-              <span class="panel-subtitle" style="margin-left:8px;">Original vs Revised Berth &bull; Reassignment Count &bull; Total Transit Before &amp; After</span>
+              <span class="panel-title" style="color:var(--blue-dark);">Round 1 Deliverable — Revised Berthing Roster (Dataset 101)</span>
+              <span class="panel-subtitle" style="margin-left:8px;">Original Berth vs Revised Berth &bull; Reassignment Count &bull; Total Transit Before &amp; After</span>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="primary sm" onclick="exportCSV()">Download Roster (.csv)</button>
-              <button class="check-btn sm" onclick="exportSubmissionReport()">Download Report (.txt)</button>
-            </div>
+            <button class="check-btn sm" onclick="exportCSV()">Download Revised Roster (.csv)</button>
           </div>
           <div style="overflow-x:auto;">
             <table id="finalSubmissionTable">
               <thead>
                 <tr>
                   <th>Voyage ID</th>
-                  <th>Route &amp; Hull</th>
+                  <th>Ship / Hull &amp; Route</th>
                   <th>Class</th>
                   <th>Channel</th>
                   <th>Original Berth</th>
@@ -568,7 +550,7 @@
                   <th>Reassigned?</th>
                   <th>Transit Before</th>
                   <th>Transit After</th>
-                  <th>Savings</th>
+                  <th>Change</th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -576,20 +558,20 @@
             </table>
           </div>
           <div class="callout-info" style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div><strong>Python Deliverable:</strong> Self-contained code in <code>main.py</code> + <code>pelagos_optimizer/</code> (<code>scipy.optimize.milp</code> HiGHS).</div>
+            <div><strong>Round 1 Deliverable #1 (Python Code):</strong> Self-contained Python package in <code>main.py</code> + <code>pelagos_optimizer/</code> (<code>scipy.optimize.milp</code> HiGHS).</div>
             <div style="font-family:var(--mono); font-size:11px; background:#fff; border:1px solid #bae6fd; padding:3px 9px;">CLI: <strong>python main.py</strong> &nbsp;|&nbsp; Tests: <strong>python -m unittest discover -s tests</strong></div>
           </div>
         </div>
       </div>
 
-      <!-- TAB 2: RULE AUDIT & WHAT-IF VERIFIER -->
+      <!-- TAB 2: ROUND 1 RULE AUDIT & WHAT-IF TESTER -->
       <div class="tab-pane" id="pane-verify">
         <div class="two-col">
           <div class="panel">
             <div class="panel-header">
               <div>
-                <span class="panel-title">What-If Roster Tester (Edit Any Berth)</span>
-                <span class="panel-subtitle" style="margin-left:8px;">Try breaking a lock, budget, class, or &Delta;t conflict to test live checking</span>
+                <span class="panel-title">What-If Berth Assignment Tester</span>
+                <span class="panel-subtitle" style="margin-left:8px;">Edit any voyage's berth to test Round 1 constraints live</span>
               </div>
               <div style="display:flex; gap:6px;">
                 <button class="check-btn sm" onclick="checkCurrentRoster()">Verify Edits</button>
@@ -600,7 +582,7 @@
               <table id="rosterTable">
                 <thead>
                   <tr>
-                    <th>Voyage</th><th>Class / Corr</th><th>Dep</th><th>Base</th>
+                    <th>Voyage</th><th>Class / Corr</th><th>Dep</th><th>Orig</th>
                     <th>Revised Berth</th><th>Time</th><th>Delta</th><th>Status</th>
                   </tr>
                 </thead>
@@ -611,8 +593,8 @@
 
           <div class="panel">
             <div class="panel-header">
-              <span class="panel-title">Independent 9-Rule Compliance Audit</span>
-              <span class="panel-subtitle">Checked independently</span>
+              <span class="panel-title">Round 1 Operational Rule Audit</span>
+              <span class="panel-subtitle">Independent 9-rule verification</span>
             </div>
             <div id="auditBanner" class="status-banner">—</div>
             <div id="checksList" class="check-list" style="margin-top:10px;"></div>
@@ -625,10 +607,10 @@
 
         <div class="panel">
           <div class="panel-header">
-            <span class="panel-title">Outbound Departure Timeline &amp; &Delta;t Turning-Basin Arcs</span>
-            <span class="panel-subtitle">Green = Baseline conflict resolved &bull; Amber = Untouched pair waived &bull; Red = Active conflict</span>
+            <span class="panel-title">Outbound Departure Timeline &amp; &Delta;t Turning-Basin Separation</span>
+            <span class="panel-subtitle">Green = Conflict cleared &bull; Amber = Untouched baseline pair waived &bull; Red = Active violation</span>
           </div>
-          <div class="svg-frame">
+          <div class="svg-frame-light">
             <svg id="timelineSvg" viewBox="0 0 920 315" style="width:100%; height:auto; display:block;"></svg>
           </div>
         </div>
@@ -636,8 +618,8 @@
         <div class="panel">
           <div class="panel-header">
             <div>
-              <span class="panel-title">Voyage Berth Eligibility Inspector (All 12 Berths Explained)</span>
-              <span class="panel-subtitle" style="margin-left:8px;">Exact transit time and why each berth is Eligible or Blocked</span>
+              <span class="panel-title">Voyage Berth Eligibility Inspector (All 12 Berths)</span>
+              <span class="panel-subtitle" style="margin-left:8px;">Click a ship in the harbour or pick below to see exact eligibility &amp; transit</span>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
               <label for="inspectVoyageSel" style="font-size:11px; font-weight:700; color:var(--text-secondary);">VOYAGE:</label>
@@ -649,64 +631,28 @@
         </div>
       </div>
 
-      <!-- TAB 3: 10-MODEL SIMULATION & PORT DATA -->
-      <div class="tab-pane" id="pane-simulate">
+      <!-- TAB 3: DATASET 101 TELEMETRY & ROUND 1 SOLVERS -->
+      <div class="tab-pane" id="pane-telemetry">
         <div class="panel">
           <div class="panel-header">
             <div>
-              <span class="panel-title">10-Model Simulation Controls</span>
-              <span class="panel-subtitle" style="margin-left:8px;">Compare Exact, Hybrid, Heuristic &amp; Robust models</span>
+              <span class="panel-title">Round 1 Solver Comparison (Cumulative Transit Minimization)</span>
+              <span class="panel-subtitle" style="margin-left:8px;">Exact MILP proven optimal vs baseline &amp; fast Round 1 heuristics</span>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="sm" onclick="toggleHyperDrawer()">Solver Tuning</button>
-              <button class="primary" onclick="runSelectedSimulation()">Simulate Selected</button>
-              <button class="check-btn" onclick="selectPreset('all'); runSelectedSimulation();">Simulate All 10</button>
-            </div>
-          </div>
-          <div class="sim-vars-row">
-            <div class="field"><label for="simBudgetK">Budget (K Moves)</label><input id="simBudgetK" type="number" min="0" max="20" value="4" onchange="syncSimToTop()" /></div>
-            <div class="field"><label for="simDeltaT">Conflict Window (&Delta;t min)</label><input id="simDeltaT" type="number" min="0" max="120" value="15" onchange="syncSimToTop()" /></div>
-            <div class="field"><label for="simUncertainty">Weather Uncertainty (&plusmn;%)</label><input id="simUncertainty" type="number" min="0" max="50" step="5" value="20" /></div>
-          </div>
-          <div class="controls-drawer" id="hyperDrawer">
-            <div class="field"><label for="simSeed">Random Seed</label><input id="simSeed" type="number" min="1" max="99999" value="42" /></div>
-            <div class="field"><label for="simIterations">Iterations / Gens</label><input id="simIterations" type="number" min="10" max="300" value="60" /></div>
-            <div class="field"><label for="simPopSize">GA Pop Size</label><input id="simPopSize" type="number" min="10" max="150" value="35" /></div>
-            <div class="field"><label for="simSaTemp">SA Temp (T0)</label><input id="simSaTemp" type="number" min="1" max="200" value="25" /></div>
-            <div class="field"><label for="simTabuTenure">Tabu Tenure</label><input id="simTabuTenure" type="number" min="1" max="30" value="6" /></div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-header">
-            <div>
-              <span class="panel-title">Select Models (0–100 Fit Scores &amp; Tags)</span>
-              <span class="panel-subtitle" id="simSelectionCount" style="margin-left:8px;">Loading catalog...</span>
-            </div>
-            <div class="tab-btn-group">
-              <button class="tab-btn" onclick="selectPreset('all')">All 10</button>
-              <button class="tab-btn" onclick="selectPreset('top5')">Top 5</button>
-              <button class="tab-btn" onclick="selectPreset('tier1')">Exact</button>
-              <button class="tab-btn" onclick="selectPreset('tier2')">Heuristics</button>
-              <button class="tab-btn" onclick="selectPreset('tier3')">Robust</button>
-              <button class="tab-btn" onclick="selectPreset('none')">Clear</button>
-            </div>
-          </div>
-          <div class="model-grid" id="modelSelectorGrid"></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-header">
-            <span class="panel-title">Simulation Comparison Chart &amp; Leaderboard</span>
-            <span class="panel-subtitle" id="simStatusSummary">Click Simulate All 10 above to compare</span>
-          </div>
-          <div class="svg-frame" style="margin-bottom:14px;">
-            <svg id="simChartSvg" viewBox="0 0 1120 295" style="width:100%; height:auto; display:block;"></svg>
           </div>
           <div style="overflow-x:auto;">
-            <table id="simResultsTable">
+            <table id="solverSummaryTable">
               <thead>
-                <tr><th>Score</th><th>Model &amp; Tags</th><th>Status</th><th>Audit</th><th>Det. Transit</th><th>Sim Mean / Worst</th><th>Moves</th><th>Runtime</th><th>Inspect</th></tr>
+                <tr>
+                  <th>Roster / Solver</th>
+                  <th>Status</th>
+                  <th>Rule Check</th>
+                  <th>Total Transit</th>
+                  <th>Savings</th>
+                  <th>Reassignments</th>
+                  <th>Runtime</th>
+                  <th>Action</th>
+                </tr>
               </thead>
               <tbody></tbody>
             </table>
@@ -715,7 +661,7 @@
 
         <div class="equal-col">
           <div class="panel">
-            <div class="panel-header"><span class="panel-title">Reference: 12-Berth Directory</span></div>
+            <div class="panel-header"><span class="panel-title">101_berths.csv — Waterfront Berth Directory</span></div>
             <div style="overflow-x:auto;">
               <table id="berthDirectoryTable">
                 <thead><tr><th>Berth</th><th>Pier</th><th>Classes</th><th>Corridors</th><th>Conflicts</th><th>Mand</th></tr></thead>
@@ -724,7 +670,7 @@
             </div>
           </div>
           <div class="panel">
-            <div class="panel-header"><span class="panel-title">Reference: Berth-to-Channel Transit (min)</span></div>
+            <div class="panel-header"><span class="panel-title">101_channel_transit_times.csv — Transit Matrix (min)</span></div>
             <div style="overflow-x:auto;">
               <table id="transitMatrixTable">
                 <thead><tr><th>Berth</th><th>CH_NORTH</th><th>CH_EAST</th><th>CH_SOUTH</th><th>Voyage</th></tr></thead>
@@ -762,11 +708,6 @@
       { id: "verify", title: "6. 9-Rule Check" },
     ];
 
-    const UI_MODEL_IDS = new Set([
-      "milp", "cpsat", "hybrid_alns", "alns", "greedy",
-      "tabu", "ga_ls", "sa", "hill_climbing", "robust",
-    ]);
-
     let STATE = {
       dataset: null,
       baseline_audit: null,
@@ -779,21 +720,15 @@
       stages: {},
       logs: [],
       eventSource: null,
-      catalog: [],
-      selectedModels: new Set(["milp", "cpsat", "hybrid_alns", "alns", "greedy", "tabu", "ga_ls", "sa", "hill_climbing", "robust"]),
-      simStatuses: {},
-      simResults: [],
-      simEventSource: null,
-      // Visual simulation playback state
       simPlayback: {
-        moves: [],          // Ordered [{vid, fromBid, toBid, tOld, tNew, saved}]
-        stepIndex: 0,       // 0 = baseline, moves.length = final
-        currentRoster: {},  // Live assignments at current step
+        moves: [],
+        stepIndex: 0,
+        currentRoster: {},
         isPlaying: false,
         speedMult: 1,
-        animatingMove: null,// {vid, fromBid, toBid, progress (0..1), tOld, tNew}
+        animatingMove: null, // {vid, fromBid, toBid, progress, tOld, tNew, saved}
         rafId: null,
-        berthCoords: {},    // bid -> {x, y, w, h} in harbourSvg
+        berthCoords: {},
       },
     };
 
@@ -807,10 +742,8 @@
     function toggleRulesDrawer() {
       const el = document.getElementById("rulesDrawer");
       el.classList.toggle("open");
-      document.getElementById("toggleRulesBtn").textContent = el.classList.contains("open") ? "Hide Parameters" : "Adjust Rules / Parameters";
+      document.getElementById("toggleRulesBtn").textContent = el.classList.contains("open") ? "Hide Parameters" : "Adjust Parameters";
     }
-
-    function toggleHyperDrawer() { document.getElementById("hyperDrawer").classList.toggle("open"); }
 
     function toggleLogsSidebar() {
       STATE.logsCollapsed = !STATE.logsCollapsed;
@@ -819,14 +752,11 @@
       topBtn.innerHTML = `${STATE.logsCollapsed ? "Show Logs" : "Hide Logs"} (<span id="logCountBadge">${STATE.logs.length}</span>)`;
     }
 
-    function clearLogs() {
-      STATE.logs = [];
-      renderLogs();
-    }
+    function clearLogs() { STATE.logs = []; renderLogs(); }
 
     function appendLog(ts, level, message) {
       STATE.logs.push({ ts, level, message });
-      if (STATE.logs.length > 150) STATE.logs.shift();
+      if (STATE.logs.length > 160) STATE.logs.shift();
       renderLogs();
     }
 
@@ -877,7 +807,7 @@
       const p = currentParams();
       resetStages("Queued");
       document.getElementById("runStatusText").textContent = "RUNNING...";
-      appendLog(nowTs(), "INFO", `Running 6-stage pipeline (K=${p.budget_k}, dt=${p.delta_t}m)...`);
+      appendLog(nowTs(), "INFO", `Running Round 1 optimization pipeline (K=${p.budget_k}, dt=${p.delta_t}m)...`);
 
       const qs = new URLSearchParams({
         budget_k: String(p.budget_k), delta_t: String(p.delta_t),
@@ -896,9 +826,8 @@
       STATE.dataset = data.dataset;
       STATE.baseline_audit = data.baseline_audit;
       STATE.results = data.results || [];
-      const totalCargo = STATE.dataset.voyage_order.reduce((a, vid) => a + STATE.dataset.voyages[vid].cargo_units, 0);
       document.getElementById("datasetHeader").textContent =
-        `DATASET ${STATE.dataset.dataset_id} | ${STATE.dataset.voyage_order.length} VOYAGES (${totalCargo.toLocaleString()} CARGO UNITS) | ${STATE.dataset.berth_order.length} BERTHS | BASELINE = ${STATE.baseline_audit.baseline_transit_time} MIN`;
+        `DATASET ${STATE.dataset.dataset_id} | ${STATE.dataset.voyage_order.length} VOYAGES | ${STATE.dataset.berth_order.length} BERTHS | BASELINE = ${STATE.baseline_audit.baseline_transit_time} MIN | OBJECTIVE = MIN HARBOUR TRANSIT`;
 
       const chosen = findSelectedResult();
       if (chosen) {
@@ -932,6 +861,27 @@
       }
     }
 
+    function loadPipelineResultToWorkspace(algName) {
+      if (algName === "BASELINE") {
+        STATE.selectedAlgorithm = "Baseline Roster (Manual)";
+        STATE.activeAssignments = {};
+        STATE.dataset.voyage_order.forEach(vid => { STATE.activeAssignments[vid] = STATE.dataset.voyages[vid].baseline_berth_id; });
+        STATE.activeVerification = STATE.baseline_audit;
+        document.getElementById("dispAlg").textContent = "Baseline Roster (Manual)";
+      } else {
+        const chosen = STATE.results.find(r => r.algorithm === algName);
+        if (!chosen) return;
+        document.getElementById("algSelect").value = chosen.algorithm;
+        STATE.selectedAlgorithm = chosen.algorithm;
+        STATE.activeAssignments = { ...chosen.assignments };
+        STATE.activeVerification = chosen.verification;
+        document.getElementById("dispAlg").textContent = chosen.algorithm;
+      }
+      prepareVisualMoves();
+      renderAll();
+      switchTab("solution");
+    }
+
     function resetToOptimal() {
       const milp = STATE.results.find(r => r.algorithm.includes("MILP")) || STATE.results[STATE.results.length - 1];
       if (milp) {
@@ -960,13 +910,13 @@
       const v = data.verification, passedCnt = v.checks.filter(c => c.passed).length;
       STATE.stages.verify = { status: v.is_feasible ? "done" : "fail", detail: `${v.is_feasible ? "PASS" : "FAIL"} (${passedCnt}/${v.checks.length})` };
       document.getElementById("runStatusText").textContent = v.is_feasible ? "CHECK PASSED" : "VIOLATION DETECTED";
-      appendLog(nowTs(), v.is_feasible ? "OK" : "ERR", `Manual check ${v.is_feasible ? "PASSED" : "FAILED"} (${passedCnt}/${v.checks.length} rules).`);
+      appendLog(nowTs(), v.is_feasible ? "OK" : "ERR", `Manual rule check ${v.is_feasible ? "PASSED" : "FAILED"} (${passedCnt}/${v.checks.length} rules).`);
       prepareVisualMoves();
       renderPipeline();
       renderAll();
     }
 
-    // ORDER MOVES TOPOLOGICALLY SO TARGET BERTHS VACATE BEFORE BEING OCCUPIED
+    // TOPOLOGICAL MOVE ORDER SO ORIGIN BERTHS VACATE BEFORE INCOMING SHIPS ARRIVE
     function prepareVisualMoves() {
       const ds = STATE.dataset;
       if (!ds) return;
@@ -979,7 +929,6 @@
           return { vid, fromBid, toBid, tOld, tNew, saved: tOld - tNew };
         });
 
-      // Topological sort: if move A moves into B's baseline berth, B should move first!
       const ordered = [];
       const remaining = [...rawMoves];
       while (remaining.length > 0) {
@@ -1034,7 +983,7 @@
       STATE.simPlayback.stepIndex = 0;
       STATE.simPlayback.currentRoster = rosterAtStep(0);
       STATE.simPlayback.animatingMove = null;
-      appendLog(nowTs(), "SIM", `Reset visual simulation to Baseline Roster (${computeTransitForRoster(STATE.simPlayback.currentRoster)} min).`);
+      appendLog(nowTs(), "SIM", `Reset harbour visual to Baseline Roster (${computeTransitForRoster(STATE.simPlayback.currentRoster)} min).`);
       updatePlayerBar();
       renderHarbourSvg();
       renderCascadeCards();
@@ -1069,21 +1018,21 @@
       if (pb.animatingMove) {
         const m = pb.animatingMove;
         const v = STATE.dataset.voyages[m.vid];
-        badge.textContent = `ANIMATING ${pb.stepIndex + 1} / ${total}`;
-        narr.textContent = `Sailing ${m.vid} (${v.destination_port}, ${v.vessel_class}) from ${m.fromBid} \u2192 ${m.toBid} (saves ${m.saved} min)...`;
+        badge.textContent = `SAILING ${pb.stepIndex + 1} / ${total}`;
+        narr.textContent = `${m.vid} (${v.destination_port}, ${v.vessel_class}) maneuvering through harbour water: ${m.fromBid} \u2192 ${m.toBid} (saves ${m.saved}m)...`;
       } else if (total === 0) {
         badge.textContent = "NO MOVES";
-        narr.textContent = "All vessels remain at baseline berths.";
+        narr.textContent = "All vessels moored in baseline berths.";
       } else if (pb.stepIndex === 0) {
         badge.textContent = `STEP 0 / ${total} (BASELINE)`;
-        narr.textContent = `Initial manual roster (${baseT} min) — click \u25b6 Play or \u23ed Next Move to animate reassignments.`;
+        narr.textContent = `Manual baseline berths (${baseT} min) — click \u25b6 Play or \u23ed Next Move to navigate vessels.`;
       } else if (pb.stepIndex >= total) {
         badge.textContent = `FINAL (${total}/${total})`;
-        narr.textContent = `All ${total} reassignments complete — Optimal total transit: ${curT} min (${diff} min saved).`;
+        narr.textContent = `All ${total} vessels moored at optimal berths — Total harbour transit: ${curT} min (${diff} min saved).`;
       } else {
         const lastM = pb.moves[pb.stepIndex - 1];
         badge.textContent = `STEP ${pb.stepIndex} / ${total}`;
-        narr.textContent = `Completed ${lastM.vid}: ${lastM.fromBid} \u2192 ${lastM.toBid} (${lastM.tOld}m \u2192 ${lastM.tNew}m). Ready for next move.`;
+        narr.textContent = `Moored ${lastM.vid} at ${lastM.toBid} (${lastM.tOld}m \u2192 ${lastM.tNew}m). Ready for next ship.`;
       }
     }
 
@@ -1095,9 +1044,9 @@
       }
       const m = pb.moves[moveIdx];
       const v = STATE.dataset.voyages[m.vid];
-      appendLog(nowTs(), "SIM", `[Step ${moveIdx + 1}/${pb.moves.length}] Moving ${m.vid} (${v.destination_port}) ${m.fromBid} \u2192 ${m.toBid} (${m.tOld}m \u2192 ${m.tNew}m, saves ${m.saved}m)`);
+      appendLog(nowTs(), "SIM", `[Step ${moveIdx + 1}/${pb.moves.length}] Sailing ${m.vid} (${v.destination_port}) from ${m.fromBid} \u2192 ${m.toBid} (${m.tOld}m \u2192 ${m.tNew}m, saves ${m.saved}m)`);
 
-      const durationMs = pb.speedMult === 2 ? 580 : 1150;
+      const durationMs = pb.speedMult === 2 ? 780 : 1550;
       const startTs = performance.now();
       pb.animatingMove = { ...m, progress: 0 };
       updatePlayerBar();
@@ -1106,7 +1055,6 @@
       function tick(now) {
         if (!pb.isPlaying && !pb.animatingMove) return;
         const rawT = Math.min(1, (now - startTs) / durationMs);
-        // Smooth ease-in-out cubic
         const eased = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
         pb.animatingMove.progress = eased;
         renderHarbourSvg();
@@ -1140,17 +1088,17 @@
       }
       pb.isPlaying = true;
       document.getElementById("playSimBtn").innerHTML = "&#9208; Pause";
-      appendLog(nowTs(), "SIM", `Starting animated berth simulation (${pb.moves.length} moves)...`);
+      appendLog(nowTs(), "SIM", `Starting animated water-basin berth simulation (${pb.moves.length} moves)...`);
 
       function runNext() {
         if (!pb.isPlaying) return;
         if (pb.stepIndex >= pb.moves.length) {
           stopPlayback();
-          appendLog(nowTs(), "OK", `Visual simulation complete: ${computeTransitForRoster(pb.currentRoster)} min.`);
+          appendLog(nowTs(), "OK", `Harbour visual simulation complete: ${computeTransitForRoster(pb.currentRoster)} min.`);
           return;
         }
         animateSingleStep(pb.stepIndex, () => {
-          if (pb.isPlaying) setTimeout(runNext, pb.speedMult === 2 ? 160 : 320);
+          if (pb.isPlaying) setTimeout(runNext, pb.speedMult === 2 ? 150 : 280);
         });
       }
       runNext();
@@ -1176,7 +1124,7 @@
       renderAuditPanel();
       renderTimelineSvg();
       renderVoyageInspector();
-      renderMatrices();
+      renderTelemetryAndSolvers();
     }
 
     function renderKpis() {
@@ -1189,7 +1137,7 @@
       document.getElementById("kpiTransit").textContent = v.total_transit_time >= 0 ? `${v.baseline_transit_time}m \u2192 ${v.total_transit_time}m` : "INVALID";
       document.getElementById("kpiTransitMeta").textContent = `Before: ${v.baseline_transit_time} min | After: ${v.total_transit_time} min`;
       document.getElementById("kpiSavings").textContent = `${v.savings_min >= 0 ? "-" : "+"}${Math.abs(v.savings_min)} min`;
-      document.getElementById("kpiSavingsMeta").textContent = `${v.savings_pct}% harbour transit reduction`;
+      document.getElementById("kpiSavingsMeta").textContent = `${v.savings_pct}% total transit reduction`;
       document.getElementById("kpiMoves").textContent = `${v.reassignments_used} / ${v.budget_k}`;
       document.getElementById("kpiMovesMeta").textContent = v.reassignments_used <= v.budget_k ? "Compliant with shift budget K" : "EXCEEDS BUDGET K";
       document.getElementById("tabPillSolution").textContent = `${v.total_transit_time >= 0 ? v.total_transit_time + "m" : "ERR"} \u2022 ${v.reassignments_used} moves`;
@@ -1206,7 +1154,7 @@
         const badge = voy.locked_berth_id ? `<span class="tag tag-lock">NO (LOCKED)</span>` : (moved ? `<span class="tag tag-move">YES</span>` : `<span class="tag tag-stay">NO</span>`);
         return `<tr><td><strong>${vid}</strong></td><td class="prose">${voy.origin_port}&rarr;${voy.destination_port} <span style="color:var(--muted); font-family:var(--mono);">(${voy.hull_id})</span></td><td>${voy.vessel_class}</td><td>${voy.assigned_channel}</td><td>${origB}</td><td><strong>${revB}</strong></td><td>${badge}</td><td>${tOld} min</td><td>${tNew >= 0 ? tNew + " min" : "BARRED"}</td><td style="font-weight:700; color:${saved > 0 ? "var(--green)" : (saved < 0 ? "var(--amber)" : "var(--muted)")};">${saved !== null ? (saved > 0 ? "-" + saved : (saved < 0 ? "+" + Math.abs(saved) : "0")) + " min" : "ERR"}</td></tr>`;
       }).join("");
-      document.querySelector("#finalSubmissionTable tfoot").innerHTML = `<tr><td colspan="4">TOTAL / ROUND 1 SUMMARY (${ds.voyage_order.length} Voyages)</td><td>Baseline</td><td>${STATE.selectedAlgorithm}</td><td>${v.reassignments_used} / ${v.budget_k} Reassignments</td><td>${v.baseline_transit_time} min</td><td>${v.total_transit_time >= 0 ? v.total_transit_time + " min" : "INVALID"}</td><td style="color:${v.savings_min >= 0 ? "var(--green)" : "var(--red)"};">${v.savings_min >= 0 ? "-" : "+"}${Math.abs(v.savings_min)} min (${v.savings_pct}%)</td></tr>`;
+      document.querySelector("#finalSubmissionTable tfoot").innerHTML = `<tr><td colspan="4">ROUND 1 SUMMARY (${ds.voyage_order.length} Voyages)</td><td>Baseline</td><td>${STATE.selectedAlgorithm}</td><td>${v.reassignments_used} / ${v.budget_k} Reassignments</td><td>${v.baseline_transit_time} min</td><td>${v.total_transit_time >= 0 ? v.total_transit_time + " min" : "INVALID"}</td><td style="color:${v.savings_min >= 0 ? "var(--green)" : "var(--red)"};">${v.savings_min >= 0 ? "-" : "+"}${Math.abs(v.savings_min)} min saved</td></tr>`;
     }
 
     function renderCascadeCards() {
@@ -1259,20 +1207,131 @@
       return el;
     }
 
-    function drawShipCard(parent, x, y, w, h, v, fillCol, borderCol, subCol, subText) {
+    // ROUTE SHIPS STRICTLY THROUGH WATER BASIN & EAST FAIRWAY CHANNEL (NEVER OVER CONCRETE PIERS)
+    function computeWaterRouteWaypoints(c1, c2) {
+      const fairwayX = 954;
+      if (c1.pierIdx === c2.pierIdx) {
+        const laneY = c1.slipY + c1.slipH + 17;
+        return [
+          { x: c1.cx, y: c1.shipCy },
+          { x: c1.cx, y: laneY },
+          { x: c2.cx, y: laneY },
+          { x: c2.cx, y: c2.shipCy },
+        ];
+      }
+      const laneY1 = c1.slipY + c1.slipH + 17;
+      const laneY2 = c2.slipY + c2.slipH + 17;
+      return [
+        { x: c1.cx, y: c1.shipCy },
+        { x: c1.cx, y: laneY1 },
+        { x: fairwayX, y: laneY1 },
+        { x: fairwayX, y: laneY2 },
+        { x: c2.cx, y: laneY2 },
+        { x: c2.cx, y: c2.shipCy },
+      ];
+    }
+
+    function samplePolylinePose(pts, t) {
+      const segs = [];
+      let total = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const dx = pts[i + 1].x - pts[i].x, dy = pts[i + 1].y - pts[i].y;
+        const len = Math.hypot(dx, dy);
+        if (len > 0.01) {
+          segs.push({ p0: pts[i], p1: pts[i + 1], dx, dy, len, start: total });
+          total += len;
+        }
+      }
+      if (!segs.length) return { x: pts[0].x, y: pts[0].y, angle: 0 };
+      const target = Math.max(0, Math.min(total, t * total));
+      let seg = segs[segs.length - 1];
+      for (const s of segs) {
+        if (target <= s.start + s.len) { seg = s; break; }
+      }
+      const local = (target - seg.start) / seg.len;
+      const x = seg.p0.x + seg.dx * local;
+      const y = seg.p0.y + seg.dy * local;
+      // Compute direction vector (level out smoothly at start/end of berth mooring)
+      let angle = (Math.atan2(seg.dy, seg.dx) * 180) / Math.PI;
+      if (t < 0.06 || t > 0.94) angle = 0;
+      else if (Math.abs(angle - 180) < 25 || Math.abs(angle + 180) < 25) angle = 180;
+      return { x, y, angle };
+    }
+
+    // TOP-DOWN CARGO VESSEL GRAPHIC FLOATING IN WATER
+    function drawShipVessel(cx, cy, v, fillCol, borderCol, subCol, subText, angleDeg = 0, isMoving = false, quayY = null) {
       const g = svgEl("g", { style: "cursor:pointer;" });
-      g.appendChild(svgEl("rect", { x, y, width: w, height: h, rx: 3, ry: 3, fill: fillCol, stroke: borderCol, "stroke-width": 1.6 }));
-      // Simple ship silhouette icon on left side of card
-      const sx = x + 8, sy = y + 9;
-      g.appendChild(svgEl("polygon", {
-        points: `${sx},${sy + 14} ${sx + 26},${sy + 14} ${sx + 33},${sy + 7} ${sx + 26},${sy} ${sx},${sy}`,
-        fill: borderCol, opacity: "0.88"
+      const sizeMap = { FEEDER: [128, 30], PANAMAX: [144, 34], NEOPANAMAX: [154, 36], ULCV: [164, 38] };
+      const [hullL, hullH] = sizeMap[v.vessel_class] || [144, 34];
+      const halfL = hullL / 2, halfH = hullH / 2;
+
+      // Mooring ropes connecting docked ship up to quay bollards
+      if (!isMoving && quayY !== null) {
+        const ropeY = quayY;
+        g.appendChild(svgEl("line", { x1: cx - halfL + 16, y1: cy - halfH + 3, x2: cx - halfL + 4, y2: ropeY, stroke: "#475569", "stroke-width": 1.3 }));
+        g.appendChild(svgEl("line", { x1: cx + halfL - 22, y1: cy - halfH + 3, x2: cx + halfL - 8, y2: ropeY, stroke: "#475569", "stroke-width": 1.3 }));
+      }
+
+      // Rotated hull + deck containers + bridge + water wake
+      const shipG = svgEl("g", { transform: `translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) rotate(${angleDeg.toFixed(1)})` });
+      if (isMoving) {
+        // Animated V-wake & foam ripples behind stern
+        shipG.appendChild(svgEl("polyline", {
+          points: `${-halfL - 36},${-halfH - 6} ${-halfL + 4},0 ${-halfL - 36},${halfH + 6}`,
+          fill: "none", stroke: "#ffffff", "stroke-width": 2, opacity: "0.85"
+        }));
+        shipG.appendChild(svgEl("polyline", {
+          points: `${-halfL - 24},${-halfH} ${-halfL + 2},0 ${-halfL - 24},${halfH}`,
+          fill: "none", stroke: "#38bdf8", "stroke-width": 1.5, "stroke-dasharray": "4,3"
+        }));
+      }
+
+      // Water shadow beneath hull
+      shipG.appendChild(svgEl("path", {
+        d: `M ${-halfL + 6} ${-halfH + 3} L ${halfL - 22} ${-halfH + 3} Q ${halfL + 6} 3 ${halfL - 22} ${halfH + 3} L ${-halfL + 6} ${halfH + 3} Q ${-halfL - 3} 3 ${-halfL + 6} ${-halfH + 3} Z`,
+        fill: "#0369a1", opacity: "0.22"
       }));
-      g.appendChild(svgEl("rect", { x: sx + 5, y: sy + 3, width: 10, height: 8, fill: "#ffffff", opacity: "0.9" }));
-      // Ship & voyage name + route
-      g.appendChild(svgEl("text", { x: x + 48, y: y + 16, fill: "#0f172a", "font-family": "monospace", "font-size": 10.5, "font-weight": "bold" }, `${v.voyage_id} \u00b7 ${v.destination_port}`));
-      g.appendChild(svgEl("text", { x: x + 48, y: y + 29, fill: "#475569", "font-family": "monospace", "font-size": 9 }, `${v.hull_id} (${v.vessel_class}) ${v.scheduled_departure}`));
-      g.appendChild(svgEl("text", { x: x + 10, y: y + 43, fill: subCol, "font-family": "monospace", "font-size": 9.2, "font-weight": "bold" }, subText));
+
+      // Main ship hull pointing East (+x)
+      shipG.appendChild(svgEl("path", {
+        d: `M ${-halfL + 6} ${-halfH} L ${halfL - 22} ${-halfH} Q ${halfL + 6} 0 ${halfL - 22} ${halfH} L ${-halfL + 6} ${halfH} Q ${-halfL - 3} 0 ${-halfL + 6} ${-halfH} Z`,
+        fill: fillCol, stroke: borderCol, "stroke-width": 1.8
+      }));
+
+      // Cargo container hatch blocks along forward deck
+      const deckStart = -halfL + 30;
+      const bays = v.vessel_class === "FEEDER" ? 3 : 4;
+      const bayW = Math.floor((hullL - 62) / bays) - 3;
+      const colors = ["#0284c7", "#0f766e", "#d97706", "#334155"];
+      for (let b = 0; b < bays; b++) {
+        const bxDeck = deckStart + b * (bayW + 3);
+        shipG.appendChild(svgEl("rect", {
+          x: bxDeck, y: -halfH + 5, width: bayW, height: hullH - 10, rx: 1.5,
+          fill: colors[b % colors.length], opacity: "0.72", stroke: "#ffffff", "stroke-width": 0.7
+        }));
+      }
+
+      // Aft wheelhouse / bridge superstructure
+      shipG.appendChild(svgEl("rect", {
+        x: -halfL + 10, y: -halfH + 4, width: 15, height: hullH - 8, rx: 2,
+        fill: "#ffffff", stroke: borderCol, "stroke-width": 1.2
+      }));
+      shipG.appendChild(svgEl("rect", {
+        x: -halfL + 18, y: -halfH + 6, width: 5, height: hullH - 12, rx: 1,
+        fill: "#1e293b"
+      }));
+
+      // On-hull Voyage ID badge so the ship itself clearly shows its name even while turning
+      shipG.appendChild(svgEl("rect", { x: -34, y: -8, width: 78, height: 16, rx: 3, fill: "rgba(255,255,255,0.92)", stroke: borderCol, "stroke-width": 0.9 }));
+      shipG.appendChild(svgEl("text", { x: 5, y: 3.5, "text-anchor": "middle", fill: "#0f172a", "font-family": "monospace", "font-size": 9.2, "font-weight": "bold" }, v.destination_port));
+      g.appendChild(shipG);
+
+      // Upright high-contrast nameplate cleanly anchored directly below hull (never upside-down!)
+      const pillW = 190, pillH = 28, px = cx - pillW / 2, py = cy + halfH + 3;
+      g.appendChild(svgEl("rect", { x: px, y: py, width: pillW, height: pillH, rx: 3, fill: "rgba(255,255,255,0.94)", stroke: borderCol, "stroke-width": 1.1 }));
+      g.appendChild(svgEl("text", { x: px + 6, y: py + 11.5, fill: "#0f172a", "font-family": "monospace", "font-size": 9.5, "font-weight": "bold" }, `${v.voyage_id} (${v.vessel_class}) ${v.scheduled_departure}`));
+      g.appendChild(svgEl("text", { x: px + 6, y: py + 23, fill: subCol, "font-family": "monospace", "font-size": 8.9, "font-weight": "bold" }, subText));
+
       return g;
     }
 
@@ -1294,92 +1353,203 @@
         pierMap.get(b.pier_sector).push(bid);
       });
       const maxB = Math.max(1, ...Array.from(pierMap.values()).map(a => a.length));
-      const piers = Array.from(pierMap.entries()).map(([sector, bList], idx) => ({
-        label: `${sector.replace(/_/g, " ")} (Primary: ${ds.berths[bList[0]].primary_channel})`,
-        x: 24, y: 22 + idx * 150, berths: bList,
-      }));
-      const chIds = Array.from(new Set(ds.voyage_order.map(vid => ds.voyages[vid].assigned_channel)));
-      const pal = [{ color: "#0284c7", bg: "#eff8ff" }, { color: "#059669", bg: "#ecfdf5" }, { color: "#4f46e5", bg: "#eef2ff" }, { color: "#b45309", bg: "#fffbeb" }];
-      const channels = chIds.map((id, i) => ({ id, y: 60 + i * 118, ...pal[i % pal.length] }));
-
-      const pierW = Math.max(1006, maxB * 250 + 6);
-      const totalH = Math.max(452, piers.length * 150 + 16, channels.length * 118 + 40);
-      svg.setAttribute("viewBox", `0 0 ${pierW + 314} ${totalH + 20}`);
+      const berthPitch = 214, berthW = 200;
+      const pierLen = Math.max(868, maxB * berthPitch + 12);
+      const fairwayX = 46 + pierLen + 42;
+      const chStartX = fairwayX + 46;
+      const totalW = chStartX + 274;
+      const rowStep = 172;
+      const totalH = Math.max(556, pierMap.size * rowStep + 38);
+      svg.setAttribute("viewBox", `0 0 ${totalW} ${totalH}`);
 
       const defs = svgEl("defs");
+      const wg = svgEl("linearGradient", { id: "waterGrad", x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
+      wg.appendChild(svgEl("stop", { offset: "0%", "stop-color": "#dbeafe" }));
+      wg.appendChild(svgEl("stop", { offset: "55%", "stop-color": "#bae6fd" }));
+      wg.appendChild(svgEl("stop", { offset: "100%", "stop-color": "#93c5fd" }));
+      defs.appendChild(wg);
+
+      const cg = svgEl("linearGradient", { id: "channelGrad", x1: "0%", y1: "0%", x2: "100%", y2: "0%" });
+      cg.appendChild(svgEl("stop", { offset: "0%", "stop-color": "#93c5fd", "stop-opacity": "0.35" }));
+      cg.appendChild(svgEl("stop", { offset: "100%", "stop-color": "#0284c7", "stop-opacity": "0.22" }));
+      defs.appendChild(cg);
+
       const mk = svgEl("marker", { id: "simArrow", markerWidth: "8", markerHeight: "8", refX: "7", refY: "3.5", orient: "auto" });
-      mk.appendChild(svgEl("polygon", { points: "0 0, 8 3.5, 0 7", fill: "#0284c7" }));
+      mk.appendChild(svgEl("polygon", { points: "0 0, 8 3.5, 0 7", fill: "#0369a1" }));
       defs.appendChild(mk);
       svg.appendChild(defs);
 
-      svg.appendChild(svgEl("rect", { x: 12, y: 10, width: pierW + 24, height: totalH, fill: "#f8fafc", stroke: "#cbd5e1", "stroke-width": 1 }));
-      svg.appendChild(svgEl("rect", { x: pierW + 48, y: 10, width: 254, height: totalH, fill: "#f8fafc", stroke: "#cbd5e1", "stroke-width": 1 }));
-      svg.appendChild(svgEl("text", { x: pierW + 62, y: 32, fill: "#334155", "font-family": "sans-serif", "font-size": 11, "font-weight": "bold" }, "DEPARTURE CHANNELS"));
+      // 1. OPEN HARBOUR BASIN WATER BODY
+      svg.appendChild(svgEl("rect", { x: 44, y: 10, width: totalW - 54, height: totalH - 20, fill: "url(#waterGrad)", stroke: "#60a5fa", "stroke-width": 1.2 }));
 
-      channels.forEach(ch => {
-        const chV = ds.voyage_order.filter(vid => ds.voyages[vid].assigned_channel === ch.id);
-        const chM = chV.reduce((a, vid) => a + Math.max(0, ds.transit_times[`${shownAssign[vid]}|${ch.id}`]), 0);
-        svg.appendChild(svgEl("rect", { x: pierW + 62, y: ch.y - 12, width: 226, height: 78, fill: ch.bg, stroke: ch.color, "stroke-width": 1.5 }));
-        svg.appendChild(svgEl("text", { x: pierW + 74, y: ch.y + 9, fill: ch.color, "font-family": "monospace", "font-size": 13, "font-weight": "bold" }, ch.id));
-        svg.appendChild(svgEl("text", { x: pierW + 74, y: ch.y + 28, fill: "#0f172a", "font-family": "monospace", "font-size": 11, "font-weight": "bold" }, `${chV.length} voyages | ${chM} min`));
-        svg.appendChild(svgEl("text", { x: pierW + 74, y: ch.y + 47, fill: "#475569", "font-family": "monospace", "font-size": 9.5 }, chV.map(v => v.replace(/^\d+_/, "")).join(", ")));
+      // Deep-water North-South Navigation Fairway Corridor
+      svg.appendChild(svgEl("rect", { x: fairwayX - 28, y: 14, width: 56, height: totalH - 28, fill: "url(#channelGrad)" }));
+      svg.appendChild(svgEl("line", { x1: fairwayX, y1: 36, x2: fairwayX, y2: totalH - 26, stroke: "#0284c7", "stroke-width": 1.5, "stroke-dasharray": "7,6", opacity: "0.5" }));
+      svg.appendChild(svgEl("text", { x: fairwayX, y: 26, "text-anchor": "middle", fill: "#0369a1", "font-family": "monospace", "font-size": 9.5, "font-weight": "bold" }, "FAIRWAY"));
+
+      // Subtle ocean waves across basins & fairway
+      for (let wy = 165; wy < totalH - 20; wy += 172) {
+        for (let wx = 85; wx < fairwayX - 50; wx += 140) {
+          svg.appendChild(svgEl("path", {
+            d: `M ${wx} ${wy} Q ${wx + 16} ${wy - 4} ${wx + 32} ${wy} T ${wx + 64} ${wy}`,
+            fill: "none", stroke: "#ffffff", "stroke-width": 1.5, opacity: "0.58"
+          }));
+        }
+      }
+      for (let wy = 48; wy < totalH - 35; wy += 58) {
+        svg.appendChild(svgEl("path", {
+          d: `M ${fairwayX - 18} ${wy} Q ${fairwayX - 6} ${wy - 3} ${fairwayX + 6} ${wy} T ${fairwayX + 20} ${wy}`,
+          fill: "none", stroke: "#ffffff", "stroke-width": 1.3, opacity: "0.5"
+        }));
+      }
+
+      // Western concrete shoreline seawall
+      svg.appendChild(svgEl("rect", { x: 10, y: 10, width: 36, height: totalH - 20, fill: "#cbd5e1", stroke: "#64748b", "stroke-width": 1.5 }));
+      svg.appendChild(svgEl("rect", { x: 42, y: 10, width: 4, height: totalH - 20, fill: "#f59e0b", opacity: "0.8" }));
+      svg.appendChild(svgEl("text", {
+        x: 26, y: totalH / 2, "text-anchor": "middle", transform: `rotate(-90 26 ${totalH / 2})`,
+        fill: "#1e293b", "font-family": "sans-serif", "font-size": 10.5, "font-weight": "bold", "letter-spacing": "2"
+      }, "PELAGOS QUAYFRONT"));
+
+      // 2. EAST SEAWARD DEPARTURE CHANNELS + BREAKWATERS + NAVIGATION BUOYS
+      const chIds = Array.from(new Set(ds.voyage_order.map(vid => ds.voyages[vid].assigned_channel)));
+      const chPal = [
+        { color: "#0369a1", badgeBg: "#eff8ff" },
+        { color: "#047857", badgeBg: "#ecfdf5" },
+        { color: "#4338ca", badgeBg: "#eef2ff" },
+      ];
+      const chStep = Math.floor((totalH - 44) / Math.max(1, chIds.length));
+      svg.appendChild(svgEl("text", { x: chStartX + 128, y: 26, "text-anchor": "middle", fill: "#0369a1", "font-family": "sans-serif", "font-size": 10.5, "font-weight": "bold" }, "DEPARTURE CHANNELS (TO OPEN SEA)"));
+
+      chIds.forEach((cid, i) => {
+        const pal = chPal[i % chPal.length];
+        const cyTop = 36 + i * chStep;
+        const cyH = chStep - 24;
+        const cyMid = cyTop + cyH / 2;
+
+        // Open deep-water channel passage
+        svg.appendChild(svgEl("rect", { x: chStartX, y: cyTop, width: 260, height: cyH, rx: 4, fill: "#7dd3fc", opacity: "0.42", stroke: pal.color, "stroke-width": 1.2, "stroke-dasharray": "5,3" }));
+        // Seaward navigation lane chevron arrow
+        svg.appendChild(svgEl("line", { x1: fairwayX + 8, y1: cyMid, x2: chStartX + 245, y2: cyMid, stroke: pal.color, "stroke-width": 1.6, "stroke-dasharray": "6,4", opacity: "0.55" }));
+        svg.appendChild(svgEl("polygon", { points: `${chStartX + 242},${cyMid - 5} ${chStartX + 254},${cyMid} ${chStartX + 242},${cyMid + 5}`, fill: pal.color, opacity: "0.75" }));
+
+        // Port (red) and Starboard (green) sea buoys at channel mouth
+        svg.appendChild(svgEl("circle", { cx: chStartX + 10, cy: cyTop + 10, r: 4.5, fill: "#ef4444", stroke: "#ffffff", "stroke-width": 1.2 }));
+        svg.appendChild(svgEl("circle", { cx: chStartX + 10, cy: cyTop + cyH - 10, r: 4.5, fill: "#10b981", stroke: "#ffffff", "stroke-width": 1.2 }));
+
+        // Channel live info buoy card
+        const chV = ds.voyage_order.filter(vid => ds.voyages[vid].assigned_channel === cid);
+        const chM = chV.reduce((a, vid) => a + Math.max(0, ds.transit_times[`${shownAssign[vid]}|${cid}`]), 0);
+        svg.appendChild(svgEl("rect", { x: chStartX + 24, y: cyMid - 34, width: 210, height: 68, rx: 4, fill: "rgba(255,255,255,0.93)", stroke: pal.color, "stroke-width": 1.5 }));
+        svg.appendChild(svgEl("text", { x: chStartX + 34, y: cyMid - 14, fill: pal.color, "font-family": "monospace", "font-size": 12.5, "font-weight": "bold" }, cid));
+        svg.appendChild(svgEl("text", { x: chStartX + 34, y: cyMid + 5, fill: "#0f172a", "font-family": "monospace", "font-size": 11, "font-weight": "bold" }, `${chV.length} voyages | ${chM} min`));
+        svg.appendChild(svgEl("text", { x: chStartX + 34, y: cyMid + 22, fill: "#475569", "font-family": "monospace", "font-size": 9.2 }, chV.map(v => v.replace(/^\d+_/, "")).join(", ")));
+
+        // Concrete breakwater headland separating adjacent sea channels
+        if (i < chIds.length - 1) {
+          const bwY = cyTop + cyH + 5;
+          svg.appendChild(svgEl("polygon", {
+            points: `${chStartX + 6},${bwY + 7} ${chStartX + 22},${bwY} ${chStartX + 258},${bwY} ${chStartX + 258},${bwY + 14} ${chStartX + 22},${bwY + 14}`,
+            fill: "#cbd5e1", stroke: "#64748b", "stroke-width": 1.2
+          }));
+          svg.appendChild(svgEl("text", { x: chStartX + 135, y: bwY + 10, "text-anchor": "middle", fill: "#475569", "font-family": "sans-serif", "font-size": 8, "font-weight": "bold" }, "BREAKWATER"));
+        }
       });
 
+      // Map occupants currently moored (skip ship currently sailing in animation layer)
       const occupants = {};
       ds.berth_order.forEach(bid => occupants[bid] = []);
       ds.voyage_order.forEach(vid => {
-        if (pb.animatingMove && pb.animatingMove.vid === vid) return; // drawn in floating layer!
+        if (pb.animatingMove && pb.animatingMove.vid === vid) return;
         if (occupants[shownAssign[vid]]) occupants[shownAssign[vid]].push(vid);
       });
 
+      const piers = Array.from(pierMap.entries()).map(([sector, bList], idx) => ({
+        idx, sector, label: `${sector.replace(/_/g, " ")} (Primary: ${ds.berths[bList[0]].primary_channel})`,
+        x: 46, y: 24 + idx * rowStep, berths: bList,
+      }));
+
       const berthCoords = {};
       piers.forEach(p => {
-        svg.appendChild(svgEl("rect", { x: p.x - 6, y: p.y - 6, width: p.berths.length * 250 + 6, height: 134, fill: "#ffffff", stroke: "#cbd5e1", "stroke-width": 1 }));
-        svg.appendChild(svgEl("text", { x: p.x + 2, y: p.y + 10, fill: "#334155", "font-family": "sans-serif", "font-size": 11, "font-weight": "bold" }, p.label));
+        const apronH = 40;
+        const slipY = p.y + apronH + 6;
+        const slipH = 88;
+        const actualPierW = Math.max(pierLen, p.berths.length * berthPitch + 14);
 
-        p.berths.forEach((bid, idx) => {
-          const b = ds.berths[bid], bx = p.x + idx * 250, by = p.y + 20, bw = 232, bh = 98;
-          berthCoords[bid] = { x: bx, y: by, w: bw, h: bh, cx: bx + bw / 2, cy: by + bh / 2 };
+        // 3. CONCRETE PIER QUAY APRON + YELLOW EDGE STRIPE
+        svg.appendChild(svgEl("polygon", {
+          points: `${p.x},${p.y} ${p.x + actualPierW},${p.y} ${p.x + actualPierW + 10},${p.y + 20} ${p.x + actualPierW},${p.y + apronH} ${p.x},${p.y + apronH}`,
+          fill: "#e2e8f0", stroke: "#64748b", "stroke-width": 1.5
+        }));
+        svg.appendChild(svgEl("rect", { x: p.x, y: p.y + apronH - 4, width: actualPierW, height: 4, fill: "#f59e0b", opacity: "0.85" }));
+        svg.appendChild(svgEl("circle", { cx: p.x + actualPierW + 2, cy: p.y + 20, r: 3.5, fill: "#0284c7" })); // Pier head beacon
+        svg.appendChild(svgEl("text", { x: p.x + 10, y: p.y + 13, fill: "#1e293b", "font-family": "sans-serif", "font-size": 10.5, "font-weight": "bold" }, p.label));
 
-          if (idx < p.berths.length - 1 && b.conflicting_berths.includes(p.berths[idx + 1])) {
-            svg.appendChild(svgEl("line", { x1: bx + bw, y1: by + bh / 2, x2: bx + 250, y2: by + bh / 2, stroke: "#dc2626", "stroke-width": 1.6, "stroke-dasharray": "3,3" }));
+        p.berths.forEach((bid, bIdx) => {
+          const b = ds.berths[bid];
+          const bx = p.x + 8 + bIdx * berthPitch;
+          const cx = bx + berthW / 2;
+          const shipCy = slipY + 26;
+          berthCoords[bid] = { x: bx, y: p.y, slipY, slipH, w: berthW, cx, cy: shipCy, shipCy, pierIdx: p.idx };
+
+          // Berth header on the concrete pier apron right above the water slip
+          svg.appendChild(svgEl("rect", { x: bx, y: p.y + 17, width: berthW, height: 18, rx: 2, fill: b.mandatory_occupancy ? "#fef3c7" : "#ffffff", stroke: b.mandatory_occupancy ? "#d97706" : "#94a3b8", "stroke-width": 1 }));
+          const shortCorr = c => c.replace("ATLANTIC", "ATL").replace("NORDIC", "NORD").replace("BALTIC", "BAL").replace("IBERIAN", "IBER");
+          const corrTxt = b.designated_corridors.length ? b.designated_corridors.map(c => b.designated_corridors.length > 1 ? shortCorr(c) : c).join("|") : "GENERAL";
+          svg.appendChild(svgEl("text", { x: bx + 6, y: p.y + 29.5, fill: "#0f172a", "font-family": "monospace", "font-size": 11, "font-weight": "bold" }, bid));
+          svg.appendChild(svgEl("text", { x: bx + 35, y: p.y + 29.5, fill: "#475569", "font-family": "monospace", "font-size": 9 }, corrTxt));
+          if (b.mandatory_occupancy) {
+            svg.appendChild(svgEl("text", { x: bx + berthW - 6, y: p.y + 29.5, "text-anchor": "end", fill: "#b45309", "font-family": "monospace", "font-size": 8.5, "font-weight": "bold" }, "MANDATORY"));
+          } else {
+            svg.appendChild(svgEl("text", { x: bx + berthW - 6, y: p.y + 29.5, "text-anchor": "end", fill: "#64748b", "font-family": "monospace", "font-size": 8 }, b.allowed_vessel_classes.slice(0, 2).map(c => c.slice(0, 4)).join("|")));
           }
 
+          // Mooring bollards along concrete quay edge
+          svg.appendChild(svgEl("circle", { cx: bx + 22, cy: p.y + apronH - 2, r: 3, fill: "#334155" }));
+          svg.appendChild(svgEl("circle", { cx: bx + berthW - 22, cy: p.y + apronH - 2, r: 3, fill: "#334155" }));
+
+          // Turning-basin water conflict eddy marker between adjacent conflicting berths
+          if (bIdx < p.berths.length - 1 && b.conflicting_berths.includes(p.berths[bIdx + 1])) {
+            const mx = bx + berthW + (berthPitch - berthW) / 2;
+            const my = slipY + slipH + 10;
+            svg.appendChild(svgEl("path", {
+              d: `M ${bx + berthW - 28} ${my - 4} Q ${mx} ${my + 12} ${bx + berthPitch + 28} ${my - 4}`,
+              fill: "none", stroke: "#dc2626", "stroke-width": 1.6, "stroke-dasharray": "4,3"
+            }));
+            svg.appendChild(svgEl("text", { x: mx, y: my + 12, "text-anchor": "middle", fill: "#b91c1c", "font-family": "monospace", "font-size": 8, "font-weight": "bold" }, "BASIN CONFLICT"));
+          }
+
+          // 4. WATER BERTH SLIP
           const occs = occupants[bid] || [];
           const isAnimSource = pb.animatingMove && pb.animatingMove.fromBid === bid;
           const isAnimTarget = pb.animatingMove && pb.animatingMove.toBid === bid;
           const hasV = occs.length > 1 || (b.mandatory_occupancy && occs.length === 0 && !isAnimTarget);
-          const strokeCol = isAnimTarget ? "#0284c7" : (hasV ? "#dc2626" : (b.mandatory_occupancy ? "#d97706" : "#94a3b8"));
+          const slipStroke = isAnimTarget ? "#0284c7" : (hasV ? "#dc2626" : (occs.length ? "#38bdf8" : "#60a5fa"));
 
           svg.appendChild(svgEl("rect", {
-            x: bx, y: by, width: bw, height: bh,
-            fill: isAnimTarget ? "#f0f9ff" : "#ffffff",
-            stroke: strokeCol, "stroke-width": isAnimTarget || hasV || b.mandatory_occupancy ? 2 : 1
+            x: bx, y: slipY, width: berthW, height: slipH, rx: 3,
+            fill: isAnimTarget ? "rgba(224,242,254,0.65)" : "rgba(255,255,255,0.14)",
+            stroke: slipStroke,
+            "stroke-width": isAnimTarget || hasV ? 2 : 1,
+            "stroke-dasharray": occs.length ? "none" : "5,4"
           }));
 
-          const corrTxt = b.designated_corridors.length ? b.designated_corridors.join("|") : "GENERAL";
-          svg.appendChild(svgEl("text", { x: bx + 8, y: by + 16, fill: "#0f172a", "font-family": "monospace", "font-size": 12, "font-weight": "bold" }, bid));
-          svg.appendChild(svgEl("text", { x: bx + 42, y: by + 16, fill: "#64748b", "font-family": "monospace", "font-size": 10 }, corrTxt));
-          if (b.mandatory_occupancy) {
-            svg.appendChild(svgEl("rect", { x: bx + bw - 68, y: by + 4, width: 62, height: 15, fill: "#fef3c7", stroke: "#d97706", "stroke-width": 1 }));
-            svg.appendChild(svgEl("text", { x: bx + bw - 63, y: by + 15, fill: "#b45309", "font-family": "monospace", "font-size": 9, "font-weight": "bold" }, "MANDATORY"));
-          }
-          svg.appendChild(svgEl("text", { x: bx + 8, y: by + bh - 6, fill: "#64748b", "font-family": "monospace", "font-size": 8.6 }, b.allowed_vessel_classes.join(" | ")));
-
           if (occs.length === 0) {
-            const label = isAnimTarget ? `[ INCOMING: ${pb.animatingMove.vid} ]` : (isAnimSource ? `[ UNDOCKING: ${pb.animatingMove.vid} ]` : "[ IDLE BERTH ]");
-            svg.appendChild(svgEl("text", { x: bx + 16, y: by + 54, fill: isAnimTarget ? "#0284c7" : "#94a3b8", "font-family": "monospace", "font-size": 10, "font-weight": isAnimTarget ? "bold" : "normal" }, label));
+            const label = isAnimTarget ? `INCOMING: ${pb.animatingMove.vid}` : (isAnimSource ? `UNDOCKING: ${pb.animatingMove.vid}` : "OPEN WATER SLIP");
+            svg.appendChild(svgEl("text", { x: cx, y: slipY + 46, "text-anchor": "middle", fill: isAnimTarget ? "#0369a1" : "#1e3a8a", opacity: isAnimTarget ? "1" : "0.55", "font-family": "monospace", "font-size": 10, "font-weight": "bold" }, label));
           } else {
             occs.forEach((vid, oIdx) => {
               const v = ds.voyages[vid], isMoved = shownAssign[vid] !== v.baseline_berth_id, isLocked = Boolean(v.locked_berth_id);
               const tVal = ds.transit_times[`${bid}|${v.assigned_channel}`], tBase = ds.transit_times[`${v.baseline_berth_id}|${v.assigned_channel}`];
-              let fillCol = "#f1f5f9", borderCol = "#64748b", subCol = "#334155";
+              let fillCol = "#f8fafc", borderCol = "#475569", subCol = "#334155";
               if (isLocked) { fillCol = "#fef3c7"; borderCol = "#d97706"; subCol = "#92400e"; }
-              else if (isMoved) { fillCol = "#e0f2fe"; borderCol = "#0284c7"; subCol = "#0369a1"; }
+              else if (isMoved) { fillCol = "#dbeafe"; borderCol = "#0284c7"; subCol = "#0369a1"; }
               if (occs.length > 1) { fillCol = "#fee2e2"; borderCol = "#dc2626"; subCol = "#991b1b"; }
 
-              const subTxt = isLocked ? `LOCKED AT ${bid} (${tVal}m)` : (isMoved ? `DOCKED ${v.baseline_berth_id}->${bid} (${tBase}m->${tVal}m)` : `BASELINE ${bid} (${tVal}m)`);
-              const shipG = drawShipCard(svg, bx + 8, by + 23 + oIdx * 26, bw - 16, occs.length > 1 ? 24 : 52, v, fillCol, borderCol, subCol, subTxt);
+              const subTxt = isLocked
+                ? `LOCKED @ ${bid} (${tVal}m)`
+                : (isMoved ? `${v.baseline_berth_id}->${bid} (${tBase}m->${tVal}m)` : `MOORED @ ${bid} (${tVal}m)`);
+              const shipG = drawShipVessel(cx, shipCy + oIdx * 18, v, fillCol, borderCol, subCol, subTxt, 0, false, p.y + apronH);
               shipG.addEventListener("click", () => selectVoyageForInspection(vid, true));
               svg.appendChild(shipG);
             });
@@ -1387,20 +1557,24 @@
         });
       });
 
-      // FLOATING ANIMATED SHIP LAYER + WAKE TRAIL
+      // 5. ANIMATED SAILING SHIP LAYER (STRICTLY NAVIGATING OPEN WATER BASINS & FAIRWAY)
       if (pb.animatingMove) {
         const m = pb.animatingMove;
         const c1 = berthCoords[m.fromBid], c2 = berthCoords[m.toBid];
         if (c1 && c2) {
-          const sx1 = c1.x + 8, sy1 = c1.y + 23, sx2 = c2.x + 8, sy2 = c2.y + 23;
-          const cx = sx1 + (sx2 - sx1) * m.progress, cy = sy1 + (sy2 - sy1) * m.progress;
-          // Dashed wake trail from origin berth to target berth
-          svg.appendChild(svgEl("line", {
-            x1: c1.cx, y1: c1.cy, x2: c2.cx, y2: c2.cy,
-            stroke: "#0284c7", "stroke-width": 2.4, "stroke-dasharray": "6,4", "marker-end": "url(#simArrow)", opacity: "0.75"
+          const pts = computeWaterRouteWaypoints(c1, c2);
+          const dStr = pts.map((pt, idx) => `${idx === 0 ? "M" : "L"} ${pt.x} ${pt.y}`).join(" ");
+          svg.appendChild(svgEl("path", {
+            d: dStr, fill: "none", stroke: "#0369a1", "stroke-width": 2.6, "stroke-dasharray": "7,4", "marker-end": "url(#simArrow)", opacity: "0.85"
           }));
+          const pose = samplePolylinePose(pts, m.progress);
           const v = ds.voyages[m.vid];
-          const movingShip = drawShipCard(svg, cx, cy, 216, 52, v, "#dbeafe", "#0284c7", "#0369a1", `SAILING ${m.fromBid}->${m.toBid} (-${m.saved}m)`);
+          const movingShip = drawShipVessel(
+            pose.x, pose.y, v,
+            "#dbeafe", "#0284c7", "#0369a1",
+            `SAILING ${m.fromBid}->${m.toBid} (-${m.saved}m)`,
+            pose.angle, true, null
+          );
           svg.appendChild(movingShip);
         }
       }
@@ -1539,13 +1713,55 @@
       }).join("");
     }
 
-    function renderMatrices() {
-      const ds = STATE.dataset;
-      if (!ds) return;
+    function renderTelemetryAndSolvers() {
+      const ds = STATE.dataset, ba = STATE.baseline_audit;
+      if (!ds || !ba) return;
+
+      // Solver comparison (purely Round 1 deterministic objective & feasibility)
+      const rows = [];
+      rows.push({
+        name: "Baseline Berthing Roster (Manual)",
+        key: "BASELINE",
+        status: "BASELINE",
+        feas: ba.is_feasible,
+        transit: ba.baseline_transit_time,
+        savings: 0,
+        moves: 0,
+        runtime: "0.00 ms",
+      });
+      STATE.results.forEach(r => {
+        const feas = r.verification && r.verification.is_feasible;
+        rows.push({
+          name: r.algorithm,
+          key: r.algorithm,
+          status: r.status,
+          feas,
+          transit: r.total_transit_time,
+          savings: ba.baseline_transit_time - r.total_transit_time,
+          moves: r.reassignments_used,
+          runtime: `${r.runtime_ms} ms`,
+        });
+      });
+
+      document.querySelector("#solverSummaryTable tbody").innerHTML = rows.map(r => `
+        <tr>
+          <td class="prose"><strong>${r.name}</strong></td>
+          <td>${r.status}</td>
+          <td><span class="tag ${r.feas ? "tag-pass" : "tag-fail"}">${r.feas ? "PASS (9/9)" : "FAIL"}</span></td>
+          <td><strong>${r.transit >= 0 ? r.transit + " min" : "INFEASIBLE"}</strong></td>
+          <td style="color:${r.savings > 0 ? "var(--green)" : "var(--muted)"}; font-weight:700;">${r.savings > 0 ? "-" + r.savings + " min" : "0 min"}</td>
+          <td>${r.moves} / ${ba.budget_k}</td>
+          <td>${r.runtime}</td>
+          <td><button class="sm" onclick="loadPipelineResultToWorkspace('${r.key}')">Load in Harbour</button></td>
+        </tr>
+      `).join("");
+
+      // Dataset 101 Reference Tables
       document.querySelector("#berthDirectoryTable tbody").innerHTML = ds.berth_order.map(bid => {
         const b = ds.berths[bid];
         return `<tr><td><strong>${bid}</strong></td><td>${b.pier_sector.replace("_PIER", "")}</td><td>${b.allowed_vessel_classes.join(", ")}</td><td>${b.designated_corridors.length ? b.designated_corridors.join(", ") : "GENERAL"}</td><td>${b.conflicting_berths.length ? b.conflicting_berths.join(", ") : "NONE"}</td><td>${b.mandatory_occupancy ? `<span class="tag tag-lock">YES</span>` : "NO"}</td></tr>`;
       }).join("");
+
       const occMap = {};
       ds.voyage_order.forEach(vid => { const b = STATE.activeAssignments[vid]; occMap[b] = occMap[b] ? `${occMap[b]}, ${vid}` : vid; });
       const chList = Array.from(new Set(Object.keys(ds.transit_times).map(k => k.split("|")[1])));
@@ -1556,202 +1772,33 @@
       }).join("");
     }
 
-    // 10-MODEL SIMULATION LAB
-    async function loadCatalog() {
-      const resp = await fetch("/api/catalog");
-      const data = await resp.json();
-      STATE.catalog = (data.catalog || []).filter(m => UI_MODEL_IDS.has(m.model_id));
-      renderModelSelector();
-    }
-
-    function syncSimToTop() {
-      document.getElementById("budgetK").value = document.getElementById("simBudgetK").value;
-      document.getElementById("deltaT").value = document.getElementById("simDeltaT").value;
-    }
-
-    function selectPreset(kind) {
-      if (kind === "all") STATE.selectedModels = new Set(STATE.catalog.map(m => m.model_id));
-      else if (kind === "top5") STATE.selectedModels = new Set(STATE.catalog.slice(0, 5).map(m => m.model_id));
-      else if (kind === "tier1") STATE.selectedModels = new Set(STATE.catalog.filter(m => m.tier === "Tier 1").map(m => m.model_id));
-      else if (kind === "tier2") STATE.selectedModels = new Set(STATE.catalog.filter(m => m.tier === "Tier 2").map(m => m.model_id));
-      else if (kind === "tier3") STATE.selectedModels = new Set(STATE.catalog.filter(m => m.tier === "Tier 3").map(m => m.model_id));
-      else STATE.selectedModels = new Set();
-      renderModelSelector();
-    }
-
-    function toggleModelSelection(mid) {
-      if (STATE.selectedModels.has(mid)) STATE.selectedModels.delete(mid);
-      else STATE.selectedModels.add(mid);
-      renderModelSelector();
-    }
-
-    function renderModelSelector() {
-      const grid = document.getElementById("modelSelectorGrid");
-      document.getElementById("simSelectionCount").textContent = `${STATE.selectedModels.size} of ${STATE.catalog.length} selected`;
-      document.getElementById("tabPillSim").textContent = `${STATE.selectedModels.size}/10 Selected`;
-      grid.innerHTML = "";
-      STATE.catalog.forEach(m => {
-        const isSel = STATE.selectedModels.has(m.model_id), st = STATE.simStatuses[m.model_id] || null;
-        const card = document.createElement("div");
-        card.className = `model-card ${isSel ? "selected" : ""} ${st ? st.status : ""}`;
-        card.onclick = () => toggleModelSelection(m.model_id);
-        const tagsHtml = m.tags.map(t => `<span class="mtag ${t}">${t}</span>`).join("");
-        const iconHtml = st ? statusIconSvg(st.status) : `<input type="checkbox" ${isSel ? "checked" : ""} onclick="event.stopPropagation(); toggleModelSelection('${m.model_id}');" />`;
-        const resLine = st && st.result
-          ? `<div class="model-result-line"><span><strong>${st.result.total_transit_time}m</strong> (sim ${st.result.sim_mean_transit}m) &bull; ${st.result.reassignments_used}mvs</span><span>${st.result.runtime_ms}ms</span></div>`
-          : `<div class="model-result-line"><span style="color:var(--muted);">${m.summary}</span></div>`;
-        card.innerHTML = `<div class="model-card-top"><div style="display:flex; align-items:center; gap:8px;">${iconHtml}<div style="font-weight:700; font-size:12px;">${m.name}</div></div><span class="model-score-badge">${m.score}/100</span></div><div class="model-tags">${tagsHtml}</div>${resLine}`;
-        grid.appendChild(card);
-      });
-    }
-
-    function runSelectedSimulation() {
-      if (STATE.selectedModels.size === 0) selectPreset("top5");
-      if (STATE.simEventSource) { STATE.simEventSource.close(); STATE.simEventSource = null; }
-      const top = currentParams();
-      const kSim = Math.max(0, parseInt(document.getElementById("simBudgetK").value, 10) || 0);
-      const dtSim = Math.max(0, parseInt(document.getElementById("simDeltaT").value, 10) || 0);
-      document.getElementById("budgetK").value = String(kSim);
-      document.getElementById("deltaT").value = String(dtSim);
-
-      STATE.simStatuses = {}; STATE.simResults = [];
-      STATE.selectedModels.forEach(mid => { STATE.simStatuses[mid] = { status: "pending", result: null }; });
-      renderModelSelector();
-      document.getElementById("simStatusSummary").textContent = `SIMULATING ${STATE.selectedModels.size} MODELS...`;
-
-      const qs = new URLSearchParams({
-        models: Array.from(STATE.selectedModels).join(","),
-        budget_k: String(kSim), delta_t: String(dtSim), corridor_mode: top.corridor_mode, strict_lt: String(top.strict_lt),
-        uncertainty_pct: String(Math.max(0, Math.min(50, parseFloat(document.getElementById("simUncertainty").value) || 0))),
-        seed: String(parseInt(document.getElementById("simSeed").value, 10) || 42),
-        iterations: String(parseInt(document.getElementById("simIterations").value, 10) || 60),
-        pop_size: String(parseInt(document.getElementById("simPopSize").value, 10) || 35),
-        sa_temp: String(parseFloat(document.getElementById("simSaTemp").value) || 25),
-        tabu_tenure: String(parseInt(document.getElementById("simTabuTenure").value, 10) || 6),
-      });
-      const es = new EventSource(`/api/simulate_stream?${qs.toString()}`);
-      STATE.simEventSource = es;
-      es.addEventListener("log", evt => { const d = JSON.parse(evt.data); appendLog(d.ts, d.level, d.message); });
-      es.addEventListener("sim_progress", evt => {
-        const d = JSON.parse(evt.data);
-        STATE.simStatuses[d.model_id] = { status: d.status, result: d.result || null };
-        if (d.result) { STATE.simResults.push(d.result); renderSimResults(); }
-        document.getElementById("simStatusSummary").textContent = `SIMULATING (${d.index}/${d.total})...`;
-        renderModelSelector();
-      });
-      es.addEventListener("complete", evt => {
-        const data = JSON.parse(evt.data);
-        es.close(); STATE.simEventSource = null; STATE.simResults = data.results || [];
-        document.getElementById("simStatusSummary").textContent = `COMPLETE — ${STATE.simResults.length} MODELS EVALUATED`;
-        renderSimResults();
-      });
-      es.addEventListener("error", () => { es.close(); STATE.simEventSource = null; });
-    }
-
-    function loadSimResultToWorkspace(mid) {
-      const r = STATE.simResults.find(x => x.model_id === mid);
-      if (!r) return;
-      STATE.selectedAlgorithm = `${r.algorithm} [${r.score}/100]`;
-      STATE.activeAssignments = { ...r.assignments };
-      STATE.activeVerification = r.verification;
-      document.getElementById("dispAlg").textContent = r.algorithm;
-      prepareVisualMoves();
-      renderAll();
-      switchTab("solution");
-    }
-
-    function renderSimResults() {
-      const ORDER_RANK = { milp: 1, cpsat: 2, hybrid_alns: 3, alns: 4, greedy: 5, tabu: 6, ga_ls: 7, sa: 8, hill_climbing: 9, robust: 10 };
-      const sorted = [...STATE.simResults].sort((a, b) => ((ORDER_RANK[a.model_id] ?? 99) - (ORDER_RANK[b.model_id] ?? 99)) || (b.score - a.score));
-      document.querySelector("#simResultsTable tbody").innerHTML = sorted.map(r => {
-        const feas = r.verification && r.verification.is_feasible, tagsHtml = r.tags.map(t => `<span class="mtag ${t}">${t}</span>`).join(" ");
-        return `<tr><td><span class="model-score-badge">${r.score}/100</span></td><td class="prose"><strong>${r.algorithm}</strong><div class="model-tags" style="margin-top:3px;">${tagsHtml}</div></td><td>${r.status}</td><td><span class="tag ${feas ? "tag-pass" : "tag-fail"}">${feas ? "PASS" : "FAIL"}</span></td><td><strong>${r.total_transit_time}m</strong></td><td>${r.sim_mean_transit}m / ${r.sim_worst_transit}m</td><td>${r.reassignments_used}</td><td>${r.runtime_ms}ms</td><td><button class="sm" onclick="loadSimResultToWorkspace('${r.model_id}')">Inspect &amp; Play</button></td></tr>`;
-      }).join("");
-
-      const svg = document.getElementById("simChartSvg");
-      svg.innerHTML = "";
-      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 1120, height: 295, fill: "#ffffff" }));
-      if (!sorted.length) return;
-      const padL = 46, padR = 20, padT = 28, padB = 78, plotW = 1120 - padL - padR, plotH = 295 - padT - padB;
-      const maxVal = Math.max(130, ...sorted.map(r => Math.min(220, Math.max(r.total_transit_time, r.sim_worst_transit || 0))));
-      [0, 30, 60, 90, 120].forEach(v => {
-        if (v > maxVal) return;
-        const y = padT + plotH - (v / maxVal) * plotH;
-        svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: 1120 - padR, y2: y, stroke: "#e2e8f0", "stroke-width": 1 }));
-        svg.appendChild(svgEl("text", { x: 8, y: y + 3, fill: "#64748b", "font-family": "monospace", "font-size": 9.5 }, `${v}m`));
-      });
-      if (STATE.baseline_audit) {
-        const yb = padT + plotH - (STATE.baseline_audit.baseline_transit_time / maxVal) * plotH;
-        svg.appendChild(svgEl("line", { x1: padL, y1: yb, x2: 1120 - padR, y2: yb, stroke: "#94a3b8", "stroke-width": 1.2, "stroke-dasharray": "4,3" }));
-      }
-      const shortCode = { milp: "MILP", cpsat: "CPSAT", hybrid_alns: "HYBRID", alns: "ALNS", greedy: "GREEDY", tabu: "TABU", ga_ls: "GA+LS", sa: "SA", hill_climbing: "HILL", robust: "ROBUST" };
-      const groupW = plotW / sorted.length, barW = Math.max(12, Math.min(34, Math.floor(groupW * 0.34)));
-      sorted.forEach((r, i) => {
-        const feas = r.verification && r.verification.is_feasible, x0 = padL + i * groupW + (groupW - barW * 2 - 4) / 2, cx = x0 + barW;
-        const tDet = Math.min(maxVal, Math.max(0, r.total_transit_time)), hDet = (tDet / maxVal) * plotH;
-        const colDet = !feas ? "#dc2626" : (r.is_optimal ? "#0284c7" : "#059669");
-        svg.appendChild(svgEl("rect", { x: x0, y: padT + plotH - hDet, width: barW, height: hDet, fill: colDet }));
-        svg.appendChild(svgEl("text", { x: x0 + barW / 2, y: padT + plotH - hDet - 4, "text-anchor": "middle", fill: colDet, "font-family": "monospace", "font-size": 9.5, "font-weight": "bold" }, `${r.total_transit_time}m`));
-        const tSim = Math.min(maxVal, Math.max(0, r.sim_mean_transit || tDet)), hSim = (tSim / maxVal) * plotH;
-        svg.appendChild(svgEl("rect", { x: x0 + barW + 4, y: padT + plotH - hSim, width: barW, height: hSim, fill: "#cbd5e1" }));
-        const yLbl = padT + plotH + 15;
-        svg.appendChild(svgEl("text", { x: cx, y: yLbl, "text-anchor": "end", transform: `rotate(-30 ${cx} ${yLbl})`, fill: "#334155", "font-family": "monospace", "font-size": 9.5, "font-weight": "bold" }, `${shortCode[r.model_id] || r.model_id} (${r.score})`));
-        svg.appendChild(svgEl("text", { x: cx, y: 295 - 8, "text-anchor": "middle", fill: feas ? "#059669" : "#dc2626", "font-family": "monospace", "font-size": 8.5, "font-weight": "bold" }, feas ? "PASS" : "FAIL"));
-      });
-      svg.appendChild(svgEl("text", { x: padL, y: 15, fill: "#334155", "font-family": "monospace", "font-size": 10, "font-weight": "bold" }, "BLUE=OPTIMAL | GREEN=FEASIBLE | GREY=SIMULATED UNCERTAINTY MEAN | DASHED=BASELINE"));
-    }
-
     function exportCSV() {
       const ds = STATE.dataset;
       if (!ds) return;
-      const rows = [["dataset_id","voyage_id","hull_id","vessel_class","trade_corridor","assigned_channel","scheduled_departure","baseline_berth_id","revised_berth_id","reassigned","locked","baseline_transit_min","revised_transit_min","savings_min"]];
+      const rows = [[
+        "dataset_id", "voyage_id", "hull_id", "vessel_class", "trade_corridor",
+        "assigned_channel", "scheduled_departure", "depart_min_from_00",
+        "baseline_berth_id", "revised_berth_id", "reassigned", "locked",
+        "baseline_transit_min", "revised_transit_min", "transit_savings_min"
+      ]];
       ds.voyage_order.forEach(vid => {
         const v = ds.voyages[vid], rev = STATE.activeAssignments[vid];
         const tb = ds.transit_times[`${v.baseline_berth_id}|${v.assigned_channel}`], tr = ds.transit_times[`${rev}|${v.assigned_channel}`];
-        rows.push([ds.dataset_id, vid, v.hull_id, v.vessel_class, v.trade_corridor, v.assigned_channel, v.scheduled_departure, v.baseline_berth_id, rev, rev !== v.baseline_berth_id ? "YES" : "NO", v.locked_berth_id ? "YES" : "NO", tb, tr, tb - tr]);
+        rows.push([
+          ds.dataset_id, vid, v.hull_id, v.vessel_class, v.trade_corridor,
+          v.assigned_channel, v.scheduled_departure, v.depart_min_from_00,
+          v.baseline_berth_id, rev, rev !== v.baseline_berth_id ? "YES" : "NO",
+          v.locked_berth_id ? "YES" : "NO", tb, tr, tb - tr
+        ]);
       });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" }));
       a.download = `${ds.dataset_id}_revised_berthing_roster.csv`;
       a.click();
-      appendLog(nowTs(), "OK", `Downloaded ${ds.dataset_id}_revised_berthing_roster.csv`);
+      appendLog(nowTs(), "OK", `Downloaded Round 1 deliverable: ${ds.dataset_id}_revised_berthing_roster.csv`);
     }
 
-    function exportSubmissionReport() {
-      const ds = STATE.dataset, v = STATE.activeVerification;
-      if (!ds || !v) return;
-      const lines = [
-        "========================================================================================",
-        "PELAGOS AUTONOMOUS MARINE TERMINAL — ROUND 1 SUBMISSION REPORT",
-        `Dataset ID                  : ${ds.dataset_id}`,
-        `Active Solver View          : ${STATE.selectedAlgorithm}`,
-        `Rule Verification           : ${v.is_feasible ? "PASS (FEASIBLE)" : "FAIL (INVALID)"}`,
-        `Reassignment Budget (K)     : ${v.budget_k}`,
-        `Number of Reassignments     : ${v.reassignments_used}`,
-        `Total Transit Time (Before) : ${v.baseline_transit_time} min`,
-        `Total Transit Time (After)  : ${v.total_transit_time} min`,
-        `Cumulative Transit Savings  : ${v.savings_min} min (${v.savings_pct}%)`,
-        "========================================================================================",
-        "",
-        "Voyage   | Hull     | Class      | Orig Berth | Rev Berth | Reassigned | T_Before | T_After | Saved",
-        "----------------------------------------------------------------------------------------",
-      ];
-      ds.voyage_order.forEach(vid => {
-        const voy = ds.voyages[vid], origB = voy.baseline_berth_id, revB = STATE.activeAssignments[vid];
-        const tOld = ds.transit_times[`${origB}|${voy.assigned_channel}`], tNew = ds.transit_times[`${revB}|${voy.assigned_channel}`], saved = tOld - tNew;
-        lines.push(`${vid.padEnd(8)} | ${voy.hull_id.padEnd(8)} | ${voy.vessel_class.padEnd(10)} | ${origB.padEnd(10)} | ${revB.padEnd(9)} | ${(revB !== origB ? "YES" : "NO").padEnd(10)} | ${String(tOld).padStart(6)} m | ${String(tNew).padStart(5)} m | ${(saved >= 0 ? "-" + saved : "+" + Math.abs(saved)).padStart(5)}m`);
-      });
-      lines.push("----------------------------------------------------------------------------------------");
-      lines.push(`TOTAL    | ${ds.voyage_order.length} ships |            |            |           | ${String(v.reassignments_used + " moves").padEnd(10)} | ${String(v.baseline_transit_time).padStart(6)} m | ${String(v.total_transit_time).padStart(5)} m | ${("-" + v.savings_min).padStart(5)}m`);
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/plain;charset=utf-8;" }));
-      a.download = `${ds.dataset_id}_round1_submission_report.txt`;
-      a.click();
-      appendLog(nowTs(), "OK", `Downloaded ${ds.dataset_id}_round1_submission_report.txt`);
-    }
-
-    resetStages("Initializing");
-    loadCatalog();
+    resetStages("Queued");
     runOptimization();
   </script>
 </body>
