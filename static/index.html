@@ -178,20 +178,22 @@ table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-rad
 .kpi-box.good .kpi-value { color: var(--green); }
 .kpi-box.bad .kpi-value { color: var(--red); }
 .kpi-meta { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stages-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 6px 12px; background: #fafcff; }
-@media (max-width: 1100px) {.stages-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 650px) {.stages-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.stage-card {
-  display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 6px;
-  background: #ffffff; border: 1px solid var(--hairline); min-width: 0;
+.stages-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 5px 12px;
+  background: #fafcff;
 }
-.stage-card > div { min-width: 0; flex: 1; }
+.stage-card {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px;
+  background: #ffffff; border: 1px solid var(--hairline); white-space: nowrap; flex: 1 1 auto;
+  justify-content: center; min-width: 0;
+}
+.stage-sep { color: #94a3b8; font-family: var(--mono); font-size: 10px; font-weight: 700; flex: 0 0 auto; }
 .stage-card.running { background: var(--blue-tint); border-color: #bae6fd; }
 .stage-card.done { background: var(--green-tint); border-color: #a7f3d0; }
 .stage-card.fail { background: var(--red-tint); border-color: #fecaca; }
-.stage-icon { width: 16px; height: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-.stage-title { font-size: 10.5px; font-weight: 700; color: var(--text); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stage-detail { font-family: var(--mono); font-size: 9px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-icon { width: 14px; height: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.stage-title { font-size: 10.5px; font-weight: 700; color: var(--text); line-height: 1; }
+.stage-detail { font-family: var(--mono); font-size: 10px; font-weight: 600; color: var(--muted); line-height: 1; }
 .stage-card.done .stage-detail { color: #065f46; }
 .stage-card.fail .stage-detail { color: #991b1b; }
 @keyframes spin {from { transform: rotate(0deg); }to { transform: rotate(360deg); } }
@@ -701,10 +703,10 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
     };
 
     function statusIconSvg(status) {
-      if (status === "done") return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#059669"></circle><path d="M6 10.3 L8.7 13 L14.2 7.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="square"></path></svg>`;
-      if (status === "running") return `<svg class="spinner-svg" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#bae6fd" stroke-width="2.5"></circle><path d="M10 2 A8 8 0 0 1 18 10" fill="none" stroke="#0284c7" stroke-width="2.5"></path></svg>`;
-      if (status === "fail") return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#dc2626"></circle><path d="M6.8 6.8 L13.2 13.2 M13.2 6.8 L6.8 13.2" fill="none" stroke="#ffffff" stroke-width="2"></path></svg>`;
-      return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#cbd5e1" stroke-width="2"></circle></svg>`;
+      if (status === "done") return `<svg width="14" height="14" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#059669"></circle><path d="M6 10.3 L8.7 13 L14.2 7.2" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="square"></path></svg>`;
+      if (status === "running") return `<svg class="spinner-svg" width="14" height="14" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#bae6fd" stroke-width="2.5"></circle><path d="M10 2 A8 8 0 0 1 18 10" fill="none" stroke="#0284c7" stroke-width="2.5"></path></svg>`;
+      if (status === "fail") return `<svg width="14" height="14" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#dc2626"></circle><path d="M6.8 6.8 L13.2 13.2 M13.2 6.8 L6.8 13.2" fill="none" stroke="#ffffff" stroke-width="2"></path></svg>`;
+      return `<svg width="14" height="14" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#cbd5e1" stroke-width="2"></circle></svg>`;
     }
 
     const LOG_LIST_ICON = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>`;
@@ -797,11 +799,39 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
 
     function nowTs() { return new Date().toTimeString().slice(0, 8); }
 
+    function shortStageMetric(id, detail) {
+      if (!detail || detail === "Waiting" || detail === "Queued") return detail || "Waiting";
+      if (detail.endsWith("...")) return "Running";
+      if (id === "load") {
+        const m = detail.match(/(\d+)\s+voyages,\s*(\d+)\s+berths/i);
+        return m ? `${m[1]}v / ${m[2]}b` : detail;
+      }
+      if (id === "audit") {
+        const m = detail.match(/Baseline\s+(\d+)\s*min,\s*(\d+)\s+waiver/i);
+        return m ? `${m[1]}m · ${m[2]}w` : detail;
+      }
+      if (id === "greedy") {
+        const m = detail.match(/(-?\d+)\s*min,\s*(\d+)\s+move/i);
+        return m ? `${m[1]}m (${m[2]}mvs)` : detail;
+      }
+      if (id === "cpsat" || id === "milp") {
+        const m = detail.match(/^(\w+)\s+(-?\d+)\s*min/i);
+        return m ? `${m[2]}m ${m[1].slice(0, 3)}` : detail;
+      }
+      if (id === "verify") {
+        const m = detail.match(/(PASS|FAIL)\s*\((\d+\/\d+)/i);
+        return m ? `${m[2]} ${m[1]}` : detail;
+      }
+      return detail;
+    }
+
     function renderPipeline() {
+      const sep = `<span class="stage-sep">&rsaquo;</span>`;
       document.getElementById("stagesList").innerHTML = STAGE_DEFS.map(s => {
         const st = STATE.stages[s.id] || { status: "pending", detail: "Waiting" };
-        return `<div class="stage-card ${st.status}"><div class="stage-icon">${statusIconSvg(st.status)}</div><div><div class="stage-title">${s.title}</div><div class="stage-detail">${st.detail}</div></div></div>`;
-      }).join("");
+        const shortTxt = shortStageMetric(s.id, st.detail);
+        return `<div class="stage-card ${st.status}" title="${s.title}: ${st.detail}"><span class="stage-icon">${statusIconSvg(st.status)}</span><span class="stage-title">${s.title}</span><span class="stage-detail">${shortTxt}</span></div>`;
+      }).join(sep);
     }
 
     function currentParams() {
