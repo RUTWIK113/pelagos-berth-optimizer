@@ -7,8 +7,9 @@ import unittest
 
 from app import _run_pipeline, _simulate_models, _verify_custom
 from pelagos_optimizer import (
-    MODEL_CATALOG, load_dataset, solve_cpsat, solve_ga_local_search, solve_greedy, solve_milp, verify_roster
+    load_dataset, solve_cpsat, solve_ga_local_search, solve_greedy, solve_milp, verify_roster
 )
+from pelagos_optimizer.model_zoo import MODEL_CATALOG
 from pelagos_optimizer.models import Berth, Dataset, ShiftParameters, Voyage
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

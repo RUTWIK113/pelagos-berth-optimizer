@@ -12,9 +12,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict
 
 from pelagos_optimizer import (
-    MODEL_CATALOG, load_dataset, run_model, solve_cpsat, solve_ga_local_search, solve_greedy, solve_milp,
-    verify_roster
+    load_dataset, solve_cpsat, solve_ga_local_search, solve_greedy, solve_milp, verify_roster
 )
+from pelagos_optimizer.model_zoo import MODEL_CATALOG, run_model
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
