@@ -259,6 +259,18 @@ table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-rad
 .legend-row { display: flex; flex-wrap: wrap; gap: 14px; }
 .legend-item { display: flex; align-items: center; gap: 6px; }
 .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 2px; border: 1px solid rgba(15, 23, 42, 0.25); }
+.sim-top-layout { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 12px; align-items: stretch; }
+.reassignments-side { display: flex; flex-direction: column; min-width: 0; padding: 14px 15px; }
+.reassignments-side .panel-header { margin-bottom: 10px; align-items: flex-start; }
+.reassignments-side .cascade-grid { display: flex; flex-direction: column; gap: 9px; flex: 1; }
+.app-shell:not(.logs-collapsed) .sim-top-layout { grid-template-columns: minmax(0, 1fr); }
+.app-shell:not(.logs-collapsed) .reassignments-side .cascade-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px;
+}
+@media (max-width: 1180px) {
+  .sim-top-layout { grid-template-columns: minmax(0, 1fr); }
+  .reassignments-side .cascade-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+}
 .cascade-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
 .move-card {
   border-left: 3px solid var(--blue); border-radius: 7px; background: var(--surface-soft);
@@ -432,6 +444,7 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
         </div>
         <div class="tab-content-frame" id="tabContentFrame">
       <div class="tab-pane active" id="pane-solution">
+        <div class="sim-top-layout">
         <div class="sim-studio">
           <div class="sim-toolbar">
             <div class="sim-transport">
@@ -478,15 +491,16 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
             <span style="color:var(--muted);">Hover any vessel or berth for details. Click a vessel to open eligibility audit.</span>
           </div>
         </div>
-        <div class="panel">
+        <div class="panel reassignments-side">
           <div class="panel-header">
             <div>
-              <span class="panel-title">Berth Reassignments</span>
-              <span class="panel-subtitle" style="margin-left:8px;">Click any step to animate that vessel moving across the harbour</span>
+              <div class="panel-title">Berth Reassignments</div>
+              <div class="panel-subtitle" style="font-size:11.5px; margin-top:2px;">Click a step to animate that vessel</div>
             </div>
             <span class="tag tag-move" id="cascadeCountTag">4 MOVES</span>
           </div>
           <div class="cascade-grid" id="cascadeCards"></div>
+        </div>
         </div>
         <div class="panel">
           <div class="panel-header">
