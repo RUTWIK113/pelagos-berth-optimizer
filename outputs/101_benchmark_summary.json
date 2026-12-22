@@ -121,7 +121,7 @@
       "lower_bound": null,
       "optimality_gap_pct": null,
       "reassignments_used": 4,
-      "runtime_ms": 28.06,
+      "runtime_ms": 25.9,
       "verification": {
         "is_feasible": true,
         "total_transit_time": 73,
@@ -222,7 +222,7 @@
       "lower_bound": 73.0,
       "optimality_gap_pct": 0.0,
       "reassignments_used": 4,
-      "runtime_ms": 27.23,
+      "runtime_ms": 32.27,
       "verification": {
         "is_feasible": true,
         "total_transit_time": 73,
@@ -323,7 +323,7 @@
       "lower_bound": 73.0,
       "optimality_gap_pct": 0.0,
       "reassignments_used": 4,
-      "runtime_ms": 6.36,
+      "runtime_ms": 7.9,
       "verification": {
         "is_feasible": true,
         "total_transit_time": 73,

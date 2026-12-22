@@ -1,4 +1,4 @@
-# Pelagos Autonomous Marine Terminal — Berth Reassignment Optimizer
+# Pelagos Autonomous Marine Terminal - Berth Reassignment Optimizer
 
 Self-contained Python optimization engine, independent 9-rule compliance verifier, revised berthing roster deliverables, and interactive Console for **Dataset 101**.
 
@@ -25,9 +25,9 @@ python -m unittest discover -s tests -v
 
 ## Cloud Hosting (Python Backend Required)
 Because the console executes live MILP optimizations, What-If rule verification, and the 10-model simulation engine on the Python backend (`app.py`), host it on any Python web host:
-- **Render (1-click Blueprint):** Connect this GitHub repository on [render.com](https://render.com) — `render.yaml`, `Procfile`, and `requirements.txt` are preconfigured (`PORT` and `0.0.0.0` binding are handled automatically by `app.py`).
+- **Render (1-click Blueprint):** Connect this GitHub repository on [render.com](https://render.com): `render.yaml`, `Procfile`, and `requirements.txt` are preconfigured (`PORT` and `0.0.0.0` binding are handled automatically by `app.py`).
 - **Railway / Fly.io:** Connect this GitHub repository; start command is `python app.py --no-browser`.
 
 ## Documentation
-- [Pelagos_Interface_Guide_and_Manual.pdf](Pelagos_Interface_Guide_and_Manual.pdf) — Evaluator Guide & Console Manual
-- [RESEARCH_REPORT.md](RESEARCH_REPORT.md) — 20-Model Research Evaluation & Benchmark Report
+- [Pelagos_Interface_Guide_and_Manual.pdf](Pelagos_Interface_Guide_and_Manual.pdf): Evaluator Guide & Console Manual
+- [RESEARCH_REPORT.md](RESEARCH_REPORT.md): 20-Model Research Evaluation & Benchmark Report

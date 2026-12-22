@@ -381,7 +381,7 @@ def main() -> None:
     default_host = "0.0.0.0" if env_port else "127.0.0.1"
     default_port = int(env_port) if env_port else 8765
 
-    parser = argparse.ArgumentParser(description="Pelagos Optimizer — Interactive Run & Check Interface")
+    parser = argparse.ArgumentParser(description="Pelagos Optimizer - Interactive Run & Check Interface")
     parser.add_argument("--host", default=os.environ.get("HOST", default_host))
     parser.add_argument("--port", type=int, default=default_port)
     parser.add_argument("--no-browser", action="store_true", default=bool(env_port))

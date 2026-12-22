@@ -86,7 +86,7 @@ def main() -> None:
     ax.set_yticks(y_pos)
     ax.set_yticklabels(labels, fontsize=9.5, color="#0f172a")
     ax.set_xlim(0, 115)
-    ax.set_xlabel("Pelagos Problem Fit & Practical Suitability Score (0–100)", fontsize=10, fontweight="bold", color="#0f172a")
+    ax.set_xlabel("Pelagos Problem Fit & Practical Suitability Score (0-100)", fontsize=10, fontweight="bold", color="#0f172a")
     ax.set_title("Research Phase 1: 20-Model Evaluation Landscape for Pelagos Berth Reassignment", fontsize=12.5, fontweight="bold", color="#0f172a", pad=14)
     ax.grid(axis="x", linestyle="--", alpha=0.45, color="#cbd5e1")
     ax.set_axisbelow(True)

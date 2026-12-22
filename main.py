@@ -33,7 +33,7 @@ def export_submission_report(dataset, result, base_audit, out_path: str) -> None
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     ver = result.verification
     lines = [
-        "=" * 88, "PELAGOS AUTONOMOUS MARINE TERMINAL — BERTH REASSIGNMENT SUMMARY",
+        "=" * 88, "PELAGOS AUTONOMOUS MARINE TERMINAL - BERTH REASSIGNMENT SUMMARY",
         f"Dataset ID                  : {dataset.dataset_id}",
         f"Optimization Engine         : {result.algorithm} ({result.status}, gap={result.optimality_gap_pct}%)",
         f"Rule Verification           : {'PASS (FEASIBLE)' if ver and ver.is_feasible else 'FAIL'}",
@@ -67,7 +67,7 @@ def export_submission_report(dataset, result, base_audit, out_path: str) -> None
 
 def main() -> None:
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    parser = argparse.ArgumentParser(description="Pelagos Autonomous Marine Terminal — Berth Reassignment Optimizer")
+    parser = argparse.ArgumentParser(description="Pelagos Autonomous Marine Terminal - Berth Reassignment Optimizer")
     parser.add_argument("--data-dir", default=os.path.join(base_dir, "dataset_101"), help="Folder containing telemetry CSVs")
     parser.add_argument("--out-dir", default=os.path.join(base_dir, "outputs"), help="Folder for revised roster outputs")
     parser.add_argument("--corridor-mode", default="general_purpose_none", choices=["general_purpose_none", "strict_certified_only"])
@@ -80,7 +80,7 @@ def main() -> None:
     base_audit = verify_roster(ds, baseline_assign, budget_k=args.budget_k, delta_t=args.delta_t, corridor_mode=args.corridor_mode)
 
     print("=" * 78)
-    print(f"PELAGOS AUTONOMOUS MARINE TERMINAL — DATASET {ds.dataset_id}")
+    print(f"PELAGOS AUTONOMOUS MARINE TERMINAL - DATASET {ds.dataset_id}")
     print(f"Budget K={base_audit.budget_k} | Conflict Window delta_t={args.delta_t or ds.params.conflict_window_delta_t} min | Corridor={args.corridor_mode}")
     print("=" * 78)
     print(f"Baseline Total Transit Time : {base_audit.baseline_transit_time} min")
