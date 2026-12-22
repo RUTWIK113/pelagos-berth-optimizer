@@ -455,9 +455,6 @@
         <button class="nav-tab" data-tab="verify" onclick="switchTab('verify')">
           2. Rule Audit &amp; What-If Tester <span class="nav-pill" id="tabPillAudit">9/9 PASS</span>
         </button>
-        <button class="nav-tab" data-tab="telemetry" onclick="switchTab('telemetry')">
-          3. Dataset 101 Telemetry &amp; Solvers <span class="nav-pill">7 CSVs</span>
-        </button>
       </div>
 
       <!-- TAB 1: COMPASS-ORIENTED HARBOUR SIMULATION & REVISED ROSTER -->
@@ -618,56 +615,6 @@
           </div>
           <div id="inspectorSummary" class="callout-info"></div>
           <div id="compatGrid" class="compat-grid"></div>
-        </div>
-      </div>
-
-      <!-- TAB 3: DATASET 101 TELEMETRY & SOLVERS -->
-      <div class="tab-pane" id="pane-telemetry">
-        <div class="panel">
-          <div class="panel-header">
-            <div>
-              <span class="panel-title">Solver Benchmark Comparison</span>
-              <span class="panel-subtitle" style="margin-left:8px;">Exact MILP proven optimal vs baseline &amp; heuristics</span>
-            </div>
-          </div>
-          <div style="overflow-x:auto;">
-            <table id="solverSummaryTable">
-              <thead>
-                <tr>
-                  <th>Roster / Solver</th>
-                  <th>Status</th>
-                  <th>Rule Check</th>
-                  <th>Total Transit</th>
-                  <th>Savings</th>
-                  <th>Reassignments</th>
-                  <th>Runtime</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="equal-col">
-          <div class="panel">
-            <div class="panel-header"><span class="panel-title">101_berths.csv — Waterfront Berth Directory</span></div>
-            <div style="overflow-x:auto;">
-              <table id="berthDirectoryTable">
-                <thead><tr><th>Berth</th><th>Pier</th><th>Classes</th><th>Corridors</th><th>Conflicts</th><th>Mand</th></tr></thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-          <div class="panel">
-            <div class="panel-header"><span class="panel-title">101_channel_transit_times.csv — Transit Matrix (min)</span></div>
-            <div style="overflow-x:auto;">
-              <table id="transitMatrixTable">
-                <thead><tr><th>Berth</th><th>CH_NORTH</th><th>CH_EAST</th><th>CH_SOUTH</th><th>Voyage</th></tr></thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -2041,7 +1988,6 @@
       renderAuditPanel();
       renderTimelineSvg();
       renderVoyageInspector();
-      renderTelemetryAndSolvers();
     }
 
     function renderKpis() {
@@ -2240,50 +2186,6 @@
         const cls = isCurrent ? "current" : (reasons.some(r => r.startsWith("CONFLICT")) ? "conflict" : (reasons.length ? "blocked" : "ok"));
         const msg = isCurrent ? `<strong style="color:var(--blue-dark);">ACTIVE BERTH</strong>` : (!reasons.length ? `<span style="color:var(--green); font-weight:600;">ELIGIBLE (${tVal - tCur >= 0 ? "+" : ""}${tVal - tCur}m)</span>` : reasons.join(" &bull; "));
         return `<div class="compat-cell ${cls}"><div style="display:flex; justify-content:space-between; font-family:var(--mono); font-weight:700;"><span>${bid}</span><span>${tVal >= 0 ? tVal + "m" : "BARRED"}</span></div><div style="font-size:11px; margin-top:2px;">${msg}</div></div>`;
-      }).join("");
-    }
-
-    function renderTelemetryAndSolvers() {
-      const ds = STATE.dataset, ba = STATE.baseline_audit;
-      if (!ds || !ba) return;
-      const rows = [{
-        name: "Baseline Berthing Roster (Manual)", key: "BASELINE", status: "BASELINE",
-        feas: ba.is_feasible, transit: ba.baseline_transit_time, savings: 0, moves: 0, runtime: "0.00 ms",
-      }];
-      STATE.results.forEach(r => {
-        const feas = r.verification && r.verification.is_feasible;
-        rows.push({
-          name: r.algorithm, key: r.algorithm, status: r.status, feas,
-          transit: r.total_transit_time, savings: ba.baseline_transit_time - r.total_transit_time,
-          moves: r.reassignments_used, runtime: `${r.runtime_ms} ms`,
-        });
-      });
-
-      document.querySelector("#solverSummaryTable tbody").innerHTML = rows.map(r => `
-        <tr>
-          <td class="prose"><strong>${r.name}</strong></td>
-          <td>${r.status}</td>
-          <td><span class="tag ${r.feas ? "tag-pass" : "tag-fail"}">${r.feas ? "PASS (9/9)" : "FAIL"}</span></td>
-          <td><strong>${r.transit >= 0 ? r.transit + " min" : "INFEASIBLE"}</strong></td>
-          <td style="color:${r.savings > 0 ? "var(--green)" : "var(--muted)"}; font-weight:700;">${r.savings > 0 ? "-" + r.savings + " min" : "0 min"}</td>
-          <td>${r.moves} / ${ba.budget_k}</td>
-          <td>${r.runtime}</td>
-          <td><button class="sm" onclick="loadPipelineResultToWorkspace('${r.key}')">Load in Harbour</button></td>
-        </tr>
-      `).join("");
-
-      document.querySelector("#berthDirectoryTable tbody").innerHTML = ds.berth_order.map(bid => {
-        const b = ds.berths[bid];
-        return `<tr><td><strong>${bid}</strong></td><td>${b.pier_sector.replace("_PIER", "")}</td><td>${b.allowed_vessel_classes.join(", ")}</td><td>${b.designated_corridors.length ? b.designated_corridors.join(", ") : "GENERAL"}</td><td>${b.conflicting_berths.length ? b.conflicting_berths.join(", ") : "NONE"}</td><td>${b.mandatory_occupancy ? `<span class="tag tag-lock">YES</span>` : "NO"}</td></tr>`;
-      }).join("");
-
-      const occMap = {};
-      ds.voyage_order.forEach(vid => { const b = STATE.activeAssignments[vid]; occMap[b] = occMap[b] ? `${occMap[b]}, ${vid}` : vid; });
-      const chList = Array.from(new Set(Object.keys(ds.transit_times).map(k => k.split("|")[1])));
-      document.querySelector("#transitMatrixTable thead tr").innerHTML = `<th>Berth</th>${chList.map(c => `<th>${c}</th>`).join("")}<th>Voyage</th>`;
-      document.querySelector("#transitMatrixTable tbody").innerHTML = ds.berth_order.map(bid => {
-        const vals = chList.map(ch => { const t = ds.transit_times[`${bid}|${ch}`]; return t === undefined ? `<td>—</td>` : (t < 0 ? `<td style="color:var(--red); background:var(--red-tint);">-1</td>` : `<td>${t}m</td>`); }).join("");
-        return `<tr><td><strong>${bid}</strong></td>${vals}<td>${occMap[bid] || `<span style="color:var(--muted);">Idle</span>`}</td></tr>`;
       }).join("");
     }
 
