@@ -6,24 +6,25 @@
   <title>Pelagos Autonomous Marine Terminal — Round 1 Berth Optimizer</title>
   <style>
     :root {
-      --bg: #f3f6f9;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --surface-muted: #f1f5f9;
-      --border: #d0d9e4;
-      --border-strong: #94a3b8;
-      --text: #0f172a;
-      --text-secondary: #334155;
-      --muted: #64748b;
-      --blue: #0284c7;
-      --blue-dark: #0369a1;
-      --blue-tint: #eff8ff;
-      --green: #059669;
-      --green-tint: #ecfdf5;
-      --amber: #d97706;
-      --amber-tint: #fffbeb;
-      --red: #dc2626;
-      --red-tint: #fef2f2;
+      --bg: #050d1a;
+      --surface: #0b182d;
+      --surface-alt: #10223e;
+      --surface-muted: #142a4b;
+      --border: #1e3a5f;
+      --border-strong: #2d5588;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --muted: #8ca3c2;
+      --blue: #0ea5e9;
+      --blue-bright: #38bdf8;
+      --blue-dark: #0284c7;
+      --blue-tint: rgba(14, 165, 233, 0.14);
+      --green: #10b981;
+      --green-tint: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-tint: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-tint: rgba(239, 68, 68, 0.16);
       --mono: "Cascadia Mono", "Consolas", "Courier New", monospace;
       --sans: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
     }
@@ -32,39 +33,41 @@
 
     body {
       margin: 0;
-      background: var(--bg);
+      background: radial-gradient(circle at 20% 0%, #0b2140 0%, #050d1a 55%, #030812 100%);
       color: var(--text);
       font-family: var(--sans);
       font-size: 13px;
       line-height: 1.5;
+      min-height: 100vh;
     }
 
-    /* TOP STICKY BAR */
+    /* TOP STICKY CONTROL BRIDGE BAR */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 60;
-      background: var(--surface);
+      background: rgba(8, 19, 38, 0.94);
+      backdrop-filter: blur(10px);
       border-top: 3px solid var(--blue);
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--border);
       padding: 11px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
     }
 
-    .brand-title { font-size: 16px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
-    .round-badge { font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--blue-tint); color: var(--blue-dark); border: 1px solid #bae6fd; }
+    .brand-title { font-size: 16px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 9px; letter-spacing: 0.01em; }
+    .round-badge { font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--blue-tint); color: var(--blue-bright); border: 1px solid rgba(56, 189, 248, 0.45); }
     .brand-sub { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 2px; }
     .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     button {
-      background: var(--surface);
+      background: var(--surface-alt);
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: 6px;
       padding: 7px 13px;
       font-family: var(--sans);
@@ -72,19 +75,20 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.12s ease, border-color 0.12s ease;
+      transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, transform 0.08s ease;
     }
-    button:hover { background: var(--surface-muted); border-color: var(--border-strong); }
+    button:hover { background: var(--surface-muted); border-color: var(--blue-bright); }
+    button:active { transform: translateY(1px); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.primary { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
-    button.primary:hover { background: var(--blue-dark); }
-    button.check-btn { background: var(--green); border-color: #047857; color: #fff; }
-    button.check-btn:hover { background: #047857; }
-    button.sm { padding: 5px 10px; font-size: 11.5px; border-radius: 5px; }
+    button.primary { background: linear-gradient(135deg, #0284c7, #0ea5e9); border-color: #38bdf8; color: #fff; box-shadow: 0 2px 12px rgba(14, 165, 233, 0.35); }
+    button.primary:hover { background: linear-gradient(135deg, #0369a1, #0284c7); }
+    button.check-btn { background: linear-gradient(135deg, #047857, #10b981); border-color: #34d399; color: #fff; box-shadow: 0 2px 10px rgba(16, 185, 129, 0.25); }
+    button.check-btn:hover { background: linear-gradient(135deg, #065f46, #059669); }
+    button.sm { padding: 5px 11px; font-size: 11.5px; border-radius: 5px; }
 
     /* APP SHELL WITH COLLAPSIBLE RIGHT LOG SIDEBAR */
     .app-shell {
-      max-width: 1620px;
+      max-width: 1640px;
       margin: 0 auto;
       padding: 16px 24px 44px 24px;
       display: grid;
@@ -92,27 +96,19 @@
       gap: 16px;
       align-items: start;
     }
-    .app-shell.logs-collapsed {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    @media (max-width: 1120px) {
-      .app-shell { grid-template-columns: minmax(0, 1fr); }
-    }
+    .app-shell.logs-collapsed { grid-template-columns: minmax(0, 1fr); }
+    @media (max-width: 1140px) { .app-shell { grid-template-columns: minmax(0, 1fr); } }
 
-    .main-col {
-      display: grid;
-      gap: 14px;
-      min-width: 0;
-    }
+    .main-col { display: grid; gap: 14px; min-width: 0; }
 
-    /* RIGHT-SIDE COLLAPSIBLE LOGS PANEL */
+    /* RIGHT-SIDE COLLAPSIBLE LOGS SIDEBAR */
     .log-sidebar {
       position: sticky;
       top: 72px;
       background: var(--surface);
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border);
       border-radius: 8px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
       display: flex;
       flex-direction: column;
       max-height: calc(100vh - 92px);
@@ -122,7 +118,7 @@
 
     .log-sidebar-head {
       padding: 11px 14px;
-      border-bottom: 1px solid #eef2f7;
+      border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -138,28 +134,28 @@
       font-size: 11px;
       line-height: 1.5;
       color: var(--text-secondary);
-      background: #ffffff;
+      background: #071222;
     }
 
     .log-line {
       display: flex;
       gap: 6px;
-      border-bottom: 1px solid #f1f5f9;
-      padding: 4px 0;
+      border-bottom: 1px solid rgba(30, 58, 95, 0.45);
+      padding: 5px 0;
       word-break: break-word;
     }
     .log-ts { color: var(--muted); flex-shrink: 0; }
-    .log-lvl-OK { color: var(--green); font-weight: 700; flex-shrink: 0; }
-    .log-lvl-INFO { color: var(--blue); font-weight: 700; flex-shrink: 0; }
-    .log-lvl-SIM { color: #7c3aed; font-weight: 700; flex-shrink: 0; }
-    .log-lvl-ERR { color: var(--red); font-weight: 700; flex-shrink: 0; }
+    .log-lvl-OK { color: #34d399; font-weight: 700; flex-shrink: 0; }
+    .log-lvl-INFO { color: #38bdf8; font-weight: 700; flex-shrink: 0; }
+    .log-lvl-SIM { color: #a78bfa; font-weight: 700; flex-shrink: 0; }
+    .log-lvl-ERR { color: #f87171; font-weight: 700; flex-shrink: 0; }
 
     .panel {
       background: var(--surface);
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border);
       border-radius: 8px;
       padding: 16px 20px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
     }
 
     .panel-header {
@@ -168,7 +164,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      border-bottom: 1px solid #eef2f7;
+      border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
       margin-bottom: 14px;
     }
@@ -178,7 +174,7 @@
 
     /* CASE SPEC STRIP */
     .spec-strip {
-      border-bottom: 1px solid #dde5ef;
+      border-bottom: 1px solid var(--border);
       padding: 2px 2px 10px 2px;
       display: flex;
       justify-content: space-between;
@@ -186,14 +182,14 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    .spec-items { display: flex; flex-wrap: wrap; gap: 18px; font-family: var(--mono); font-size: 11.5px; color: var(--text-secondary); }
+    .spec-items { display: flex; flex-wrap: wrap; gap: 18px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
     .spec-items strong { color: var(--text); }
 
     .controls-drawer {
       margin-top: 10px;
       padding: 14px 16px;
       background: var(--surface);
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border);
       border-radius: 8px;
       width: 100%;
       display: none;
@@ -203,27 +199,27 @@
     }
     .controls-drawer.open { display: grid; }
 
-    .field label { display: block; font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px; }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
     .field input, .field select, table select {
-      width: 100%; min-height: 34px; background: var(--surface-alt); color: var(--text);
-      border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px;
+      width: 100%; min-height: 34px; background: #071222; color: var(--text);
+      border: 1px solid var(--border-strong); border-radius: 6px; padding: 5px 9px;
       font-family: var(--mono); font-size: 12px; outline: none;
     }
     table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-radius: 4px; }
-    .field input:focus, .field select:focus, table select:focus { border-color: var(--blue); background: var(--surface); }
+    .field input:focus, .field select:focus, table select:focus { border-color: var(--blue-bright); background: #09172c; }
 
     /* ROUND 1 CORE METRICS STRIP */
     .kpi-strip {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       background: var(--surface);
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border);
       border-radius: 8px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
       overflow: hidden;
     }
     @media (max-width: 900px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
-    .kpi-box { border-right: 1px solid #eef2f7; border-top: 3px solid var(--blue); padding: 13px 16px; }
+    .kpi-box { border-right: 1px solid var(--border); border-top: 3px solid var(--blue); padding: 13px 16px; }
     .kpi-box:last-child { border-right: none; }
     .kpi-box.good { border-top-color: var(--green); }
     .kpi-box.warn { border-top-color: var(--amber); }
@@ -236,37 +232,70 @@
     .stages-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
     @media (max-width: 1100px) { .stages-row { grid-template-columns: repeat(3, 1fr); } }
     @media (max-width: 650px) { .stages-row { grid-template-columns: repeat(2, 1fr); } }
-    .stage-card { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid transparent; border-radius: 6px; background: rgba(255, 255, 255, 0.78); }
-    .stage-card.running { background: var(--blue-tint); border-color: #bae6fd; }
-    .stage-card.done { background: var(--green-tint); }
-    .stage-card.fail { background: var(--red-tint); }
+    .stage-card { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+    .stage-card.running { background: var(--blue-tint); border-color: rgba(56, 189, 248, 0.5); }
+    .stage-card.done { background: var(--green-tint); border-color: rgba(16, 185, 129, 0.4); }
+    .stage-card.fail { background: var(--red-tint); border-color: rgba(239, 68, 68, 0.5); }
     .stage-icon { width: 18px; height: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
     .stage-title { font-size: 11px; font-weight: 700; color: var(--text); line-height: 1.2; }
     .stage-detail { font-family: var(--mono); font-size: 9.8px; color: var(--muted); margin-top: 2px; }
-    .stage-card.done .stage-detail { color: #065f46; }
-    .stage-card.fail .stage-detail { color: #991b1b; }
+    .stage-card.done .stage-detail { color: #6ee7b7; }
+    .stage-card.fail .stage-detail { color: #fca5a5; }
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .spinner-svg { animation: spin 0.9s linear infinite; }
 
     /* UNDERLINE TAB BAR */
-    .nav-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 2px solid #dde5ef; }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 2px solid var(--border); }
     .nav-tab {
       background: transparent; border: none; border-bottom: 3px solid transparent; border-radius: 0;
       margin-bottom: -2px; padding: 10px 18px; font-size: 13px; font-weight: 600; color: var(--muted);
       display: flex; align-items: center; gap: 8px; cursor: pointer;
     }
-    .nav-tab:hover { background: rgba(255, 255, 255, 0.65); color: var(--text); border-color: transparent; }
-    .nav-tab.active { background: transparent; color: var(--blue-dark); border-bottom-color: var(--blue); }
-    .nav-pill { font-family: var(--mono); font-size: 10.5px; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: var(--text-secondary); }
-    .nav-tab.active .nav-pill { background: var(--blue-tint); color: var(--blue-dark); }
+    .nav-tab:hover { background: rgba(14, 165, 233, 0.08); color: var(--text); border-color: transparent; }
+    .nav-tab.active { background: transparent; color: var(--blue-bright); border-bottom-color: var(--blue-bright); }
+    .nav-pill { font-family: var(--mono); font-size: 10.5px; padding: 2px 8px; border-radius: 999px; background: var(--surface-muted); color: var(--text-secondary); }
+    .nav-tab.active .nav-pill { background: var(--blue-tint); color: var(--blue-bright); border: 1px solid rgba(56, 189, 248, 0.35); }
 
     .tab-pane { display: none; gap: 14px; }
     .tab-pane.active { display: grid; }
 
-    /* VISUAL SIMULATION PLAYER BAR */
+    /* HARBOUR VIEWPORT & HUD */
+    .harbour-stage {
+      position: relative;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #031122;
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.55), 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    #harbourCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: crosshair;
+    }
+
+    .hover-hud {
+      position: absolute;
+      pointer-events: none;
+      z-index: 20;
+      background: rgba(6, 16, 32, 0.94);
+      border: 1px solid var(--blue-bright);
+      border-radius: 6px;
+      padding: 8px 11px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      min-width: 230px;
+      max-width: 310px;
+      display: none;
+      backdrop-filter: blur(6px);
+    }
+
     .sim-player-bar {
       background: var(--surface-alt);
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border);
       border-radius: 6px;
       padding: 10px 14px;
       margin-bottom: 10px;
@@ -276,104 +305,99 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    .sim-player-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-    .sim-step-status {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-    }
+    .sim-step-status { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 11.5px; }
     .sim-progress-track {
       width: 100%;
       height: 5px;
-      background: #e2e8f0;
+      background: #071222;
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 10px;
+      border: 1px solid var(--border);
     }
     .sim-progress-fill {
       height: 100%;
-      background: var(--blue);
-      width: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #10b981);
+      width: 0%;
       transition: width 0.25s ease;
     }
 
     /* SUBMISSION PANEL & MOVE CARDS */
     .submission-panel {
-      border: 1px solid #bae6fd;
+      border: 1px solid var(--border-strong);
       border-top: 3px solid var(--blue);
       border-radius: 8px;
       background: var(--surface);
       padding: 16px 20px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
     }
 
     .cascade-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 10px; }
-    .move-card { border: 1px solid #e2e8f0; border-left: 3px solid var(--blue); border-radius: 6px; background: var(--surface-alt); padding: 11px 13px; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
-    .move-card.active-step { border-color: var(--blue); background: var(--blue-tint); box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.18); }
+    .move-card { border: 1px solid var(--border); border-left: 3px solid var(--blue); border-radius: 6px; background: var(--surface-alt); padding: 11px 13px; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease; }
+    .move-card:hover { border-color: var(--blue-bright); background: var(--surface-muted); }
+    .move-card.active-step { border-color: var(--blue-bright); background: rgba(14, 165, 233, 0.18); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28); }
     .move-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
     .move-route { font-family: var(--mono); font-weight: 700; font-size: 12px; color: var(--text); }
-    .move-save { font-family: var(--mono); font-weight: 700; font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: var(--green-tint); border: 1px solid #a7f3d0; color: #065f46; }
+    .move-save { font-family: var(--mono); font-weight: 700; font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: var(--green-tint); border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7; }
     .move-meta { font-size: 11.5px; color: var(--text-secondary); margin-bottom: 5px; }
-    .move-reason { font-size: 11px; color: var(--blue-dark); padding-top: 4px; border-top: 1px dashed #dbeafe; }
+    .move-reason { font-size: 11px; color: var(--blue-bright); padding-top: 4px; border-top: 1px dashed var(--border); }
 
     .two-col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; align-items: start; }
     .equal-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
     @media (max-width: 1050px) { .two-col, .equal-col { grid-template-columns: 1fr; } }
 
-    .svg-frame { background: #e0f2fe; border: 1px solid #93c5fd; border-radius: 4px; padding: 6px; overflow-x: auto; }
-    .svg-frame-light { background: #ffffff; border: 1px solid var(--border); border-radius: 4px; padding: 8px; overflow-x: auto; }
-    .legend-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 11.5px; color: var(--text-secondary); }
+    .svg-frame-dark { background: #071222; border: 1px solid var(--border); border-radius: 6px; padding: 8px; overflow-x: auto; }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 11.5px; color: var(--text-secondary); }
     .legend-item { display: flex; align-items: center; gap: 6px; }
-    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; border: 1px solid rgba(15, 23, 42, 0.25); }
+    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; border: 1px solid rgba(255, 255, 255, 0.35); }
 
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border: 1px solid #e2e8f0; padding: 7px 9px; text-align: left; }
-    th { background: var(--surface-muted); color: var(--text-secondary); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+    th { background: var(--surface-alt); color: var(--muted); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
     td { font-family: var(--mono); font-size: 11.5px; color: var(--text); }
     td.prose { font-family: var(--sans); font-size: 12px; }
-    tr:hover td { background: #f8fafc; }
-    tfoot td { background: #eff8ff; font-weight: 700; border-top: 2px solid var(--blue-dark); }
+    tr:hover td { background: rgba(14, 165, 233, 0.08); }
+    tfoot td { background: rgba(14, 165, 233, 0.14); font-weight: 700; border-top: 2px solid var(--blue); }
 
     .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; font-family: var(--mono); border: 1px solid; text-transform: uppercase; white-space: nowrap; }
-    .tag-pass { color: var(--green); border-color: #a7f3d0; background: var(--green-tint); }
-    .tag-fail { color: var(--red); border-color: #fecaca; background: var(--red-tint); }
-    .tag-move { color: var(--blue-dark); border-color: #bae6fd; background: var(--blue-tint); }
-    .tag-lock { color: #b45309; border-color: #fde68a; background: var(--amber-tint); }
-    .tag-stay { color: var(--muted); border-color: #e2e8f0; background: var(--surface-alt); }
+    .tag-pass { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); background: var(--green-tint); }
+    .tag-fail { color: #fca5a5; border-color: rgba(239, 68, 68, 0.5); background: var(--red-tint); }
+    .tag-move { color: var(--blue-bright); border-color: rgba(56, 189, 248, 0.45); background: var(--blue-tint); }
+    .tag-lock { color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); background: var(--amber-tint); }
+    .tag-stay { color: var(--muted); border-color: var(--border-strong); background: var(--surface-alt); }
 
     .check-list { display: grid; gap: 4px; }
-    .check-item { border-bottom: 1px solid #eef2f7; padding: 7px 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .check-item.fail { border-radius: 6px; border: 1px solid #fecaca; background: var(--red-tint); padding: 8px 10px; }
+    .check-item { border-bottom: 1px solid var(--border); padding: 7px 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .check-item.fail { border-radius: 6px; border: 1px solid rgba(239, 68, 68, 0.5); background: var(--red-tint); padding: 8px 10px; }
     .check-left { display: flex; align-items: flex-start; gap: 8px; }
-    .violation-detail { color: var(--red); font-family: var(--mono); font-size: 11px; margin-top: 3px; }
+    .violation-detail { color: #fca5a5; font-family: var(--mono); font-size: 11px; margin-top: 3px; }
 
     .status-banner { font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-alt); }
-    .status-banner.pass { border-color: #a7f3d0; background: var(--green-tint); color: #065f46; }
-    .status-banner.fail { border-color: #fecaca; background: var(--red-tint); color: #991b1b; }
+    .status-banner.pass { border-color: rgba(16, 185, 129, 0.5); background: var(--green-tint); color: #6ee7b7; }
+    .status-banner.fail { border-color: rgba(239, 68, 68, 0.5); background: var(--red-tint); color: #fca5a5; }
 
     .waiver-card { border-radius: 5px; padding: 7px 10px; font-size: 11.5px; margin-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .waiver-card.resolved { background: var(--green-tint); }
-    .waiver-card.retained { background: var(--amber-tint); }
+    .waiver-card.resolved { background: var(--green-tint); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .waiver-card.retained { background: var(--amber-tint); border: 1px solid rgba(245, 158, 11, 0.35); }
 
     .compat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 8px; margin-top: 10px; }
-    .compat-cell { border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 10px; font-size: 11.5px; background: var(--surface-alt); }
-    .compat-cell.current { border: 2px solid var(--blue); background: var(--blue-tint); }
-    .compat-cell.ok { border-left: 3px solid var(--green); background: #ffffff; }
-    .compat-cell.blocked { border-left: 3px solid #cbd5e1; opacity: 0.85; background: #f8fafc; }
+    .compat-cell { border: 1px solid var(--border); border-radius: 4px; padding: 8px 10px; font-size: 11.5px; background: var(--surface-alt); }
+    .compat-cell.current { border: 2px solid var(--blue-bright); background: var(--blue-tint); }
+    .compat-cell.ok { border-left: 3px solid var(--green); }
+    .compat-cell.blocked { border-left: 3px solid #475569; opacity: 0.78; }
     .compat-cell.conflict { border-left: 3px solid var(--red); background: var(--red-tint); }
 
     .tab-btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
-    .callout-info { background: var(--blue-tint); border-left: 3px solid var(--blue); border-radius: 4px; padding: 10px 14px; font-size: 12px; color: #0c4a6e; }
+    .callout-info { background: var(--blue-tint); border-left: 3px solid var(--blue-bright); border-radius: 4px; padding: 10px 14px; font-size: 12px; color: #bae6fd; }
+    code { font-family: var(--mono); color: #7dd3fc; }
   </style>
 </head>
 <body>
-  <!-- TOP STICKY BAR (ROUND 1 SCOPE) -->
+  <!-- TOP STICKY CONTROL BRIDGE BAR -->
   <div class="topbar">
     <div>
       <div class="brand-title">
-        Pelagos Autonomous Marine Terminal — Berth Reassignment Optimizer
+        Pelagos Autonomous Marine Terminal — Control Bridge
         <span class="round-badge">ROUND 1 ONLY</span>
       </div>
       <div class="brand-sub" id="datasetHeader">Loading Dataset 101 telemetry...</div>
@@ -392,7 +416,7 @@
       <div class="spec-strip">
         <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div class="spec-items">
-            <span>SCOPE: <strong>Round 1 (Min Cumulative Transit)</strong></span>
+            <span>SCOPE: <strong>Round 1 (Min Harbour Transit)</strong></span>
             <span>DATASET: <strong>101</strong></span>
             <span>BUDGET: <strong id="dispK">K = 4</strong></span>
             <span>CONFLICT WINDOW: <strong id="dispDt">&Delta;t = 15 min</strong></span>
@@ -443,7 +467,7 @@
           <div class="kpi-meta" id="kpiTransitMeta">Before vs After optimization</div>
         </div>
         <div class="kpi-box good">
-          <div class="kpi-label">Cumulative Transit Reduction</div>
+          <div class="kpi-label">Cumulative Savings</div>
           <div class="kpi-value" id="kpiSavings">—</div>
           <div class="kpi-meta" id="kpiSavingsMeta">Minutes saved across fleet</div>
         </div>
@@ -460,7 +484,7 @@
       <!-- 3 ROUND 1 WORKSPACE TABS -->
       <div class="nav-tabs" role="tablist">
         <button class="nav-tab active" data-tab="solution" onclick="switchTab('solution')">
-          1. Harbour Water Simulation &amp; Round 1 Roster <span class="nav-pill" id="tabPillSolution">73m &bull; 4 moves</span>
+          1. Harbour Simulation &amp; Round 1 Roster <span class="nav-pill" id="tabPillSolution">73m &bull; 4 moves</span>
         </button>
         <button class="nav-tab" data-tab="verify" onclick="switchTab('verify')">
           2. Round 1 Rule Audit &amp; What-If Tester <span class="nav-pill" id="tabPillAudit">9/9 PASS</span>
@@ -470,16 +494,16 @@
         </button>
       </div>
 
-      <!-- TAB 1: HARBOUR VISUAL SIMULATION & ROUND 1 DELIVERABLE -->
+      <!-- TAB 1: 3D MARITIME SPRITE HARBOUR SIMULATION & ROUND 1 DELIVERABLE -->
       <div class="tab-pane active" id="pane-solution">
         <div class="panel">
           <div class="panel-header">
             <div>
-              <span class="panel-title">Visual Harbour Basin Simulation — Water Bodies, Piers, Berths &amp; Ships</span>
-              <span class="panel-subtitle" style="margin-left:8px;">Ships undock into open basin water, transit the fairway channel, and moor in target berths</span>
+              <span class="panel-title">Pelagos Harbour Basin Simulation — Live Vessel &amp; Berth Dispatch</span>
+              <span class="panel-subtitle" style="margin-left:8px;">Hover any berth or vessel for live compatibility &amp; conflict telemetry &bull; Click any ship to inspect</span>
             </div>
             <div class="tab-btn-group">
-              <button class="primary sm" id="playSimBtn" onclick="playVisualSimulation()">&#9654; Play Reassignment Simulation</button>
+              <button class="primary sm" id="playSimBtn" onclick="playVisualSimulation()">&#9654; Animate Optimization (114m &rarr; 73m)</button>
               <button class="sm" id="stepSimBtn" onclick="stepVisualSimulation()">&#9197; Next Move</button>
               <button class="sm" onclick="jumpToBaseline()">&#9198; Baseline</button>
               <button class="sm" onclick="jumpToFinal()">&#9193; Final Optimal</button>
@@ -489,12 +513,12 @@
 
           <div class="sim-player-bar">
             <div class="sim-step-status">
-              <span class="tag tag-move" id="simStepBadge">FINAL STATE</span>
-              <span id="simStepNarrative" style="font-family:var(--sans); font-weight:600; color:var(--text);">Showing optimal revised roster — click &#9654; Play to watch vessels navigate from baseline berths.</span>
+              <span class="tag tag-move" id="simStepBadge">STEP 0 / 4 (BASELINE)</span>
+              <span id="simStepNarrative" style="font-family:var(--sans); font-weight:600; color:var(--text);">Starting with baseline allocation (114 min) — click &#9654; Animate Optimization to watch vessels move.</span>
             </div>
             <div style="font-family:var(--mono); font-size:12px;">
-              LIVE HARBOUR TRANSIT: <strong id="simLiveTransit" style="color:var(--blue-dark); font-size:14px;">73 min</strong>
-              <span id="simLiveDelta" style="color:var(--green); font-weight:700; margin-left:6px;">(-41 min)</span>
+              LIVE TRANSIT: <strong id="simLiveTransit" style="color:var(--blue-bright); font-size:15px;">114 min</strong>
+              <span id="simLiveDelta" style="color:var(--muted); font-weight:700; margin-left:6px;">(Baseline)</span>
             </div>
           </div>
 
@@ -502,17 +526,17 @@
             <div class="sim-progress-fill" id="simProgressFill"></div>
           </div>
 
-          <div class="svg-frame">
-            <svg id="harbourSvg" viewBox="0 0 1320 556" style="width:100%; height:auto; display:block;"></svg>
+          <div class="harbour-stage" id="harbourStage">
+            <canvas id="harbourCanvas"></canvas>
+            <div class="hover-hud" id="hoverHud"></div>
           </div>
 
           <div class="legend-row">
-            <div class="legend-item"><span class="swatch" style="background:#bae6fd; border-color:#0284c7;"></span>Open Harbour &amp; Fairway Water</div>
-            <div class="legend-item"><span class="swatch" style="background:#e2e8f0; border-color:#64748b;"></span>Concrete Pier Quay &amp; Breakwater</div>
-            <div class="legend-item"><span class="swatch" style="background:#fef3c7; border-color:#d97706;"></span>Locked / Mandatory Ship</div>
-            <div class="legend-item"><span class="swatch" style="background:#dbeafe; border-color:#0284c7;"></span>Reassigned / Sailing Ship</div>
-            <div class="legend-item"><span class="swatch" style="background:#f8fafc; border-color:#475569;"></span>Unchanged Ship</div>
-            <div class="legend-item"><span class="swatch" style="background:#fee2e2; border-color:#dc2626;"></span>Turning-Basin Conflict Zone / Violation</div>
+            <div class="legend-item"><span class="swatch" style="background:#f59e0b; border-color:#fcd34d;"></span>Locked / Mandatory Ship</div>
+            <div class="legend-item"><span class="swatch" style="background:#0ea5e9; border-color:#7dd3fc;"></span>Reassigned / Moving Ship (Target Highlight)</div>
+            <div class="legend-item"><span class="swatch" style="background:#64748b; border-color:#cbd5e1;"></span>Unchanged Ship</div>
+            <div class="legend-item"><span class="swatch" style="background:#f59e0b; border-style:dashed;"></span>Origin Berth (Vacated)</div>
+            <div class="legend-item"><span class="swatch" style="background:#ef4444; border-color:#fca5a5;"></span>Turning-Basin Conflict Indicator</div>
           </div>
         </div>
 
@@ -520,8 +544,8 @@
         <div class="panel">
           <div class="panel-header">
             <div>
-              <span class="panel-title">Proposed Berth Reassignments (Step-by-Step Cascade)</span>
-              <span class="panel-subtitle" style="margin-left:8px;">Click any step card to animate that ship moving across the harbour basin</span>
+              <span class="panel-title">Proposed Berth Reassignments (4-Step Sequence)</span>
+              <span class="panel-subtitle" style="margin-left:8px;">Click any step card to animate that vessel &amp; tug escort moving through the harbour fairway</span>
             </div>
             <span class="tag tag-move" id="cascadeCountTag">4 MOVES</span>
           </div>
@@ -530,9 +554,9 @@
 
         <!-- ROUND 1 DELIVERABLE TABLE -->
         <div class="submission-panel">
-          <div class="panel-header" style="border-bottom-color:#bae6fd;">
+          <div class="panel-header">
             <div>
-              <span class="panel-title" style="color:var(--blue-dark);">Round 1 Deliverable — Revised Berthing Roster (Dataset 101)</span>
+              <span class="panel-title" style="color:var(--blue-bright);">Round 1 Deliverable — Revised Berthing Roster (Dataset 101)</span>
               <span class="panel-subtitle" style="margin-left:8px;">Original Berth vs Revised Berth &bull; Reassignment Count &bull; Total Transit Before &amp; After</span>
             </div>
             <button class="check-btn sm" onclick="exportCSV()">Download Revised Roster (.csv)</button>
@@ -558,8 +582,8 @@
             </table>
           </div>
           <div class="callout-info" style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div><strong>Round 1 Deliverable #1 (Python Code):</strong> Self-contained Python package in <code>main.py</code> + <code>pelagos_optimizer/</code> (<code>scipy.optimize.milp</code> HiGHS).</div>
-            <div style="font-family:var(--mono); font-size:11px; background:#fff; border:1px solid #bae6fd; padding:3px 9px;">CLI: <strong>python main.py</strong> &nbsp;|&nbsp; Tests: <strong>python -m unittest discover -s tests</strong></div>
+            <div><strong>Round 1 Deliverable #1 (Python Code):</strong> Self-contained Python implementation in <code>main.py</code> + <code>pelagos_optimizer/</code> (<code>scipy.optimize.milp</code> HiGHS).</div>
+            <div style="font-family:var(--mono); font-size:11px; background:#071222; border:1px solid var(--border-strong); padding:3px 9px; border-radius:4px;">CLI: <strong>python main.py</strong> &nbsp;|&nbsp; Tests: <strong>python -m unittest discover -s tests</strong></div>
           </div>
         </div>
       </div>
@@ -598,7 +622,7 @@
             </div>
             <div id="auditBanner" class="status-banner">—</div>
             <div id="checksList" class="check-list" style="margin-top:10px;"></div>
-            <div style="margin-top:14px; border-top:1px solid #e2e8f0; padding-top:10px;">
+            <div style="margin-top:14px; border-top:1px solid var(--border); padding-top:10px;">
               <div class="panel-title" style="font-size:11.5px; margin-bottom:4px;">Baseline Legacy Waivers (Resolved vs Retained)</div>
               <div id="waiversArea"></div>
             </div>
@@ -610,7 +634,7 @@
             <span class="panel-title">Outbound Departure Timeline &amp; &Delta;t Turning-Basin Separation</span>
             <span class="panel-subtitle">Green = Conflict cleared &bull; Amber = Untouched baseline pair waived &bull; Red = Active violation</span>
           </div>
-          <div class="svg-frame-light">
+          <div class="svg-frame-dark">
             <svg id="timelineSvg" viewBox="0 0 920 315" style="width:100%; height:auto; display:block;"></svg>
           </div>
         </div>
@@ -622,8 +646,8 @@
               <span class="panel-subtitle" style="margin-left:8px;">Click a ship in the harbour or pick below to see exact eligibility &amp; transit</span>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
-              <label for="inspectVoyageSel" style="font-size:11px; font-weight:700; color:var(--text-secondary);">VOYAGE:</label>
-              <select id="inspectVoyageSel" onchange="onInspectVoyageChange()" style="width:230px; min-height:30px; background:var(--surface-alt); border:1px solid var(--border); border-radius:5px; font-family:var(--mono); font-size:11.5px; padding:4px 8px;"></select>
+              <label for="inspectVoyageSel" style="font-size:11px; font-weight:700; color:var(--muted);">VOYAGE:</label>
+              <select id="inspectVoyageSel" onchange="onInspectVoyageChange()" style="width:230px; min-height:30px; background:#071222; color:var(--text); border:1px solid var(--border-strong); border-radius:5px; font-family:var(--mono); font-size:11.5px; padding:4px 8px;"></select>
             </div>
           </div>
           <div id="inspectorSummary" class="callout-info"></div>
@@ -708,6 +732,39 @@
       { id: "verify", title: "6. 9-Rule Check" },
     ];
 
+    // INDEPENDENT PNG SPRITE OBJECTS (NO FLATTENED BACKGROUND)
+    const ASSET_URLS = {
+      dockSection: "/assets/berth_dock_section.png",
+      dockEndcap: "/assets/berth_dock_endcap.png",
+      FEEDER: "/assets/ship_feeder_topdown.png",
+      PANAMAX: "/assets/ship_panamax_topdown.png",
+      NEOPANAMAX: "/assets/ship_neopanamax_topdown.png",
+      ULCV: "/assets/ship_ulcv_topdown.png",
+      tugboat: "/assets/tugboat_topdown.png",
+      buoyGreen: "/assets/navigation_buoy_green.png",
+      buoyRed: "/assets/navigation_buoy_red.png",
+    };
+    const SPRITES = {};
+    let SPRITES_READY = false;
+
+    function preloadSprites() {
+      let loaded = 0;
+      const entries = Object.entries(ASSET_URLS);
+      entries.forEach(([key, url]) => {
+        const img = new Image();
+        img.onload = () => {
+          loaded++;
+          if (loaded === entries.length) SPRITES_READY = true;
+        };
+        img.onerror = () => { loaded++; };
+        img.src = url;
+        SPRITES[key] = img;
+      });
+    }
+
+    const LOGICAL_W = 1480;
+    const LOGICAL_H = 740;
+
     let STATE = {
       dataset: null,
       baseline_audit: null,
@@ -722,21 +779,28 @@
       eventSource: null,
       simPlayback: {
         moves: [],
-        stepIndex: 0,
+        stepIndex: 0,       // Starts at 0 = Baseline Allocation (114 min)!
         currentRoster: {},
         isPlaying: false,
         speedMult: 1,
-        animatingMove: null, // {vid, fromBid, toBid, progress, tOld, tNew, saved}
-        rafId: null,
+        animatingMove: null,// {vid, fromBid, toBid, progress, tOld, tNew, saved, smoothPts}
+        moveStartTs: 0,
+        moveDurMs: 1900,
         berthCoords: {},
+        shipHitboxes: [],
+        berthHitboxes: [],
+        hoverBerthId: null,
+        hoverVoyageId: null,
+        wakes: [],          // Particle wakes behind moving ship & tugboat
+        lastFrameTs: performance.now(),
       },
     };
 
     function statusIconSvg(status) {
-      if (status === "done") return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#059669"></circle><path d="M6 10.3 L8.7 13 L14.2 7.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="square"></path></svg>`;
-      if (status === "running") return `<svg class="spinner-svg" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#bae6fd" stroke-width="2.5"></circle><path d="M10 2 A8 8 0 0 1 18 10" fill="none" stroke="#0284c7" stroke-width="2.5"></path></svg>`;
-      if (status === "fail") return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#dc2626"></circle><path d="M6.8 6.8 L13.2 13.2 M13.2 6.8 L6.8 13.2" fill="none" stroke="#ffffff" stroke-width="2"></path></svg>`;
-      return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#cbd5e1" stroke-width="2"></circle></svg>`;
+      if (status === "done") return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#10b981"></circle><path d="M6 10.3 L8.7 13 L14.2 7.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="square"></path></svg>`;
+      if (status === "running") return `<svg class="spinner-svg" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#0c4a6e" stroke-width="2.5"></circle><path d="M10 2 A8 8 0 0 1 18 10" fill="none" stroke="#38bdf8" stroke-width="2.5"></path></svg>`;
+      if (status === "fail") return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#ef4444"></circle><path d="M6.8 6.8 L13.2 13.2 M13.2 6.8 L6.8 13.2" fill="none" stroke="#ffffff" stroke-width="2"></path></svg>`;
+      return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#334155" stroke-width="2"></circle></svg>`;
     }
 
     function toggleRulesDrawer() {
@@ -840,7 +904,7 @@
         STATE.inspectedVoyageId = moved || STATE.dataset.voyage_order[0];
       }
       document.getElementById("runStatusText").textContent = "VERIFIED";
-      prepareVisualMoves();
+      prepareVisualMoves(true); // Start at Baseline (step 0, 114m) per Requirement 4!
       renderAll();
     }
 
@@ -856,7 +920,7 @@
         STATE.activeAssignments = { ...chosen.assignments };
         STATE.activeVerification = chosen.verification;
         document.getElementById("dispAlg").textContent = chosen.algorithm;
-        prepareVisualMoves();
+        prepareVisualMoves(true);
         renderAll();
       }
     }
@@ -877,7 +941,7 @@
         STATE.activeVerification = chosen.verification;
         document.getElementById("dispAlg").textContent = chosen.algorithm;
       }
-      prepareVisualMoves();
+      prepareVisualMoves(true);
       renderAll();
       switchTab("solution");
     }
@@ -892,7 +956,7 @@
         document.getElementById("dispAlg").textContent = milp.algorithm;
         document.getElementById("runStatusText").textContent = "VERIFIED (OPTIMAL)";
         if (STATE.stages.verify) { STATE.stages.verify = { status: "done", detail: "PASS (9/9)" }; renderPipeline(); }
-        prepareVisualMoves();
+        prepareVisualMoves(false);
         renderAll();
       }
     }
@@ -911,13 +975,13 @@
       STATE.stages.verify = { status: v.is_feasible ? "done" : "fail", detail: `${v.is_feasible ? "PASS" : "FAIL"} (${passedCnt}/${v.checks.length})` };
       document.getElementById("runStatusText").textContent = v.is_feasible ? "CHECK PASSED" : "VIOLATION DETECTED";
       appendLog(nowTs(), v.is_feasible ? "OK" : "ERR", `Manual rule check ${v.is_feasible ? "PASSED" : "FAILED"} (${passedCnt}/${v.checks.length} rules).`);
-      prepareVisualMoves();
+      prepareVisualMoves(false);
       renderPipeline();
       renderAll();
     }
 
-    // TOPOLOGICAL MOVE ORDER SO ORIGIN BERTHS VACATE BEFORE INCOMING SHIPS ARRIVE
-    function prepareVisualMoves() {
+    // TOPOLOGICAL MOVE ORDER + START AT BASELINE BY DEFAULT
+    function prepareVisualMoves(startAtBaseline = true) {
       const ds = STATE.dataset;
       if (!ds) return;
       stopPlayback();
@@ -937,20 +1001,19 @@
         ordered.push(remaining.splice(idx >= 0 ? idx : 0, 1)[0]);
       }
       STATE.simPlayback.moves = ordered;
-      STATE.simPlayback.stepIndex = ordered.length;
-      STATE.simPlayback.currentRoster = { ...STATE.activeAssignments };
+      STATE.simPlayback.stepIndex = startAtBaseline ? 0 : ordered.length;
+      STATE.simPlayback.currentRoster = rosterAtStep(STATE.simPlayback.stepIndex);
       STATE.simPlayback.animatingMove = null;
+      STATE.simPlayback.wakes = [];
+      computeBerthGeometry();
       updatePlayerBar();
     }
 
     function stopPlayback() {
       STATE.simPlayback.isPlaying = false;
-      if (STATE.simPlayback.rafId) {
-        cancelAnimationFrame(STATE.simPlayback.rafId);
-        STATE.simPlayback.rafId = null;
-      }
+      STATE.simPlayback.animatingMove = null;
       const btn = document.getElementById("playSimBtn");
-      if (btn) btn.innerHTML = "&#9654; Play Reassignment Simulation";
+      if (btn) btn.innerHTML = "&#9654; Animate Optimization (114m &rarr; 73m)";
     }
 
     function toggleSimSpeed() {
@@ -982,10 +1045,9 @@
       stopPlayback();
       STATE.simPlayback.stepIndex = 0;
       STATE.simPlayback.currentRoster = rosterAtStep(0);
-      STATE.simPlayback.animatingMove = null;
-      appendLog(nowTs(), "SIM", `Reset harbour visual to Baseline Roster (${computeTransitForRoster(STATE.simPlayback.currentRoster)} min).`);
+      STATE.simPlayback.wakes = [];
+      appendLog(nowTs(), "SIM", `Reset harbour to Baseline Allocation (${computeTransitForRoster(STATE.simPlayback.currentRoster)} min).`);
       updatePlayerBar();
-      renderHarbourSvg();
       renderCascadeCards();
     }
 
@@ -994,132 +1056,1066 @@
       stopPlayback();
       STATE.simPlayback.stepIndex = STATE.simPlayback.moves.length;
       STATE.simPlayback.currentRoster = { ...STATE.activeAssignments };
-      STATE.simPlayback.animatingMove = null;
+      STATE.simPlayback.wakes = [];
       updatePlayerBar();
-      renderHarbourSvg();
       renderCascadeCards();
     }
 
     function updatePlayerBar() {
       const pb = STATE.simPlayback;
+      const ds = STATE.dataset;
+      if (!ds) return;
       const total = pb.moves.length;
       const curT = computeTransitForRoster(pb.currentRoster);
       const baseT = STATE.baseline_audit ? STATE.baseline_audit.baseline_transit_time : curT;
-      const diff = curT - baseT;
 
-      document.getElementById("simLiveTransit").textContent = `${curT} min`;
-      document.getElementById("simLiveDelta").textContent = diff === 0 ? "(Baseline)" : `(${diff} min)`;
-      document.getElementById("simLiveDelta").style.color = diff < 0 ? "var(--green)" : (diff > 0 ? "var(--amber)" : "var(--muted)");
-      document.getElementById("simProgressFill").style.width = total === 0 ? "100%" : `${Math.round((pb.stepIndex / total) * 100)}%`;
+      // Dynamic interpolation during vessel move!
+      let liveT = curT;
+      if (pb.animatingMove) {
+        liveT = Math.round(curT - pb.animatingMove.saved * pb.animatingMove.progress);
+      }
+      const diff = liveT - baseT;
+
+      document.getElementById("simLiveTransit").textContent = `${liveT} min`;
+      document.getElementById("simLiveDelta").textContent = diff === 0 ? "(Baseline — 0m saved)" : `(${diff} min saved)`;
+      document.getElementById("simLiveDelta").style.color = diff < 0 ? "#34d399" : (diff > 0 ? "#fbbf24" : "#8ca3c2");
+
+      const frac = total === 0 ? 1 : (pb.animatingMove ? (pb.stepIndex + pb.animatingMove.progress) / total : pb.stepIndex / total);
+      document.getElementById("simProgressFill").style.width = `${Math.round(frac * 100)}%`;
 
       const badge = document.getElementById("simStepBadge");
       const narr = document.getElementById("simStepNarrative");
 
       if (pb.animatingMove) {
         const m = pb.animatingMove;
-        const v = STATE.dataset.voyages[m.vid];
+        const v = ds.voyages[m.vid];
         badge.textContent = `SAILING ${pb.stepIndex + 1} / ${total}`;
-        narr.textContent = `${m.vid} (${v.destination_port}, ${v.vessel_class}) maneuvering through harbour water: ${m.fromBid} \u2192 ${m.toBid} (saves ${m.saved}m)...`;
+        narr.textContent = `Tug escort guiding ${m.vid} (${v.destination_port}, ${v.vessel_class}) ${m.fromBid} \u2192 ${m.toBid} (${m.tOld}m \u2192 ${m.tNew}m)...`;
       } else if (total === 0) {
         badge.textContent = "NO MOVES";
         narr.textContent = "All vessels moored in baseline berths.";
       } else if (pb.stepIndex === 0) {
         badge.textContent = `STEP 0 / ${total} (BASELINE)`;
-        narr.textContent = `Manual baseline berths (${baseT} min) — click \u25b6 Play or \u23ed Next Move to navigate vessels.`;
+        narr.textContent = `Baseline allocation (${baseT} min) — click \u25b6 Animate Optimization to watch all ${total} reassignments.`;
       } else if (pb.stepIndex >= total) {
         badge.textContent = `FINAL (${total}/${total})`;
-        narr.textContent = `All ${total} vessels moored at optimal berths — Total harbour transit: ${curT} min (${diff} min saved).`;
+        narr.textContent = `All ${total} reassignments moored — Final optimal transit: ${curT} min (${diff} min saved).`;
       } else {
         const lastM = pb.moves[pb.stepIndex - 1];
         badge.textContent = `STEP ${pb.stepIndex} / ${total}`;
-        narr.textContent = `Moored ${lastM.vid} at ${lastM.toBid} (${lastM.tOld}m \u2192 ${lastM.tNew}m). Ready for next ship.`;
+        narr.textContent = `Moored ${lastM.vid} at ${lastM.toBid} (${lastM.tOld}m \u2192 ${lastM.tNew}m, saves ${lastM.saved}m). Ready for next ship.`;
       }
     }
 
-    function animateSingleStep(moveIdx, onDone) {
+    function computeBerthGeometry() {
+      const ds = STATE.dataset;
+      if (!ds) return;
       const pb = STATE.simPlayback;
-      if (moveIdx >= pb.moves.length) {
-        if (onDone) onDone();
-        return;
+      const pierMap = new Map();
+      ds.berth_order.forEach(bid => {
+        const b = ds.berths[bid];
+        if (!pierMap.has(b.pier_sector)) pierMap.set(b.pier_sector, []);
+        pierMap.get(b.pier_sector).push(bid);
+      });
+      const berthCoords = {};
+      let pierIdx = 0;
+      pierMap.forEach((bList, sector) => {
+        const pierY = 62 + pierIdx * 218;
+        bList.forEach((bid, bIdx) => {
+          const bx = 84 + bIdx * 216;
+          const bw = 216;
+          const slipY = pierY + 66;
+          const shipCy = pierY + 104;
+          const basinY = pierY + 182;
+          berthCoords[bid] = { bid, sector, pierIdx, pierY, bx, bw, cx: bx + bw / 2, slipY, shipCy, basinY };
+        });
+        pierIdx++;
+      });
+      pb.berthCoords = berthCoords;
+    }
+
+    function buildFilletedWaypoints(rawPts, radius = 26) {
+      if (rawPts.length < 3) return rawPts;
+      const res = [rawPts[0]];
+      for (let i = 1; i < rawPts.length - 1; i++) {
+        const prev = rawPts[i - 1], curr = rawPts[i], next = rawPts[i + 1];
+        const v1x = prev.x - curr.x, v1y = prev.y - curr.y;
+        const v2x = next.x - curr.x, v2y = next.y - curr.y;
+        const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+        const r = Math.min(radius, l1 * 0.4, l2 * 0.4);
+        if (r < 2) { res.push(curr); continue; }
+        const pIn = { x: curr.x + (v1x / l1) * r, y: curr.y + (v1y / l1) * r };
+        const pOut = { x: curr.x + (v2x / l2) * r, y: curr.y + (v2y / l2) * r };
+        res.push(pIn);
+        for (let s = 1; s <= 6; s++) {
+          const t = s / 7;
+          const u = 1 - t;
+          res.push({
+            x: u * u * pIn.x + 2 * u * t * curr.x + t * t * pOut.x,
+            y: u * u * pIn.y + 2 * u * t * curr.y + t * t * pOut.y,
+          });
+        }
+        res.push(pOut);
       }
+      res.push(rawPts[rawPts.length - 1]);
+      return res;
+    }
+
+    function computeWaterRoute(c1, c2) {
+      const fairwayX = 1072;
+      const raw = c1.pierIdx === c2.pierIdx
+        ? [{ x: c1.cx, y: c1.shipCy }, { x: c1.cx, y: c1.basinY }, { x: c2.cx, y: c2.basinY }, { x: c2.cx, y: c2.shipCy }]
+        : [
+            { x: c1.cx, y: c1.shipCy },
+            { x: c1.cx, y: c1.basinY },
+            { x: fairwayX, y: c1.basinY },
+            { x: fairwayX, y: c2.basinY },
+            { x: c2.cx, y: c2.basinY },
+            { x: c2.cx, y: c2.shipCy },
+          ];
+      return buildFilletedWaypoints(raw, 28);
+    }
+
+    function sampleRoutePose(pts, t) {
+      const segs = [];
+      let total = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const dx = pts[i + 1].x - pts[i].x, dy = pts[i + 1].y - pts[i].y;
+        const len = Math.hypot(dx, dy);
+        if (len > 0.01) { segs.push({ p0: pts[i], p1: pts[i + 1], dx, dy, len, start: total }); total += len; }
+      }
+      if (!segs.length) return { x: pts[0].x, y: pts[0].y, angle: 0 };
+      const target = Math.max(0, Math.min(total, t * total));
+      let seg = segs[segs.length - 1];
+      for (const s of segs) { if (target <= s.start + s.len) { seg = s; break; } }
+      const local = (target - seg.start) / seg.len;
+      const x = seg.p0.x + seg.dx * local;
+      const y = seg.p0.y + seg.dy * local;
+      let angle = Math.atan2(seg.dy, seg.dx);
+      // Smoothly level ship bow Eastward during initial undock & final berth approach
+      if (t < 0.08) {
+        const k = t / 0.08;
+        angle = angle * k;
+      } else if (t > 0.90) {
+        const k = (1 - t) / 0.10;
+        angle = angle * k;
+      }
+      return { x, y, angle };
+    }
+
+    function startSingleMoveAnimation(moveIdx, onDone) {
+      const pb = STATE.simPlayback;
+      if (moveIdx >= pb.moves.length) { if (onDone) onDone(); return; }
       const m = pb.moves[moveIdx];
       const v = STATE.dataset.voyages[m.vid];
-      appendLog(nowTs(), "SIM", `[Step ${moveIdx + 1}/${pb.moves.length}] Sailing ${m.vid} (${v.destination_port}) from ${m.fromBid} \u2192 ${m.toBid} (${m.tOld}m \u2192 ${m.tNew}m, saves ${m.saved}m)`);
+      const c1 = pb.berthCoords[m.fromBid], c2 = pb.berthCoords[m.toBid];
+      if (!c1 || !c2) return;
 
-      const durationMs = pb.speedMult === 2 ? 780 : 1550;
-      const startTs = performance.now();
-      pb.animatingMove = { ...m, progress: 0 };
+      appendLog(nowTs(), "SIM", `[Step ${moveIdx + 1}/${pb.moves.length}] Escorting ${m.vid} (${v.destination_port}, ${v.vessel_class}) ${m.fromBid} \u2192 ${m.toBid} (${m.tOld}m \u2192 ${m.tNew}m, saves ${m.saved}m)`);
+      pb.moveStartTs = performance.now();
+      pb.moveDurMs = pb.speedMult === 2 ? 1050 : 2100;
+      pb.animatingMove = {
+        ...m, progress: 0,
+        smoothPts: computeWaterRoute(c1, c2),
+        onDone,
+      };
       updatePlayerBar();
       renderCascadeCards();
-
-      function tick(now) {
-        if (!pb.isPlaying && !pb.animatingMove) return;
-        const rawT = Math.min(1, (now - startTs) / durationMs);
-        const eased = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
-        pb.animatingMove.progress = eased;
-        renderHarbourSvg();
-
-        if (rawT < 1) {
-          pb.rafId = requestAnimationFrame(tick);
-        } else {
-          pb.animatingMove = null;
-          pb.stepIndex = moveIdx + 1;
-          pb.currentRoster = rosterAtStep(pb.stepIndex);
-          updatePlayerBar();
-          renderHarbourSvg();
-          renderCascadeCards();
-          if (onDone) onDone();
-        }
-      }
-      pb.rafId = requestAnimationFrame(tick);
     }
 
     function playVisualSimulation() {
       const pb = STATE.simPlayback;
       if (!STATE.dataset || pb.moves.length === 0) return;
-      if (pb.isPlaying) {
-        stopPlayback();
-        return;
-      }
+      if (pb.isPlaying) { stopPlayback(); updatePlayerBar(); renderCascadeCards(); return; }
       if (pb.stepIndex >= pb.moves.length) {
         pb.stepIndex = 0;
         pb.currentRoster = rosterAtStep(0);
-        renderHarbourSvg();
       }
       pb.isPlaying = true;
       document.getElementById("playSimBtn").innerHTML = "&#9208; Pause";
-      appendLog(nowTs(), "SIM", `Starting animated water-basin berth simulation (${pb.moves.length} moves)...`);
+      appendLog(nowTs(), "SIM", `Starting baseline-to-optimal berth optimization animation (${pb.moves.length} moves)...`);
 
-      function runNext() {
+      function advanceChain() {
         if (!pb.isPlaying) return;
         if (pb.stepIndex >= pb.moves.length) {
           stopPlayback();
-          appendLog(nowTs(), "OK", `Harbour visual simulation complete: ${computeTransitForRoster(pb.currentRoster)} min.`);
+          appendLog(nowTs(), "OK", `Optimization animation complete: ${computeTransitForRoster(pb.currentRoster)} min (-${STATE.baseline_audit.baseline_transit_time - computeTransitForRoster(pb.currentRoster)}m saved).`);
+          updatePlayerBar();
+          renderCascadeCards();
           return;
         }
-        animateSingleStep(pb.stepIndex, () => {
-          if (pb.isPlaying) setTimeout(runNext, pb.speedMult === 2 ? 150 : 280);
+        startSingleMoveAnimation(pb.stepIndex, () => {
+          if (pb.isPlaying) setTimeout(advanceChain, pb.speedMult === 2 ? 160 : 320);
         });
       }
-      runNext();
+      advanceChain();
     }
 
     function stepVisualSimulation() {
       const pb = STATE.simPlayback;
       if (!STATE.dataset || pb.moves.length === 0) return;
       stopPlayback();
-      if (pb.stepIndex >= pb.moves.length) {
-        jumpToBaseline();
-        return;
+      if (pb.stepIndex >= pb.moves.length) { jumpToBaseline(); return; }
+      startSingleMoveAnimation(pb.stepIndex, null);
+    }
+
+    // ==================== 60 FPS CANVAS MARITIME ENGINE ====================
+    function renderHarbourLoop(now) {
+      requestAnimationFrame(renderHarbourLoop);
+      const pb = STATE.simPlayback;
+      const dtSec = Math.min(0.05, (now - pb.lastFrameTs) / 1000);
+      pb.lastFrameTs = now;
+
+      // Advance active vessel transition
+      if (pb.animatingMove) {
+        const rawT = Math.min(1, (now - pb.moveStartTs) / pb.moveDurMs);
+        const eased = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+        pb.animatingMove.progress = eased;
+        updatePlayerBar();
+        if (rawT >= 1) {
+          const doneCb = pb.animatingMove.onDone;
+          pb.stepIndex = pb.moves.findIndex(x => x.vid === pb.animatingMove.vid) + 1;
+          pb.currentRoster = rosterAtStep(pb.stepIndex);
+          pb.animatingMove = null;
+          updatePlayerBar();
+          renderCascadeCards();
+          if (doneCb) doneCb();
+        }
       }
-      animateSingleStep(pb.stepIndex, null);
+
+      // Decay wakes
+      pb.wakes = pb.wakes.filter(w => {
+        w.age += dtSec;
+        w.r += dtSec * 14;
+        return w.age < w.life;
+      });
+
+      drawHarbourScene(now);
+    }
+
+    function drawHarbourScene(now) {
+      const canvas = document.getElementById("harbourCanvas");
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = LOGICAL_W * dpr;
+      const targetH = LOGICAL_H * dpr;
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const ds = STATE.dataset;
+      const tSec = now / 1000;
+
+      // 1. DEEP OCEAN & HARBOUR BASIN WATER SHADER
+      const seaGrad = ctx.createLinearGradient(0, 0, LOGICAL_W, LOGICAL_H);
+      seaGrad.addColorStop(0, "#051933");
+      seaGrad.addColorStop(0.55, "#092b52");
+      seaGrad.addColorStop(1, "#06203d");
+      ctx.fillStyle = seaGrad;
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      // Subtle atmospheric moonlight/twilight reflection sheen across water
+      const sheen = ctx.createRadialGradient(1180, 140, 20, 1180, 140, 640);
+      sheen.addColorStop(0, "rgba(56, 189, 248, 0.14)");
+      sheen.addColorStop(0.5, "rgba(14, 165, 233, 0.05)");
+      sheen.addColorStop(1, "rgba(5, 25, 51, 0)");
+      ctx.fillStyle = sheen;
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      // Deep dredged navigation fairway corridor (x = 1012 .. 1132)
+      const fairGrad = ctx.createLinearGradient(1012, 0, 1132, 0);
+      fairGrad.addColorStop(0, "rgba(3, 18, 38, 0)");
+      fairGrad.addColorStop(0.5, "rgba(3, 105, 161, 0.25)");
+      fairGrad.addColorStop(1, "rgba(3, 18, 38, 0)");
+      ctx.fillStyle = fairGrad;
+      ctx.fillRect(1012, 30, 120, LOGICAL_H - 60);
+
+      // Fairway centerline beacons
+      ctx.save();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.28)";
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([10, 10]);
+      ctx.lineDashOffset = -tSec * 14;
+      ctx.beginPath();
+      ctx.moveTo(1072, 42);
+      ctx.lineTo(1072, LOGICAL_H - 42);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(125, 211, 252, 0.55)";
+      ctx.font = "700 10px 'Cascadia Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("DEEP-WATER FAIRWAY", 1072, 44);
+
+      // Animated gentle oceanic wave highlights
+      ctx.save();
+      ctx.lineWidth = 1.2;
+      for (let row = 0; row < 12; row++) {
+        const wy = 48 + row * 58;
+        for (let col = 0; col < 7; col++) {
+          const drift = ((tSec * 9 + row * 37) % 180);
+          const wx = 95 + col * 190 + drift - 90;
+          ctx.strokeStyle = "rgba(186, 230, 253, 0.08)";
+          ctx.beginPath();
+          ctx.moveTo(wx, wy);
+          ctx.quadraticCurveTo(wx + 24, wy - 3.5, wx + 48, wy);
+          ctx.quadraticCurveTo(wx + 72, wy + 3.5, wx + 96, wy);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      if (!ds) { ctx.restore(); return; }
+
+      const pb = STATE.simPlayback;
+      const shownAssign = pb.currentRoster && Object.keys(pb.currentRoster).length === ds.voyage_order.length
+        ? pb.currentRoster : STATE.activeAssignments;
+
+      // 2. OUTER HARBOUR ROCK BREAKWATERS (TOP & BOTTOM)
+      drawBreakwater(ctx, 84, 8, 1030, 22, true, tSec);
+      drawBreakwater(ctx, 84, 708, 1030, 24, false, tSec);
+
+      // 3. WESTERN QUAYFRONT PORT INFRASTRUCTURE & CONTAINER YARD
+      drawWesternPortInfrastructure(ctx, tSec);
+
+      // 4. DEPARTURE CHANNELS (CH_NORTH, CH_EAST, CH_SOUTH) + INDEPENDENT BUOY SPRITES + BREAKWATERS
+      drawDepartureChannels(ctx, ds, shownAssign, tSec);
+
+      // 5. WATER WAKE PARTICLES LAYER (UNDERNEATH VESSELS)
+      pb.wakes.forEach(w => {
+        const alpha = Math.max(0, (1 - w.age / w.life) * 0.48);
+        ctx.strokeStyle = `rgba(186, 230, 253, ${alpha.toFixed(2)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // 6. THREE DISTINCT PIERS + INDEPENDENT BERTH SPRITES (B01-B12) + CRANES + COMPATIBILITY INDICATORS
+      const hoverVid = pb.hoverVoyageId || STATE.inspectedVoyageId;
+      const occupants = {};
+      ds.berth_order.forEach(bid => occupants[bid] = []);
+      ds.voyage_order.forEach(vid => {
+        if (pb.animatingMove && pb.animatingMove.vid === vid) return;
+        if (occupants[shownAssign[vid]]) occupants[shownAssign[vid]].push(vid);
+      });
+
+      const pierMap = new Map();
+      ds.berth_order.forEach(bid => {
+        const b = ds.berths[bid];
+        if (!pierMap.has(b.pier_sector)) pierMap.set(b.pier_sector, []);
+        pierMap.get(b.pier_sector).push(bid);
+      });
+
+      pb.shipHitboxes = [];
+      pb.berthHitboxes = [];
+
+      let pierIdx = 0;
+      pierMap.forEach((bList, sector) => {
+        const pierY = 62 + pierIdx * 218;
+        const pierTotalW = bList.length * 216;
+
+        // Pier water shadow beneath concrete deck
+        ctx.fillStyle = "rgba(2, 8, 18, 0.55)";
+        ctx.fillRect(84, pierY + 6, pierTotalW + 58, 64);
+
+        // Render each berth bay's independent dock module (berth_dock_section.png)
+        bList.forEach((bid, bIdx) => {
+          const b = ds.berths[bid];
+          const bx = 84 + bIdx * 216;
+          const bw = 216;
+          const c = pb.berthCoords[bid];
+          const occs = occupants[bid] || [];
+
+          if (SPRITES.dockSection && SPRITES.dockSection.complete) {
+            ctx.drawImage(SPRITES.dockSection, bx, pierY, bw, 62);
+          } else {
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillRect(bx, pierY, bw, 62);
+          }
+
+          // Subtle night port floodlight wash on concrete & adjacent water
+          const glow = ctx.createRadialGradient(bx + bw / 2, pierY + 62, 6, bx + bw / 2, pierY + 62, 115);
+          glow.addColorStop(0, occs.length ? "rgba(253, 224, 71, 0.14)" : "rgba(56, 189, 248, 0.06)");
+          glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(bx - 10, pierY + 20, bw + 20, 145);
+
+          // Determine berth highlight state (Requirement 3)
+          const isAnimOrigin = pb.animatingMove && pb.animatingMove.fromBid === bid;
+          const isAnimTarget = pb.animatingMove && pb.animatingMove.toBid === bid;
+          const isHoveredBerth = pb.hoverBerthId === bid;
+          const isOrigOfMovedShip = occs.length === 0 && STATE.simPlayback.moves.slice(0, pb.stepIndex).some(m => m.fromBid === bid);
+          const isDestOfMovedShip = occs.some(vid => STATE.activeAssignments[vid] !== ds.voyages[vid].baseline_berth_id && shownAssign[vid] === bid);
+          const hasViolation = occs.length > 1 || (b.mandatory_occupancy && occs.length === 0 && !isAnimTarget);
+
+          // Independent berth slip rectangle in water (bx+4, pierY+66, bw-8, 86)
+          const slipX = bx + 6, slipY = pierY + 66, slipW = bw - 12, slipH = 86;
+          pb.berthHitboxes.push({ bid, x: bx, y: pierY, w: bw, h: 152 });
+
+          let slipStroke = "rgba(56, 189, 248, 0.25)";
+          let slipFill = "rgba(6, 24, 48, 0.22)";
+          let dash = [5, 5];
+          let lw = 1.2;
+
+          if (hasViolation) {
+            slipStroke = "#ef4444"; slipFill = "rgba(239, 68, 68, 0.18)"; dash = []; lw = 2.2;
+          } else if (isAnimTarget) {
+            slipStroke = "#38bdf8"; slipFill = "rgba(14, 165, 233, 0.22)"; dash = []; lw = 2.4;
+          } else if (isAnimOrigin || isOrigOfMovedShip) {
+            slipStroke = "#f59e0b"; slipFill = "rgba(245, 158, 11, 0.10)"; dash = [6, 4]; lw = 2;
+          } else if (isDestOfMovedShip) {
+            slipStroke = "#10b981"; slipFill = "rgba(16, 185, 129, 0.10)"; dash = []; lw = 1.8;
+          } else if (occs.length > 0) {
+            slipStroke = "rgba(148, 163, 184, 0.45)"; dash = []; lw = 1.2;
+          }
+          if (isHoveredBerth) { slipStroke = "#7dd3fc"; lw = 2.5; }
+
+          ctx.save();
+          ctx.fillStyle = slipFill;
+          ctx.strokeStyle = slipStroke;
+          ctx.lineWidth = lw;
+          ctx.setLineDash(dash);
+          roundRect(ctx, slipX, slipY, slipW, slipH, 5);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Compatibility indicator badge on hover/inspect of any voyage
+          if (pb.hoverVoyageId && ds.voyages[pb.hoverVoyageId]) {
+            drawBerthCompatibilityChip(ctx, ds, ds.voyages[pb.hoverVoyageId], shownAssign, bid, slipX, slipY, slipW);
+          }
+
+          // Berth header nameplate directly on concrete dock module
+          ctx.fillStyle = b.mandatory_occupancy ? "rgba(120, 53, 15, 0.90)" : "rgba(7, 18, 36, 0.88)";
+          ctx.strokeStyle = b.mandatory_occupancy ? "#f59e0b" : "#38bdf8";
+          ctx.lineWidth = 1;
+          roundRect(ctx, bx + 8, pierY + 14, bw - 16, 22, 3);
+          ctx.fill();
+          ctx.stroke();
+
+          const shortCorr = c => c.replace("ATLANTIC", "ATL").replace("NORDIC", "NORD").replace("BALTIC", "BAL").replace("IBERIAN", "IBER");
+          const corrTxt = b.designated_corridors.length ? b.designated_corridors.map(c => b.designated_corridors.length > 1 ? shortCorr(c) : c).join("|") : "GENERAL";
+
+          ctx.textAlign = "left";
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "700 11px 'Cascadia Mono', monospace";
+          ctx.fillText(bid, bx + 14, pierY + 28.5);
+          ctx.fillStyle = "#7dd3fc";
+          ctx.font = "600 9.5px 'Cascadia Mono', monospace";
+          ctx.fillText(corrTxt, bx + 44, pierY + 28.5);
+
+          ctx.textAlign = "right";
+          if (b.mandatory_occupancy) {
+            ctx.fillStyle = "#fcd34d";
+            ctx.font = "700 9px 'Cascadia Mono', monospace";
+            ctx.fillText("MANDATORY", bx + bw - 14, pierY + 28.5);
+          } else {
+            ctx.fillStyle = "#cbd5e1";
+            ctx.font = "600 8.5px 'Cascadia Mono', monospace";
+            ctx.fillText(b.allowed_vessel_classes.slice(0, 2).map(x => x.slice(0, 4)).join("|"), bx + bw - 14, pierY + 28.5);
+          }
+
+          // Turning-basin conflict arc between adjacent conflicting berths
+          if (bIdx < bList.length - 1 && b.conflicting_berths.includes(bList[bIdx + 1])) {
+            const nextBid = bList[bIdx + 1];
+            const mx = bx + bw;
+            const my = slipY + slipH + 14;
+            const p = currentParams();
+            const occA = shownAssign ? ds.voyage_order.filter(v => shownAssign[v] === bid) : [];
+            const occB = shownAssign ? ds.voyage_order.filter(v => shownAssign[v] === nextBid) : [];
+            let conflictState = "SAFE";
+            for (const va of occA) {
+              for (const vb of occB) {
+                const diff = Math.abs(ds.voyages[va].depart_min_from_00 - ds.voyages[vb].depart_min_from_00);
+                if (p.strict_lt ? diff < p.delta_t : diff <= p.delta_t) {
+                  const untouched = (shownAssign[va] === ds.voyages[va].baseline_berth_id) && (shownAssign[vb] === ds.voyages[vb].baseline_berth_id);
+                  conflictState = untouched ? "WAIVED" : "CONFLICT";
+                }
+              }
+            }
+            const cCol = conflictState === "CONFLICT" ? "#ef4444" : (conflictState === "WAIVED" ? "#f59e0b" : "rgba(148, 163, 184, 0.35)");
+            ctx.save();
+            ctx.strokeStyle = cCol;
+            ctx.lineWidth = conflictState === "SAFE" ? 1.1 : 1.8;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(mx - 34, my - 4);
+            ctx.quadraticCurveTo(mx, my + 12, mx + 34, my - 4);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.textAlign = "center";
+            ctx.fillStyle = conflictState === "CONFLICT" ? "#fca5a5" : (conflictState === "WAIVED" ? "#fcd34d" : "#64748b");
+            ctx.font = "700 8px 'Cascadia Mono', monospace";
+            ctx.fillText(conflictState === "CONFLICT" ? "CONFLICT <15m" : (conflictState === "WAIVED" ? "WAIVED BASIN" : "BASIN PAIR"), mx, my + 13);
+          }
+
+          // Rail-mounted STS Container Gantry Crane on Pier (articulated over active berth)
+          drawPierCrane(ctx, bx + bw / 2, pierY, occs.length > 0);
+
+          // Idle / incoming / vacated slip label if empty
+          if (occs.length === 0) {
+            ctx.textAlign = "center";
+            ctx.font = "700 10px 'Cascadia Mono', monospace";
+            if (isAnimTarget) {
+              ctx.fillStyle = "#38bdf8";
+              ctx.fillText(`INCOMING VESSEL: ${pb.animatingMove.vid}`, bx + bw / 2, slipY + 46);
+            } else if (isAnimOrigin) {
+              ctx.fillStyle = "#fbbf24";
+              ctx.fillText(`UNDOCKING: ${pb.animatingMove.vid}`, bx + bw / 2, slipY + 46);
+            } else if (isOrigOfMovedShip) {
+              ctx.fillStyle = "#f59e0b";
+              ctx.fillText(`ORIGINAL BERTH (${bid}) VACATED`, bx + bw / 2, slipY + 46);
+            } else {
+              ctx.fillStyle = "rgba(148, 163, 184, 0.55)";
+              ctx.fillText("OPEN WATER BERTH SLIP", bx + bw / 2, slipY + 46);
+            }
+          }
+        });
+
+        // Pier head endcap sprite (berth_dock_endcap.png)
+        const endX = 84 + pierTotalW;
+        if (SPRITES.dockEndcap && SPRITES.dockEndcap.complete) {
+          ctx.drawImage(SPRITES.dockEndcap, endX, pierY, 62, 62);
+        } else {
+          ctx.fillStyle = "#64748b";
+          ctx.fillRect(endX, pierY, 62, 62);
+        }
+
+        // Pier sector title ribbon
+        ctx.fillStyle = "rgba(6, 16, 32, 0.90)";
+        roundRect(ctx, 88, pierY - 12, 275, 19, 3);
+        ctx.fill();
+        ctx.strokeStyle = "#1e3a5f";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "700 10px 'Segoe UI', sans-serif";
+        ctx.fillText(`${sector.replace(/_/g, " ")}  •  PRIMARY: ${ds.berths[bList[0]].primary_channel}`, 95, pierY + 1);
+
+        pierIdx++;
+      });
+
+      // 7. MOORED SHIPS (USING INDIVIDUAL CLASS SPRITES)
+      ds.berth_order.forEach(bid => {
+        const occs = occupants[bid] || [];
+        const c = pb.berthCoords[bid];
+        if (!c || !occs.length) return;
+        occs.forEach((vid, oIdx) => {
+          const v = ds.voyages[vid];
+          const isLocked = Boolean(v.locked_berth_id);
+          const isMovedDone = shownAssign[vid] !== v.baseline_berth_id;
+          const isPlannedToMove = STATE.activeAssignments[vid] !== v.baseline_berth_id;
+          const tNow = ds.transit_times[`${bid}|${v.assigned_channel}`];
+          const tBase = ds.transit_times[`${v.baseline_berth_id}|${v.assigned_channel}`];
+          const bob = Math.sin(tSec * 1.4 + oIdx + c.pierIdx * 1.7 + c.bx * 0.01) * 1.2;
+
+          let kind = "UNCHANGED";
+          let statusTxt = `UNCHANGED @ ${bid} (${tNow}m)`;
+          if (occs.length > 1) { kind = "CONFLICT"; statusTxt = `COLLISION @ ${bid}!`; }
+          else if (isLocked) { kind = "LOCKED"; statusTxt = `LOCKED @ ${bid} (${tNow}m)`; }
+          else if (isMovedDone) { kind = "REASSIGNED"; statusTxt = `REASSIGNED ${v.baseline_berth_id}\u2192${bid} (${tBase}m\u2192${tNow}m, -${tBase - tNow}m)`; }
+          else if (isPlannedToMove) { kind = "PENDING"; statusTxt = `BASELINE @ ${bid} (${tNow}m) \u2192 ${STATE.activeAssignments[vid]}`; }
+
+          drawVesselSprite(ctx, c.cx, c.shipCy + bob + oIdx * 14, 0, v, kind, statusTxt, false, c.pierY + 60, pb.hoverVoyageId === vid);
+          pb.shipHitboxes.push({ vid, bid, x: c.bx + 6, y: c.slipY, w: c.bw - 12, h: 86 });
+        });
+      });
+
+      // 8. ACTIVE ANIMATING SHIP + ESCORT TUGBOAT + DASHED SEA ROUTE + WAKES
+      if (pb.animatingMove) {
+        const m = pb.animatingMove;
+        const v = ds.voyages[m.vid];
+        const pts = m.smoothPts;
+
+        // Luminous sea-route track on ocean surface
+        ctx.save();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([8, 6]);
+        ctx.lineDashOffset = -tSec * 28;
+        ctx.beginPath();
+        pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.stroke();
+        ctx.restore();
+
+        // Ship current pose + Tug escort slightly ahead along spline!
+        const pose = sampleRoutePose(pts, m.progress);
+        const tugT = Math.min(1, m.progress + 0.065);
+        const tugPose = sampleRoutePose(pts, tugT);
+
+        // Emit subtle ocean wakes from stern of moving ship & tugboat
+        if (Math.random() < 0.45) {
+          const sternX = pose.x - Math.cos(pose.angle) * 62;
+          const sternY = pose.y - Math.sin(pose.angle) * 62;
+          pb.wakes.push({ x: sternX + (Math.random() - 0.5) * 6, y: sternY + (Math.random() - 0.5) * 6, r: 4, age: 0, life: 1.3 });
+          pb.wakes.push({ x: tugPose.x - Math.cos(tugPose.angle) * 18, y: tugPose.y - Math.sin(tugPose.angle) * 18, r: 3, age: 0, life: 0.9 });
+        }
+
+        // Draw V-wake foam behind moving vessel
+        drawMovingWake(ctx, pose.x, pose.y, pose.angle, v.vessel_class);
+
+        // Draw Escort Tugboat ahead of bow
+        if (m.progress > 0.04 && m.progress < 0.94 && SPRITES.tugboat && SPRITES.tugboat.complete) {
+          ctx.save();
+          ctx.translate(tugPose.x, tugPose.y);
+          ctx.rotate(tugPose.angle);
+          ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+          ctx.shadowBlur = 8;
+          ctx.drawImage(SPRITES.tugboat, -22, -12, 44, 24);
+          ctx.restore();
+        }
+
+        drawVesselSprite(ctx, pose.x, pose.y, pose.angle, v, "SAILING", `SAILING ${m.fromBid}\u2192${m.toBid} (-${m.saved}m)`, true, null, true);
+      }
+
+      ctx.restore();
+    }
+
+    function drawVesselSprite(ctx, cx, cy, angleRad, v, kind, statusTxt, isMoving, quayY, isHighlighted) {
+      const sizeMap = { FEEDER: [134, 35], PANAMAX: [162, 36], NEOPANAMAX: [172, 44], ULCV: [184, 51] };
+      const [w, h] = sizeMap[v.vessel_class] || [162, 36];
+
+      // Mooring ropes connecting bow & stern to concrete dock bollards
+      if (!isMoving && quayY !== null) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(203, 213, 225, 0.6)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - w * 0.34, cy - h * 0.34);
+        ctx.lineTo(cx - w * 0.43, quayY);
+        ctx.moveTo(cx + w * 0.34, cy - h * 0.34);
+        ctx.lineTo(cx + w * 0.42, quayY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const auraColors = {
+        LOCKED: "#f59e0b",
+        REASSIGNED: "#10b981",
+        SAILING: "#38bdf8",
+        PENDING: "#38bdf8",
+        UNCHANGED: "#94a3b8",
+        CONFLICT: "#ef4444",
+      };
+      const accent = auraColors[kind] || "#94a3b8";
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angleRad);
+
+      // Subtle dark ocean water reflection underneath hull
+      ctx.fillStyle = "rgba(2, 6, 18, 0.48)";
+      roundRect(ctx, -w / 2 + 4, -h / 2 + 6, w, h, h * 0.35);
+      ctx.fill();
+
+      // Luminous hull status halo (especially highlighted/sailing/locked/reassigned)
+      if (isHighlighted || isMoving || kind === "LOCKED" || kind === "REASSIGNED" || kind === "CONFLICT") {
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = isMoving || isHighlighted ? 18 : 10;
+      } else {
+        ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+        ctx.shadowBlur = 9;
+      }
+
+      const sprite = SPRITES[v.vessel_class];
+      if (sprite && sprite.complete) {
+        ctx.drawImage(sprite, -w / 2, -h / 2, w, h);
+      } else {
+        ctx.fillStyle = "#1e3a8a";
+        ctx.fillRect(-w / 2, -h / 2, w, h);
+      }
+      ctx.restore();
+
+      // Crisp upright telemetry nameplate cleanly below the vessel hull
+      const pillW = 208, pillH = 29;
+      const px = cx - pillW / 2;
+      const py = cy + Math.max(h / 2, 20) + 2;
+
+      ctx.save();
+      ctx.fillStyle = "rgba(6, 16, 33, 0.92)";
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = isHighlighted || isMoving ? 1.6 : 1.1;
+      roundRect(ctx, px, py, pillW, pillH, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "700 9.4px 'Cascadia Mono', monospace";
+      ctx.fillText(`${v.voyage_id} \u00b7 ${v.destination_port} (${v.vessel_class.slice(0, 4)})`, px + 6, py + 11.5);
+
+      ctx.fillStyle = accent === "#94a3b8" ? "#cbd5e1" : accent;
+      ctx.font = "700 8.3px 'Cascadia Mono', monospace";
+      ctx.fillText(statusTxt, px + 6, py + 23.5);
+      ctx.restore();
+    }
+
+    function drawMovingWake(ctx, cx, cy, angleRad, vClass) {
+      const lenMap = { FEEDER: 67, PANAMAX: 81, NEOPANAMAX: 86, ULCV: 92 };
+      const halfL = lenMap[vClass] || 75;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angleRad);
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.52)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-halfL - 56, -24);
+      ctx.lineTo(-halfL + 4, 0);
+      ctx.lineTo(-halfL - 56, 24);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(-halfL - 42, -13);
+      ctx.lineTo(-halfL + 2, 0);
+      ctx.lineTo(-halfL - 42, 13);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPierCrane(ctx, cx, pierY, isWorking) {
+      ctx.save();
+      // Rail track along concrete pier
+      ctx.fillStyle = "rgba(30, 41, 59, 0.55)";
+      ctx.fillRect(cx - 24, pierY + 42, 48, 3);
+      // Gantry bogies + blue steel portal frame
+      const boomLen = isWorking ? 56 : 24;
+      ctx.fillStyle = "rgba(2, 6, 18, 0.35)";
+      ctx.fillRect(cx - 10, pierY + 38, 22, boomLen + 14);
+      ctx.strokeStyle = "#1d4ed8";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 11, pierY + 38);
+      ctx.lineTo(cx - 11, pierY + 56);
+      ctx.moveTo(cx + 11, pierY + 38);
+      ctx.lineTo(cx + 11, pierY + 56);
+      ctx.stroke();
+      // Overhanging boom reaching out over ship bay
+      ctx.fillStyle = "#2563eb";
+      ctx.fillRect(cx - 13, pierY + 42, 26, 6);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(cx - 3.5, pierY + 34, 7, boomLen);
+      // Trolley light dot
+      ctx.fillStyle = isWorking ? "#fbbf24" : "#64748b";
+      ctx.beginPath();
+      ctx.arc(cx, pierY + 34 + boomLen - 6, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBreakwater(ctx, x, y, w, h, isTop, tSec) {
+      ctx.save();
+      // Stone riprap rubble mound
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w - 18, y);
+      ctx.lineTo(x + w, y + h / 2);
+      ctx.lineTo(x + w - 18, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Concrete crown walkway
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(x + 4, y + 5, w - 28, h - 10);
+
+      // Pulsing breakwater lighthouse beacon on tip
+      const pulse = 0.5 + 0.5 * Math.sin(tSec * 3.2 + (isTop ? 0 : 1.5));
+      const bx = x + w - 10, by = y + h / 2;
+      const bg = ctx.createRadialGradient(bx, by, 2, bx, by, 24);
+      bg.addColorStop(0, `rgba(${isTop ? "16, 185, 129" : "239, 68, 68"}, ${0.45 + pulse * 0.4})`);
+      bg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(bx, by, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = isTop ? "#10b981" : "#ef4444";
+      ctx.beginPath();
+      ctx.arc(bx, by, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawWesternPortInfrastructure(ctx, tSec) {
+      ctx.save();
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, 84, LOGICAL_H);
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(58, 0, 26, LOGICAL_H);
+      ctx.fillStyle = "#eab308";
+      ctx.fillRect(80, 0, 4, LOGICAL_H);
+
+      // Quay apron road markings
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.moveTo(68, 10);
+      ctx.lineTo(68, LOGICAL_H - 10);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Yard container stacks along waterfront
+      const cols = ["#0284c7", "#dc2626", "#d97706", "#059669", "#475569"];
+      for (let row = 0; row < 14; row++) {
+        const cy = 24 + row * 50;
+        for (let c = 0; c < 3; c++) {
+          ctx.fillStyle = cols[(row + c * 2) % cols.length];
+          ctx.fillRect(10 + c * 14, cy, 11, 34);
+          ctx.strokeStyle = "rgba(15, 23, 42, 0.6)";
+          ctx.strokeRect(10 + c * 14, cy, 11, 34);
+        }
+      }
+
+      // Control Tower beacon indicator at southern seawall
+      const tx = 38, ty = 640;
+      const tg = ctx.createRadialGradient(tx, ty, 3, tx, ty, 34);
+      tg.addColorStop(0, `rgba(56, 189, 248, ${0.4 + 0.25 * Math.sin(tSec * 2.4)})`);
+      tg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = tg;
+      ctx.beginPath();
+      ctx.arc(tx, ty, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawDepartureChannels(ctx, ds, shownAssign, tSec) {
+      const chIds = Array.from(new Set(ds.voyage_order.map(vid => ds.voyages[vid].assigned_channel)));
+      const pal = [
+        { color: "#38bdf8", glow: "rgba(56, 189, 248, 0.22)" },
+        { color: "#34d399", glow: "rgba(52, 211, 153, 0.22)" },
+        { color: "#818cf8", glow: "rgba(129, 140, 248, 0.22)" },
+      ];
+      const startX = 1135, chW = 330;
+      const chStep = 220;
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#7dd3fc";
+      ctx.font = "700 10.5px 'Cascadia Mono', monospace";
+      ctx.fillText("DEPARTURE CHANNELS (TO OPEN SEA)", startX + chW / 2, 24);
+
+      chIds.forEach((cid, i) => {
+        const p = pal[i % pal.length];
+        const cyTop = 42 + i * chStep;
+        const cyH = chStep - 38;
+        const cyMid = cyTop + cyH / 2;
+
+        // Open seaward fairway lane
+        ctx.save();
+        ctx.fillStyle = "rgba(14, 116, 144, 0.16)";
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([6, 5]);
+        roundRect(ctx, startX, cyTop, chW, cyH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Moving seaward directional chevrons
+        const flowOffset = (tSec * 22) % 36;
+        ctx.strokeStyle = p.color;
+        ctx.globalAlpha = 0.35;
+        ctx.setLineDash([]);
+        for (let x = startX + 34 + flowOffset; x < startX + chW - 20; x += 36) {
+          ctx.beginPath();
+          ctx.moveTo(x - 6, cyMid - 8);
+          ctx.lineTo(x, cyMid);
+          ctx.lineTo(x - 6, cyMid + 8);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Independent Navigation Buoy Sprites bobbing in sea channel mouth
+        const bob1 = Math.sin(tSec * 2.1 + i) * 2.5;
+        const bob2 = Math.cos(tSec * 1.9 + i) * 2.5;
+        if (SPRITES.buoyRed && SPRITES.buoyRed.complete) {
+          ctx.drawImage(SPRITES.buoyRed, startX + 6, cyTop + 4 + bob1, 22, 28);
+        }
+        if (SPRITES.buoyGreen && SPRITES.buoyGreen.complete) {
+          ctx.drawImage(SPRITES.buoyGreen, startX + 9, cyTop + cyH - 38 + bob2, 16, 36);
+        }
+
+        // Dynamic Channel Summary Card
+        const chV = ds.voyage_order.filter(vid => ds.voyages[vid].assigned_channel === cid);
+        const chM = chV.reduce((a, vid) => a + Math.max(0, ds.transit_times[`${shownAssign[vid]}|${cid}`]), 0);
+        const cardX = startX + 46, cardY = cyMid - 42, cardW = chW - 62, cardH = 84;
+        ctx.save();
+        ctx.fillStyle = "rgba(8, 20, 40, 0.90)";
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 1.6;
+        roundRect(ctx, cardX, cardY, cardW, cardH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = p.color;
+        ctx.font = "700 14px 'Cascadia Mono', monospace";
+        ctx.fillText(cid, cardX + 12, cardY + 23);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 12px 'Cascadia Mono', monospace";
+        ctx.fillText(`${chV.length} voyages  |  ${chM} min`, cardX + 12, cardY + 46);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "600 10px 'Cascadia Mono', monospace";
+        ctx.fillText(chV.map(v => v.replace(/^\d+_/, "")).join(", "), cardX + 12, cardY + 67);
+        ctx.restore();
+
+        // Breakwater jetty separating channels
+        if (i < chIds.length - 1) {
+          drawBreakwater(ctx, startX + 12, cyTop + cyH + 7, chW - 20, 22, false, tSec + i);
+        }
+      });
+    }
+
+    function drawBerthCompatibilityChip(ctx, ds, v, shownAssign, bid, slipX, slipY, slipW) {
+      const b = ds.berths[bid], p = currentParams();
+      const tVal = ds.transit_times[`${bid}|${v.assigned_channel}`];
+      const reasons = [];
+      if (v.locked_berth_id && bid !== v.locked_berth_id) reasons.push("LOCKED");
+      if (tVal < 0) reasons.push("BARRED");
+      if (bid !== v.baseline_berth_id) {
+        if (b.allowed_vessel_classes.length && !b.allowed_vessel_classes.includes(v.vessel_class)) reasons.push("CLASS");
+        if (v.trade_corridor !== "NONE") {
+          const ok = p.corridor_mode === "general_purpose_none" ? (!b.designated_corridors.length || b.designated_corridors.includes(v.trade_corridor)) : b.designated_corridors.includes(v.trade_corridor);
+          if (!ok) reasons.push("CORRIDOR");
+        }
+      }
+      const occ = ds.voyage_order.filter(ov => ov !== v.voyage_id && shownAssign[ov] === bid);
+      if (occ.length) reasons.push("OCCUPIED");
+      ds.voyage_order.forEach(ovId => {
+        if (ovId === v.voyage_id) return;
+        const ov = ds.voyages[ovId], ovB = shownAssign[ovId], diff = Math.abs(v.depart_min_from_00 - ov.depart_min_from_00);
+        if ((p.strict_lt ? diff < p.delta_t : diff <= p.delta_t) && b.conflicting_berths.includes(ovB)) {
+          if (!(bid === v.baseline_berth_id && ovB === ov.baseline_berth_id)) reasons.push("CONFLICT");
+        }
+      });
+
+      const isCur = shownAssign[v.voyage_id] === bid;
+      const ok = !reasons.length;
+      const col = isCur ? "#38bdf8" : (ok ? "#10b981" : (reasons.includes("CONFLICT") ? "#ef4444" : "#64748b"));
+      const txt = isCur ? `ACTIVE (${tVal}m)` : (ok ? `\u2713 ELIGIBLE (${tVal}m)` : `\u2715 ${reasons[0]}`);
+
+      ctx.save();
+      ctx.fillStyle = "rgba(6, 16, 33, 0.92)";
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1;
+      roundRect(ctx, slipX + slipW - 116, slipY + 3, 112, 16, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillStyle = col;
+      ctx.font = "700 8.5px 'Cascadia Mono', monospace";
+      ctx.fillText(txt, slipX + slipW - 60, slipY + 14);
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // INTERACTIVE HOVER & CLICK HANDLERS FOR HARBOUR CANVAS
+    function initCanvasInteractions() {
+      const canvas = document.getElementById("harbourCanvas");
+      const hud = document.getElementById("hoverHud");
+
+      canvas.addEventListener("mousemove", evt => {
+        const ds = STATE.dataset;
+        if (!ds) return;
+        const rect = canvas.getBoundingClientRect();
+        const lx = ((evt.clientX - rect.left) / rect.width) * LOGICAL_W;
+        const ly = ((evt.clientY - rect.top) / rect.height) * LOGICAL_H;
+        const pb = STATE.simPlayback;
+
+        const shipHit = pb.shipHitboxes.find(h => lx >= h.x && lx <= h.x + h.w && ly >= h.y && ly <= h.y + h.h);
+        const berthHit = pb.berthHitboxes.find(h => lx >= h.x && lx <= h.x + h.w && ly >= h.y && ly <= h.y + h.h);
+
+        pb.hoverVoyageId = shipHit ? shipHit.vid : null;
+        pb.hoverBerthId = berthHit ? berthHit.bid : null;
+
+        if (!shipHit && !berthHit) { hud.style.display = "none"; return; }
+
+        let html = "";
+        if (shipHit) {
+          const v = ds.voyages[shipHit.vid];
+          const curB = (pb.currentRoster && pb.currentRoster[v.voyage_id]) || STATE.activeAssignments[v.voyage_id];
+          const tBase = ds.transit_times[`${v.baseline_berth_id}|${v.assigned_channel}`];
+          const tCur = ds.transit_times[`${curB}|${v.assigned_channel}`];
+          const tRev = ds.transit_times[`${STATE.activeAssignments[v.voyage_id]}|${v.assigned_channel}`];
+          html += `<div style="color:#38bdf8; font-weight:700; margin-bottom:3px;">${v.voyage_id} \u2022 ${v.destination_port}</div>`;
+          html += `<div>Hull: ${v.hull_id} (<strong>${v.vessel_class}</strong>)</div>`;
+          html += `<div>Dep: ${v.scheduled_departure} \u2022 Chan: ${v.assigned_channel}</div>`;
+          html += `<div>Baseline: ${v.baseline_berth_id} (${tBase}m) \u2192 Optimal: ${STATE.activeAssignments[v.voyage_id]} (${tRev}m)</div>`;
+          html += `<div style="color:${v.locked_berth_id ? "#fcd34d" : "#6ee7b7"}; margin-top:3px;">Click ship to open 12-Berth Audit</div>`;
+        } else if (berthHit) {
+          const b = ds.berths[berthHit.bid];
+          html += `<div style="color:#38bdf8; font-weight:700; margin-bottom:3px;">BERTH ${b.berth_id} (${b.pier_sector})</div>`;
+          html += `<div>Classes: ${b.allowed_vessel_classes.join(", ") || "ALL"}</div>`;
+          html += `<div>Corridors: ${b.designated_corridors.join(", ") || "GENERAL"}</div>`;
+          html += `<div>Basin Conflicts: ${b.conflicting_berths.join(", ") || "NONE"}</div>`;
+          html += `<div>Mandatory: ${b.mandatory_occupancy ? "YES (Lock Required)" : "NO"}</div>`;
+        }
+        hud.innerHTML = html;
+        hud.style.display = "block";
+        const px = Math.min(rect.width - 260, Math.max(10, evt.clientX - rect.left + 16));
+        const py = Math.min(rect.height - 130, Math.max(10, evt.clientY - rect.top - 10));
+        hud.style.left = `${px}px`;
+        hud.style.top = `${py}px`;
+      });
+
+      canvas.addEventListener("mouseleave", () => {
+        STATE.simPlayback.hoverBerthId = null;
+        STATE.simPlayback.hoverVoyageId = null;
+        hud.style.display = "none";
+      });
+
+      canvas.addEventListener("click", evt => {
+        const rect = canvas.getBoundingClientRect();
+        const lx = ((evt.clientX - rect.left) / rect.width) * LOGICAL_W;
+        const ly = ((evt.clientY - rect.top) / rect.height) * LOGICAL_H;
+        const hit = STATE.simPlayback.shipHitboxes.find(h => lx >= h.x && lx <= h.x + h.w && ly >= h.y && ly <= h.y + h.h);
+        if (hit) selectVoyageForInspection(hit.vid, true);
+      });
+    }
+
+    function selectVoyageForInspection(vid, jumpToTab2 = false) {
+      STATE.inspectedVoyageId = vid;
+      const sel = document.getElementById("inspectVoyageSel");
+      if (sel) sel.value = vid;
+      renderVoyageInspector();
+      if (jumpToTab2) switchTab("verify");
+    }
+
+    function onInspectVoyageChange() {
+      STATE.inspectedVoyageId = document.getElementById("inspectVoyageSel").value;
+      renderVoyageInspector();
     }
 
     function renderAll() {
       renderKpis();
       renderFinalSubmissionPanel();
       renderCascadeCards();
-      renderHarbourSvg();
       renderRosterTable();
       renderAuditPanel();
       renderTimelineSvg();
@@ -1152,9 +2148,9 @@
         const tOld = ds.transit_times[`${origB}|${voy.assigned_channel}`], tNew = ds.transit_times[`${revB}|${voy.assigned_channel}`];
         const saved = tNew >= 0 ? (tOld - tNew) : null;
         const badge = voy.locked_berth_id ? `<span class="tag tag-lock">NO (LOCKED)</span>` : (moved ? `<span class="tag tag-move">YES</span>` : `<span class="tag tag-stay">NO</span>`);
-        return `<tr><td><strong>${vid}</strong></td><td class="prose">${voy.origin_port}&rarr;${voy.destination_port} <span style="color:var(--muted); font-family:var(--mono);">(${voy.hull_id})</span></td><td>${voy.vessel_class}</td><td>${voy.assigned_channel}</td><td>${origB}</td><td><strong>${revB}</strong></td><td>${badge}</td><td>${tOld} min</td><td>${tNew >= 0 ? tNew + " min" : "BARRED"}</td><td style="font-weight:700; color:${saved > 0 ? "var(--green)" : (saved < 0 ? "var(--amber)" : "var(--muted)")};">${saved !== null ? (saved > 0 ? "-" + saved : (saved < 0 ? "+" + Math.abs(saved) : "0")) + " min" : "ERR"}</td></tr>`;
+        return `<tr><td><strong>${vid}</strong></td><td class="prose">${voy.origin_port}&rarr;${voy.destination_port} <span style="color:var(--muted); font-family:var(--mono);">(${voy.hull_id})</span></td><td>${voy.vessel_class}</td><td>${voy.assigned_channel}</td><td>${origB}</td><td><strong>${revB}</strong></td><td>${badge}</td><td>${tOld} min</td><td>${tNew >= 0 ? tNew + " min" : "BARRED"}</td><td style="font-weight:700; color:${saved > 0 ? "#34d399" : (saved < 0 ? "#fbbf24" : "#8ca3c2")};">${saved !== null ? (saved > 0 ? "-" + saved : (saved < 0 ? "+" + Math.abs(saved) : "0")) + " min" : "ERR"}</td></tr>`;
       }).join("");
-      document.querySelector("#finalSubmissionTable tfoot").innerHTML = `<tr><td colspan="4">ROUND 1 SUMMARY (${ds.voyage_order.length} Voyages)</td><td>Baseline</td><td>${STATE.selectedAlgorithm}</td><td>${v.reassignments_used} / ${v.budget_k} Reassignments</td><td>${v.baseline_transit_time} min</td><td>${v.total_transit_time >= 0 ? v.total_transit_time + " min" : "INVALID"}</td><td style="color:${v.savings_min >= 0 ? "var(--green)" : "var(--red)"};">${v.savings_min >= 0 ? "-" : "+"}${Math.abs(v.savings_min)} min saved</td></tr>`;
+      document.querySelector("#finalSubmissionTable tfoot").innerHTML = `<tr><td colspan="4">ROUND 1 SUMMARY (${ds.voyage_order.length} Voyages)</td><td>Baseline</td><td>${STATE.selectedAlgorithm}</td><td>${v.reassignments_used} / ${v.budget_k} Reassignments</td><td>${v.baseline_transit_time} min</td><td>${v.total_transit_time >= 0 ? v.total_transit_time + " min" : "INVALID"}</td><td style="color:${v.savings_min >= 0 ? "#34d399" : "#f87171"};">${v.savings_min >= 0 ? "-" : "+"}${Math.abs(v.savings_min)} min saved</td></tr>`;
     }
 
     function renderCascadeCards() {
@@ -1189,7 +2185,7 @@
           stopPlayback();
           STATE.simPlayback.stepIndex = idx;
           STATE.simPlayback.currentRoster = rosterAtStep(idx);
-          animateSingleStep(idx, null);
+          startSingleMoveAnimation(idx, null);
         };
         card.innerHTML = `
           <div class="move-card-head"><div class="move-route">STEP ${idx + 1}: ${m.vid} &nbsp; ${m.fromBid} &rarr; ${m.toBid}</div><div class="move-save">${m.saved >= 0 ? "-" + m.saved : "+" + Math.abs(m.saved)}m (${m.tOld}m&rarr;${m.tNew}m)</div></div>
@@ -1207,393 +2203,6 @@
       return el;
     }
 
-    // ROUTE SHIPS STRICTLY THROUGH WATER BASIN & EAST FAIRWAY CHANNEL (NEVER OVER CONCRETE PIERS)
-    function computeWaterRouteWaypoints(c1, c2) {
-      const fairwayX = 954;
-      if (c1.pierIdx === c2.pierIdx) {
-        const laneY = c1.slipY + c1.slipH + 17;
-        return [
-          { x: c1.cx, y: c1.shipCy },
-          { x: c1.cx, y: laneY },
-          { x: c2.cx, y: laneY },
-          { x: c2.cx, y: c2.shipCy },
-        ];
-      }
-      const laneY1 = c1.slipY + c1.slipH + 17;
-      const laneY2 = c2.slipY + c2.slipH + 17;
-      return [
-        { x: c1.cx, y: c1.shipCy },
-        { x: c1.cx, y: laneY1 },
-        { x: fairwayX, y: laneY1 },
-        { x: fairwayX, y: laneY2 },
-        { x: c2.cx, y: laneY2 },
-        { x: c2.cx, y: c2.shipCy },
-      ];
-    }
-
-    function samplePolylinePose(pts, t) {
-      const segs = [];
-      let total = 0;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const dx = pts[i + 1].x - pts[i].x, dy = pts[i + 1].y - pts[i].y;
-        const len = Math.hypot(dx, dy);
-        if (len > 0.01) {
-          segs.push({ p0: pts[i], p1: pts[i + 1], dx, dy, len, start: total });
-          total += len;
-        }
-      }
-      if (!segs.length) return { x: pts[0].x, y: pts[0].y, angle: 0 };
-      const target = Math.max(0, Math.min(total, t * total));
-      let seg = segs[segs.length - 1];
-      for (const s of segs) {
-        if (target <= s.start + s.len) { seg = s; break; }
-      }
-      const local = (target - seg.start) / seg.len;
-      const x = seg.p0.x + seg.dx * local;
-      const y = seg.p0.y + seg.dy * local;
-      // Compute direction vector (level out smoothly at start/end of berth mooring)
-      let angle = (Math.atan2(seg.dy, seg.dx) * 180) / Math.PI;
-      if (t < 0.06 || t > 0.94) angle = 0;
-      else if (Math.abs(angle - 180) < 25 || Math.abs(angle + 180) < 25) angle = 180;
-      return { x, y, angle };
-    }
-
-    // TOP-DOWN CARGO VESSEL GRAPHIC FLOATING IN WATER
-    function drawShipVessel(cx, cy, v, fillCol, borderCol, subCol, subText, angleDeg = 0, isMoving = false, quayY = null) {
-      const g = svgEl("g", { style: "cursor:pointer;" });
-      const sizeMap = { FEEDER: [128, 30], PANAMAX: [144, 34], NEOPANAMAX: [154, 36], ULCV: [164, 38] };
-      const [hullL, hullH] = sizeMap[v.vessel_class] || [144, 34];
-      const halfL = hullL / 2, halfH = hullH / 2;
-
-      // Mooring ropes connecting docked ship up to quay bollards
-      if (!isMoving && quayY !== null) {
-        const ropeY = quayY;
-        g.appendChild(svgEl("line", { x1: cx - halfL + 16, y1: cy - halfH + 3, x2: cx - halfL + 4, y2: ropeY, stroke: "#475569", "stroke-width": 1.3 }));
-        g.appendChild(svgEl("line", { x1: cx + halfL - 22, y1: cy - halfH + 3, x2: cx + halfL - 8, y2: ropeY, stroke: "#475569", "stroke-width": 1.3 }));
-      }
-
-      // Rotated hull + deck containers + bridge + water wake
-      const shipG = svgEl("g", { transform: `translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) rotate(${angleDeg.toFixed(1)})` });
-      if (isMoving) {
-        // Animated V-wake & foam ripples behind stern
-        shipG.appendChild(svgEl("polyline", {
-          points: `${-halfL - 36},${-halfH - 6} ${-halfL + 4},0 ${-halfL - 36},${halfH + 6}`,
-          fill: "none", stroke: "#ffffff", "stroke-width": 2, opacity: "0.85"
-        }));
-        shipG.appendChild(svgEl("polyline", {
-          points: `${-halfL - 24},${-halfH} ${-halfL + 2},0 ${-halfL - 24},${halfH}`,
-          fill: "none", stroke: "#38bdf8", "stroke-width": 1.5, "stroke-dasharray": "4,3"
-        }));
-      }
-
-      // Water shadow beneath hull
-      shipG.appendChild(svgEl("path", {
-        d: `M ${-halfL + 6} ${-halfH + 3} L ${halfL - 22} ${-halfH + 3} Q ${halfL + 6} 3 ${halfL - 22} ${halfH + 3} L ${-halfL + 6} ${halfH + 3} Q ${-halfL - 3} 3 ${-halfL + 6} ${-halfH + 3} Z`,
-        fill: "#0369a1", opacity: "0.22"
-      }));
-
-      // Main ship hull pointing East (+x)
-      shipG.appendChild(svgEl("path", {
-        d: `M ${-halfL + 6} ${-halfH} L ${halfL - 22} ${-halfH} Q ${halfL + 6} 0 ${halfL - 22} ${halfH} L ${-halfL + 6} ${halfH} Q ${-halfL - 3} 0 ${-halfL + 6} ${-halfH} Z`,
-        fill: fillCol, stroke: borderCol, "stroke-width": 1.8
-      }));
-
-      // Cargo container hatch blocks along forward deck
-      const deckStart = -halfL + 30;
-      const bays = v.vessel_class === "FEEDER" ? 3 : 4;
-      const bayW = Math.floor((hullL - 62) / bays) - 3;
-      const colors = ["#0284c7", "#0f766e", "#d97706", "#334155"];
-      for (let b = 0; b < bays; b++) {
-        const bxDeck = deckStart + b * (bayW + 3);
-        shipG.appendChild(svgEl("rect", {
-          x: bxDeck, y: -halfH + 5, width: bayW, height: hullH - 10, rx: 1.5,
-          fill: colors[b % colors.length], opacity: "0.72", stroke: "#ffffff", "stroke-width": 0.7
-        }));
-      }
-
-      // Aft wheelhouse / bridge superstructure
-      shipG.appendChild(svgEl("rect", {
-        x: -halfL + 10, y: -halfH + 4, width: 15, height: hullH - 8, rx: 2,
-        fill: "#ffffff", stroke: borderCol, "stroke-width": 1.2
-      }));
-      shipG.appendChild(svgEl("rect", {
-        x: -halfL + 18, y: -halfH + 6, width: 5, height: hullH - 12, rx: 1,
-        fill: "#1e293b"
-      }));
-
-      // On-hull Voyage ID badge so the ship itself clearly shows its name even while turning
-      shipG.appendChild(svgEl("rect", { x: -34, y: -8, width: 78, height: 16, rx: 3, fill: "rgba(255,255,255,0.92)", stroke: borderCol, "stroke-width": 0.9 }));
-      shipG.appendChild(svgEl("text", { x: 5, y: 3.5, "text-anchor": "middle", fill: "#0f172a", "font-family": "monospace", "font-size": 9.2, "font-weight": "bold" }, v.destination_port));
-      g.appendChild(shipG);
-
-      // Upright high-contrast nameplate cleanly anchored directly below hull (never upside-down!)
-      const pillW = 190, pillH = 28, px = cx - pillW / 2, py = cy + halfH + 3;
-      g.appendChild(svgEl("rect", { x: px, y: py, width: pillW, height: pillH, rx: 3, fill: "rgba(255,255,255,0.94)", stroke: borderCol, "stroke-width": 1.1 }));
-      g.appendChild(svgEl("text", { x: px + 6, y: py + 11.5, fill: "#0f172a", "font-family": "monospace", "font-size": 9.5, "font-weight": "bold" }, `${v.voyage_id} (${v.vessel_class}) ${v.scheduled_departure}`));
-      g.appendChild(svgEl("text", { x: px + 6, y: py + 23, fill: subCol, "font-family": "monospace", "font-size": 8.9, "font-weight": "bold" }, subText));
-
-      return g;
-    }
-
-    function renderHarbourSvg() {
-      const svg = document.getElementById("harbourSvg");
-      svg.innerHTML = "";
-      const ds = STATE.dataset;
-      if (!ds) return;
-
-      const pb = STATE.simPlayback;
-      const shownAssign = pb.currentRoster && Object.keys(pb.currentRoster).length === ds.voyage_order.length
-        ? pb.currentRoster
-        : STATE.activeAssignments;
-
-      const pierMap = new Map();
-      ds.berth_order.forEach(bid => {
-        const b = ds.berths[bid];
-        if (!pierMap.has(b.pier_sector)) pierMap.set(b.pier_sector, []);
-        pierMap.get(b.pier_sector).push(bid);
-      });
-      const maxB = Math.max(1, ...Array.from(pierMap.values()).map(a => a.length));
-      const berthPitch = 214, berthW = 200;
-      const pierLen = Math.max(868, maxB * berthPitch + 12);
-      const fairwayX = 46 + pierLen + 42;
-      const chStartX = fairwayX + 46;
-      const totalW = chStartX + 274;
-      const rowStep = 172;
-      const totalH = Math.max(556, pierMap.size * rowStep + 38);
-      svg.setAttribute("viewBox", `0 0 ${totalW} ${totalH}`);
-
-      const defs = svgEl("defs");
-      const wg = svgEl("linearGradient", { id: "waterGrad", x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
-      wg.appendChild(svgEl("stop", { offset: "0%", "stop-color": "#dbeafe" }));
-      wg.appendChild(svgEl("stop", { offset: "55%", "stop-color": "#bae6fd" }));
-      wg.appendChild(svgEl("stop", { offset: "100%", "stop-color": "#93c5fd" }));
-      defs.appendChild(wg);
-
-      const cg = svgEl("linearGradient", { id: "channelGrad", x1: "0%", y1: "0%", x2: "100%", y2: "0%" });
-      cg.appendChild(svgEl("stop", { offset: "0%", "stop-color": "#93c5fd", "stop-opacity": "0.35" }));
-      cg.appendChild(svgEl("stop", { offset: "100%", "stop-color": "#0284c7", "stop-opacity": "0.22" }));
-      defs.appendChild(cg);
-
-      const mk = svgEl("marker", { id: "simArrow", markerWidth: "8", markerHeight: "8", refX: "7", refY: "3.5", orient: "auto" });
-      mk.appendChild(svgEl("polygon", { points: "0 0, 8 3.5, 0 7", fill: "#0369a1" }));
-      defs.appendChild(mk);
-      svg.appendChild(defs);
-
-      // 1. OPEN HARBOUR BASIN WATER BODY
-      svg.appendChild(svgEl("rect", { x: 44, y: 10, width: totalW - 54, height: totalH - 20, fill: "url(#waterGrad)", stroke: "#60a5fa", "stroke-width": 1.2 }));
-
-      // Deep-water North-South Navigation Fairway Corridor
-      svg.appendChild(svgEl("rect", { x: fairwayX - 28, y: 14, width: 56, height: totalH - 28, fill: "url(#channelGrad)" }));
-      svg.appendChild(svgEl("line", { x1: fairwayX, y1: 36, x2: fairwayX, y2: totalH - 26, stroke: "#0284c7", "stroke-width": 1.5, "stroke-dasharray": "7,6", opacity: "0.5" }));
-      svg.appendChild(svgEl("text", { x: fairwayX, y: 26, "text-anchor": "middle", fill: "#0369a1", "font-family": "monospace", "font-size": 9.5, "font-weight": "bold" }, "FAIRWAY"));
-
-      // Subtle ocean waves across basins & fairway
-      for (let wy = 165; wy < totalH - 20; wy += 172) {
-        for (let wx = 85; wx < fairwayX - 50; wx += 140) {
-          svg.appendChild(svgEl("path", {
-            d: `M ${wx} ${wy} Q ${wx + 16} ${wy - 4} ${wx + 32} ${wy} T ${wx + 64} ${wy}`,
-            fill: "none", stroke: "#ffffff", "stroke-width": 1.5, opacity: "0.58"
-          }));
-        }
-      }
-      for (let wy = 48; wy < totalH - 35; wy += 58) {
-        svg.appendChild(svgEl("path", {
-          d: `M ${fairwayX - 18} ${wy} Q ${fairwayX - 6} ${wy - 3} ${fairwayX + 6} ${wy} T ${fairwayX + 20} ${wy}`,
-          fill: "none", stroke: "#ffffff", "stroke-width": 1.3, opacity: "0.5"
-        }));
-      }
-
-      // Western concrete shoreline seawall
-      svg.appendChild(svgEl("rect", { x: 10, y: 10, width: 36, height: totalH - 20, fill: "#cbd5e1", stroke: "#64748b", "stroke-width": 1.5 }));
-      svg.appendChild(svgEl("rect", { x: 42, y: 10, width: 4, height: totalH - 20, fill: "#f59e0b", opacity: "0.8" }));
-      svg.appendChild(svgEl("text", {
-        x: 26, y: totalH / 2, "text-anchor": "middle", transform: `rotate(-90 26 ${totalH / 2})`,
-        fill: "#1e293b", "font-family": "sans-serif", "font-size": 10.5, "font-weight": "bold", "letter-spacing": "2"
-      }, "PELAGOS QUAYFRONT"));
-
-      // 2. EAST SEAWARD DEPARTURE CHANNELS + BREAKWATERS + NAVIGATION BUOYS
-      const chIds = Array.from(new Set(ds.voyage_order.map(vid => ds.voyages[vid].assigned_channel)));
-      const chPal = [
-        { color: "#0369a1", badgeBg: "#eff8ff" },
-        { color: "#047857", badgeBg: "#ecfdf5" },
-        { color: "#4338ca", badgeBg: "#eef2ff" },
-      ];
-      const chStep = Math.floor((totalH - 44) / Math.max(1, chIds.length));
-      svg.appendChild(svgEl("text", { x: chStartX + 128, y: 26, "text-anchor": "middle", fill: "#0369a1", "font-family": "sans-serif", "font-size": 10.5, "font-weight": "bold" }, "DEPARTURE CHANNELS (TO OPEN SEA)"));
-
-      chIds.forEach((cid, i) => {
-        const pal = chPal[i % chPal.length];
-        const cyTop = 36 + i * chStep;
-        const cyH = chStep - 24;
-        const cyMid = cyTop + cyH / 2;
-
-        // Open deep-water channel passage
-        svg.appendChild(svgEl("rect", { x: chStartX, y: cyTop, width: 260, height: cyH, rx: 4, fill: "#7dd3fc", opacity: "0.42", stroke: pal.color, "stroke-width": 1.2, "stroke-dasharray": "5,3" }));
-        // Seaward navigation lane chevron arrow
-        svg.appendChild(svgEl("line", { x1: fairwayX + 8, y1: cyMid, x2: chStartX + 245, y2: cyMid, stroke: pal.color, "stroke-width": 1.6, "stroke-dasharray": "6,4", opacity: "0.55" }));
-        svg.appendChild(svgEl("polygon", { points: `${chStartX + 242},${cyMid - 5} ${chStartX + 254},${cyMid} ${chStartX + 242},${cyMid + 5}`, fill: pal.color, opacity: "0.75" }));
-
-        // Port (red) and Starboard (green) sea buoys at channel mouth
-        svg.appendChild(svgEl("circle", { cx: chStartX + 10, cy: cyTop + 10, r: 4.5, fill: "#ef4444", stroke: "#ffffff", "stroke-width": 1.2 }));
-        svg.appendChild(svgEl("circle", { cx: chStartX + 10, cy: cyTop + cyH - 10, r: 4.5, fill: "#10b981", stroke: "#ffffff", "stroke-width": 1.2 }));
-
-        // Channel live info buoy card
-        const chV = ds.voyage_order.filter(vid => ds.voyages[vid].assigned_channel === cid);
-        const chM = chV.reduce((a, vid) => a + Math.max(0, ds.transit_times[`${shownAssign[vid]}|${cid}`]), 0);
-        svg.appendChild(svgEl("rect", { x: chStartX + 24, y: cyMid - 34, width: 210, height: 68, rx: 4, fill: "rgba(255,255,255,0.93)", stroke: pal.color, "stroke-width": 1.5 }));
-        svg.appendChild(svgEl("text", { x: chStartX + 34, y: cyMid - 14, fill: pal.color, "font-family": "monospace", "font-size": 12.5, "font-weight": "bold" }, cid));
-        svg.appendChild(svgEl("text", { x: chStartX + 34, y: cyMid + 5, fill: "#0f172a", "font-family": "monospace", "font-size": 11, "font-weight": "bold" }, `${chV.length} voyages | ${chM} min`));
-        svg.appendChild(svgEl("text", { x: chStartX + 34, y: cyMid + 22, fill: "#475569", "font-family": "monospace", "font-size": 9.2 }, chV.map(v => v.replace(/^\d+_/, "")).join(", ")));
-
-        // Concrete breakwater headland separating adjacent sea channels
-        if (i < chIds.length - 1) {
-          const bwY = cyTop + cyH + 5;
-          svg.appendChild(svgEl("polygon", {
-            points: `${chStartX + 6},${bwY + 7} ${chStartX + 22},${bwY} ${chStartX + 258},${bwY} ${chStartX + 258},${bwY + 14} ${chStartX + 22},${bwY + 14}`,
-            fill: "#cbd5e1", stroke: "#64748b", "stroke-width": 1.2
-          }));
-          svg.appendChild(svgEl("text", { x: chStartX + 135, y: bwY + 10, "text-anchor": "middle", fill: "#475569", "font-family": "sans-serif", "font-size": 8, "font-weight": "bold" }, "BREAKWATER"));
-        }
-      });
-
-      // Map occupants currently moored (skip ship currently sailing in animation layer)
-      const occupants = {};
-      ds.berth_order.forEach(bid => occupants[bid] = []);
-      ds.voyage_order.forEach(vid => {
-        if (pb.animatingMove && pb.animatingMove.vid === vid) return;
-        if (occupants[shownAssign[vid]]) occupants[shownAssign[vid]].push(vid);
-      });
-
-      const piers = Array.from(pierMap.entries()).map(([sector, bList], idx) => ({
-        idx, sector, label: `${sector.replace(/_/g, " ")} (Primary: ${ds.berths[bList[0]].primary_channel})`,
-        x: 46, y: 24 + idx * rowStep, berths: bList,
-      }));
-
-      const berthCoords = {};
-      piers.forEach(p => {
-        const apronH = 40;
-        const slipY = p.y + apronH + 6;
-        const slipH = 88;
-        const actualPierW = Math.max(pierLen, p.berths.length * berthPitch + 14);
-
-        // 3. CONCRETE PIER QUAY APRON + YELLOW EDGE STRIPE
-        svg.appendChild(svgEl("polygon", {
-          points: `${p.x},${p.y} ${p.x + actualPierW},${p.y} ${p.x + actualPierW + 10},${p.y + 20} ${p.x + actualPierW},${p.y + apronH} ${p.x},${p.y + apronH}`,
-          fill: "#e2e8f0", stroke: "#64748b", "stroke-width": 1.5
-        }));
-        svg.appendChild(svgEl("rect", { x: p.x, y: p.y + apronH - 4, width: actualPierW, height: 4, fill: "#f59e0b", opacity: "0.85" }));
-        svg.appendChild(svgEl("circle", { cx: p.x + actualPierW + 2, cy: p.y + 20, r: 3.5, fill: "#0284c7" })); // Pier head beacon
-        svg.appendChild(svgEl("text", { x: p.x + 10, y: p.y + 13, fill: "#1e293b", "font-family": "sans-serif", "font-size": 10.5, "font-weight": "bold" }, p.label));
-
-        p.berths.forEach((bid, bIdx) => {
-          const b = ds.berths[bid];
-          const bx = p.x + 8 + bIdx * berthPitch;
-          const cx = bx + berthW / 2;
-          const shipCy = slipY + 26;
-          berthCoords[bid] = { x: bx, y: p.y, slipY, slipH, w: berthW, cx, cy: shipCy, shipCy, pierIdx: p.idx };
-
-          // Berth header on the concrete pier apron right above the water slip
-          svg.appendChild(svgEl("rect", { x: bx, y: p.y + 17, width: berthW, height: 18, rx: 2, fill: b.mandatory_occupancy ? "#fef3c7" : "#ffffff", stroke: b.mandatory_occupancy ? "#d97706" : "#94a3b8", "stroke-width": 1 }));
-          const shortCorr = c => c.replace("ATLANTIC", "ATL").replace("NORDIC", "NORD").replace("BALTIC", "BAL").replace("IBERIAN", "IBER");
-          const corrTxt = b.designated_corridors.length ? b.designated_corridors.map(c => b.designated_corridors.length > 1 ? shortCorr(c) : c).join("|") : "GENERAL";
-          svg.appendChild(svgEl("text", { x: bx + 6, y: p.y + 29.5, fill: "#0f172a", "font-family": "monospace", "font-size": 11, "font-weight": "bold" }, bid));
-          svg.appendChild(svgEl("text", { x: bx + 35, y: p.y + 29.5, fill: "#475569", "font-family": "monospace", "font-size": 9 }, corrTxt));
-          if (b.mandatory_occupancy) {
-            svg.appendChild(svgEl("text", { x: bx + berthW - 6, y: p.y + 29.5, "text-anchor": "end", fill: "#b45309", "font-family": "monospace", "font-size": 8.5, "font-weight": "bold" }, "MANDATORY"));
-          } else {
-            svg.appendChild(svgEl("text", { x: bx + berthW - 6, y: p.y + 29.5, "text-anchor": "end", fill: "#64748b", "font-family": "monospace", "font-size": 8 }, b.allowed_vessel_classes.slice(0, 2).map(c => c.slice(0, 4)).join("|")));
-          }
-
-          // Mooring bollards along concrete quay edge
-          svg.appendChild(svgEl("circle", { cx: bx + 22, cy: p.y + apronH - 2, r: 3, fill: "#334155" }));
-          svg.appendChild(svgEl("circle", { cx: bx + berthW - 22, cy: p.y + apronH - 2, r: 3, fill: "#334155" }));
-
-          // Turning-basin water conflict eddy marker between adjacent conflicting berths
-          if (bIdx < p.berths.length - 1 && b.conflicting_berths.includes(p.berths[bIdx + 1])) {
-            const mx = bx + berthW + (berthPitch - berthW) / 2;
-            const my = slipY + slipH + 10;
-            svg.appendChild(svgEl("path", {
-              d: `M ${bx + berthW - 28} ${my - 4} Q ${mx} ${my + 12} ${bx + berthPitch + 28} ${my - 4}`,
-              fill: "none", stroke: "#dc2626", "stroke-width": 1.6, "stroke-dasharray": "4,3"
-            }));
-            svg.appendChild(svgEl("text", { x: mx, y: my + 12, "text-anchor": "middle", fill: "#b91c1c", "font-family": "monospace", "font-size": 8, "font-weight": "bold" }, "BASIN CONFLICT"));
-          }
-
-          // 4. WATER BERTH SLIP
-          const occs = occupants[bid] || [];
-          const isAnimSource = pb.animatingMove && pb.animatingMove.fromBid === bid;
-          const isAnimTarget = pb.animatingMove && pb.animatingMove.toBid === bid;
-          const hasV = occs.length > 1 || (b.mandatory_occupancy && occs.length === 0 && !isAnimTarget);
-          const slipStroke = isAnimTarget ? "#0284c7" : (hasV ? "#dc2626" : (occs.length ? "#38bdf8" : "#60a5fa"));
-
-          svg.appendChild(svgEl("rect", {
-            x: bx, y: slipY, width: berthW, height: slipH, rx: 3,
-            fill: isAnimTarget ? "rgba(224,242,254,0.65)" : "rgba(255,255,255,0.14)",
-            stroke: slipStroke,
-            "stroke-width": isAnimTarget || hasV ? 2 : 1,
-            "stroke-dasharray": occs.length ? "none" : "5,4"
-          }));
-
-          if (occs.length === 0) {
-            const label = isAnimTarget ? `INCOMING: ${pb.animatingMove.vid}` : (isAnimSource ? `UNDOCKING: ${pb.animatingMove.vid}` : "OPEN WATER SLIP");
-            svg.appendChild(svgEl("text", { x: cx, y: slipY + 46, "text-anchor": "middle", fill: isAnimTarget ? "#0369a1" : "#1e3a8a", opacity: isAnimTarget ? "1" : "0.55", "font-family": "monospace", "font-size": 10, "font-weight": "bold" }, label));
-          } else {
-            occs.forEach((vid, oIdx) => {
-              const v = ds.voyages[vid], isMoved = shownAssign[vid] !== v.baseline_berth_id, isLocked = Boolean(v.locked_berth_id);
-              const tVal = ds.transit_times[`${bid}|${v.assigned_channel}`], tBase = ds.transit_times[`${v.baseline_berth_id}|${v.assigned_channel}`];
-              let fillCol = "#f8fafc", borderCol = "#475569", subCol = "#334155";
-              if (isLocked) { fillCol = "#fef3c7"; borderCol = "#d97706"; subCol = "#92400e"; }
-              else if (isMoved) { fillCol = "#dbeafe"; borderCol = "#0284c7"; subCol = "#0369a1"; }
-              if (occs.length > 1) { fillCol = "#fee2e2"; borderCol = "#dc2626"; subCol = "#991b1b"; }
-
-              const subTxt = isLocked
-                ? `LOCKED @ ${bid} (${tVal}m)`
-                : (isMoved ? `${v.baseline_berth_id}->${bid} (${tBase}m->${tVal}m)` : `MOORED @ ${bid} (${tVal}m)`);
-              const shipG = drawShipVessel(cx, shipCy + oIdx * 18, v, fillCol, borderCol, subCol, subTxt, 0, false, p.y + apronH);
-              shipG.addEventListener("click", () => selectVoyageForInspection(vid, true));
-              svg.appendChild(shipG);
-            });
-          }
-        });
-      });
-
-      // 5. ANIMATED SAILING SHIP LAYER (STRICTLY NAVIGATING OPEN WATER BASINS & FAIRWAY)
-      if (pb.animatingMove) {
-        const m = pb.animatingMove;
-        const c1 = berthCoords[m.fromBid], c2 = berthCoords[m.toBid];
-        if (c1 && c2) {
-          const pts = computeWaterRouteWaypoints(c1, c2);
-          const dStr = pts.map((pt, idx) => `${idx === 0 ? "M" : "L"} ${pt.x} ${pt.y}`).join(" ");
-          svg.appendChild(svgEl("path", {
-            d: dStr, fill: "none", stroke: "#0369a1", "stroke-width": 2.6, "stroke-dasharray": "7,4", "marker-end": "url(#simArrow)", opacity: "0.85"
-          }));
-          const pose = samplePolylinePose(pts, m.progress);
-          const v = ds.voyages[m.vid];
-          const movingShip = drawShipVessel(
-            pose.x, pose.y, v,
-            "#dbeafe", "#0284c7", "#0369a1",
-            `SAILING ${m.fromBid}->${m.toBid} (-${m.saved}m)`,
-            pose.angle, true, null
-          );
-          svg.appendChild(movingShip);
-        }
-      }
-      pb.berthCoords = berthCoords;
-    }
-
-    function selectVoyageForInspection(vid, jumpToTab2 = false) {
-      STATE.inspectedVoyageId = vid;
-      const sel = document.getElementById("inspectVoyageSel");
-      if (sel) sel.value = vid;
-      renderVoyageInspector();
-      if (jumpToTab2) switchTab("verify");
-    }
-
-    function onInspectVoyageChange() {
-      STATE.inspectedVoyageId = document.getElementById("inspectVoyageSel").value;
-      renderVoyageInspector();
-    }
-
     function renderRosterTable() {
       const ds = STATE.dataset;
       if (!ds) return;
@@ -1608,7 +2217,7 @@
           const tOpt = ds.transit_times[`${bid}|${v.assigned_channel}`];
           return `<option value="${bid}" ${bid === revBid ? "selected" : ""}>${tOpt < 0 ? `${bid} (BARRED)` : `${bid} (${tOpt}m)`}</option>`;
         }).join("");
-        return `<tr><td><strong>${vid}</strong></td><td>${v.vessel_class}<br/><span style="color:var(--muted); font-size:10px;">${v.trade_corridor} &bull; ${v.assigned_channel}</span></td><td>${v.scheduled_departure}</td><td>${v.baseline_berth_id} (${tBase}m)</td><td><select data-vid="${vid}" onchange="onBerthDropdownChange(this)">${opts}</select></td><td>${tRev >= 0 ? tRev + "m" : "BARRED"}</td><td style="font-weight:700; color:${typeof delta === "number" && delta < 0 ? "#059669" : (typeof delta === "number" && delta > 0 ? "#d97706" : "#64748b")}">${typeof delta === "number" ? (delta > 0 ? "+" + delta : delta) + "m" : "ERR"}</td><td>${tagHtml}</td></tr>`;
+        return `<tr><td><strong>${vid}</strong></td><td>${v.vessel_class}<br/><span style="color:var(--muted); font-size:10px;">${v.trade_corridor} &bull; ${v.assigned_channel}</span></td><td>${v.scheduled_departure}</td><td>${v.baseline_berth_id} (${tBase}m)</td><td><select data-vid="${vid}" onchange="onBerthDropdownChange(this)">${opts}</select></td><td>${tRev >= 0 ? tRev + "m" : "BARRED"}</td><td style="font-weight:700; color:${typeof delta === "number" && delta < 0 ? "#34d399" : (typeof delta === "number" && delta > 0 ? "#fbbf24" : "#8ca3c2")}">${typeof delta === "number" ? (delta > 0 ? "+" + delta : delta) + "m" : "ERR"}</td><td>${tagHtml}</td></tr>`;
       }).join("");
     }
 
@@ -1642,20 +2251,20 @@
       const p = currentParams(), dt = p.delta_t, strictLt = p.strict_lt;
       const minT = 55, maxT = 185, leftPad = 140, rightPad = 24, width = 920 - leftPad - rightPad;
       const xScale = t => leftPad + ((t - minT) / (maxT - minT)) * width;
-      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 920, height: 315, fill: "#ffffff" }));
+      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 920, height: 315, fill: "#071222" }));
       for (let t = 60; t <= 180; t += 15) {
         const x = xScale(t);
-        svg.appendChild(svgEl("line", { x1: x, y1: 24, x2: x, y2: 290, stroke: "#e2e8f0", "stroke-width": 1 }));
-        svg.appendChild(svgEl("text", { x: x - 14, y: 16, fill: "#64748b", "font-family": "monospace", "font-size": 10 }, `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`));
+        svg.appendChild(svgEl("line", { x1: x, y1: 24, x2: x, y2: 290, stroke: "#1e3a5f", "stroke-width": 1 }));
+        svg.appendChild(svgEl("text", { x: x - 14, y: 16, fill: "#8ca3c2", "font-family": "monospace", "font-size": 10 }, `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`));
       }
       const rowY = {};
       ds.voyage_order.forEach((vid, idx) => {
         const v = ds.voyages[vid], y = 34 + idx * 25, bid = STATE.activeAssignments[vid], moved = bid !== v.baseline_berth_id;
         rowY[vid] = y + 9;
-        svg.appendChild(svgEl("text", { x: 8, y: y + 13, fill: moved ? "#0369a1" : "#334155", "font-family": "monospace", "font-size": 10.5, "font-weight": "bold" }, `${vid} (${bid}) ${v.scheduled_departure}`));
+        svg.appendChild(svgEl("text", { x: 8, y: y + 13, fill: moved ? "#38bdf8" : "#cbd5e1", "font-family": "monospace", "font-size": 10.5, "font-weight": "bold" }, `${vid} (${bid}) ${v.scheduled_departure}`));
         const x1 = xScale(Math.max(minT, v.depart_min_from_00 - dt)), x2 = xScale(Math.min(maxT, v.depart_min_from_00 + dt));
-        svg.appendChild(svgEl("rect", { x: x1, y: y + 3, width: x2 - x1, height: 12, fill: moved ? "#e0f2fe" : "#f1f5f9", stroke: moved ? "#0284c7" : "#94a3b8", "stroke-width": 1 }));
-        svg.appendChild(svgEl("rect", { x: xScale(v.depart_min_from_00) - 3, y: y + 1, width: 6, height: 16, fill: v.locked_berth_id ? "#d97706" : (moved ? "#0284c7" : "#334155") }));
+        svg.appendChild(svgEl("rect", { x: x1, y: y + 3, width: x2 - x1, height: 12, fill: moved ? "rgba(14,165,233,0.22)" : "rgba(148,163,184,0.12)", stroke: moved ? "#0ea5e9" : "#334155", "stroke-width": 1 }));
+        svg.appendChild(svgEl("rect", { x: xScale(v.depart_min_from_00) - 3, y: y + 1, width: 6, height: 16, fill: v.locked_berth_id ? "#f59e0b" : (moved ? "#38bdf8" : "#94a3b8") }));
       });
       const vids = ds.voyage_order;
       for (let i = 0; i < vids.length; i++) {
@@ -1668,9 +2277,9 @@
           const bothUntouched = (bu === u.baseline_berth_id) && (bv === v.baseline_berth_id);
           if (!baseConf && !actConf) continue;
           const x1 = xScale(u.depart_min_from_00), y1 = rowY[u.voyage_id], x2 = xScale(v.depart_min_from_00), y2 = rowY[v.voyage_id], xm = Math.max(x1, x2) + 28;
-          let color = "#059669", dash = "2,2", label = `RESOLVED (${diff}m)`;
-          if (actConf && !bothUntouched) { color = "#dc2626"; dash = "none"; label = `CONFLICT (${diff}m)`; }
-          else if (actConf && bothUntouched) { color = "#d97706"; dash = "4,3"; label = `WAIVED (${diff}m)`; }
+          let color = "#34d399", dash = "2,2", label = `RESOLVED (${diff}m)`;
+          if (actConf && !bothUntouched) { color = "#f87171"; dash = "none"; label = `CONFLICT (${diff}m)`; }
+          else if (actConf && bothUntouched) { color = "#fbbf24"; dash = "4,3"; label = `WAIVED (${diff}m)`; }
           svg.appendChild(svgEl("path", { d: `M ${x1} ${y1} L ${xm} ${y1} L ${xm} ${y2} L ${x2} ${y2}`, fill: "none", stroke: color, "stroke-width": 1.6, "stroke-dasharray": dash }));
           svg.appendChild(svgEl("text", { x: xm + 6, y: (y1 + y2) / 2 + 3, fill: color, "font-family": "monospace", "font-size": 10, "font-weight": "bold" }, label));
         }
@@ -1708,7 +2317,7 @@
           }
         });
         const cls = isCurrent ? "current" : (reasons.some(r => r.startsWith("CONFLICT")) ? "conflict" : (reasons.length ? "blocked" : "ok"));
-        const msg = isCurrent ? `<strong style="color:var(--blue-dark);">ACTIVE BERTH</strong>` : (!reasons.length ? `<span style="color:var(--green); font-weight:600;">ELIGIBLE (${tVal - tCur >= 0 ? "+" : ""}${tVal - tCur}m)</span>` : reasons.join(" &bull; "));
+        const msg = isCurrent ? `<strong style="color:#38bdf8;">ACTIVE BERTH</strong>` : (!reasons.length ? `<span style="color:#34d399; font-weight:600;">ELIGIBLE (${tVal - tCur >= 0 ? "+" : ""}${tVal - tCur}m)</span>` : reasons.join(" &bull; "));
         return `<div class="compat-cell ${cls}"><div style="display:flex; justify-content:space-between; font-family:var(--mono); font-weight:700;"><span>${bid}</span><span>${tVal >= 0 ? tVal + "m" : "BARRED"}</span></div><div style="font-size:11px; margin-top:2px;">${msg}</div></div>`;
       }).join("");
     }
@@ -1716,30 +2325,16 @@
     function renderTelemetryAndSolvers() {
       const ds = STATE.dataset, ba = STATE.baseline_audit;
       if (!ds || !ba) return;
-
-      // Solver comparison (purely Round 1 deterministic objective & feasibility)
-      const rows = [];
-      rows.push({
-        name: "Baseline Berthing Roster (Manual)",
-        key: "BASELINE",
-        status: "BASELINE",
-        feas: ba.is_feasible,
-        transit: ba.baseline_transit_time,
-        savings: 0,
-        moves: 0,
-        runtime: "0.00 ms",
-      });
+      const rows = [{
+        name: "Baseline Berthing Roster (Manual)", key: "BASELINE", status: "BASELINE",
+        feas: ba.is_feasible, transit: ba.baseline_transit_time, savings: 0, moves: 0, runtime: "0.00 ms",
+      }];
       STATE.results.forEach(r => {
         const feas = r.verification && r.verification.is_feasible;
         rows.push({
-          name: r.algorithm,
-          key: r.algorithm,
-          status: r.status,
-          feas,
-          transit: r.total_transit_time,
-          savings: ba.baseline_transit_time - r.total_transit_time,
-          moves: r.reassignments_used,
-          runtime: `${r.runtime_ms} ms`,
+          name: r.algorithm, key: r.algorithm, status: r.status, feas,
+          transit: r.total_transit_time, savings: ba.baseline_transit_time - r.total_transit_time,
+          moves: r.reassignments_used, runtime: `${r.runtime_ms} ms`,
         });
       });
 
@@ -1749,14 +2344,13 @@
           <td>${r.status}</td>
           <td><span class="tag ${r.feas ? "tag-pass" : "tag-fail"}">${r.feas ? "PASS (9/9)" : "FAIL"}</span></td>
           <td><strong>${r.transit >= 0 ? r.transit + " min" : "INFEASIBLE"}</strong></td>
-          <td style="color:${r.savings > 0 ? "var(--green)" : "var(--muted)"}; font-weight:700;">${r.savings > 0 ? "-" + r.savings + " min" : "0 min"}</td>
+          <td style="color:${r.savings > 0 ? "#34d399" : "#8ca3c2"}; font-weight:700;">${r.savings > 0 ? "-" + r.savings + " min" : "0 min"}</td>
           <td>${r.moves} / ${ba.budget_k}</td>
           <td>${r.runtime}</td>
           <td><button class="sm" onclick="loadPipelineResultToWorkspace('${r.key}')">Load in Harbour</button></td>
         </tr>
       `).join("");
 
-      // Dataset 101 Reference Tables
       document.querySelector("#berthDirectoryTable tbody").innerHTML = ds.berth_order.map(bid => {
         const b = ds.berths[bid];
         return `<tr><td><strong>${bid}</strong></td><td>${b.pier_sector.replace("_PIER", "")}</td><td>${b.allowed_vessel_classes.join(", ")}</td><td>${b.designated_corridors.length ? b.designated_corridors.join(", ") : "GENERAL"}</td><td>${b.conflicting_berths.length ? b.conflicting_berths.join(", ") : "NONE"}</td><td>${b.mandatory_occupancy ? `<span class="tag tag-lock">YES</span>` : "NO"}</td></tr>`;
@@ -1767,7 +2361,7 @@
       const chList = Array.from(new Set(Object.keys(ds.transit_times).map(k => k.split("|")[1])));
       document.querySelector("#transitMatrixTable thead tr").innerHTML = `<th>Berth</th>${chList.map(c => `<th>${c}</th>`).join("")}<th>Voyage</th>`;
       document.querySelector("#transitMatrixTable tbody").innerHTML = ds.berth_order.map(bid => {
-        const vals = chList.map(ch => { const t = ds.transit_times[`${bid}|${ch}`]; return t === undefined ? `<td>—</td>` : (t < 0 ? `<td style="color:var(--red); background:var(--red-tint);">-1</td>` : `<td>${t}m</td>`); }).join("");
+        const vals = chList.map(ch => { const t = ds.transit_times[`${bid}|${ch}`]; return t === undefined ? `<td>—</td>` : (t < 0 ? `<td style="color:#f87171; background:rgba(239,68,68,0.16);">-1</td>` : `<td>${t}m</td>`); }).join("");
         return `<tr><td><strong>${bid}</strong></td>${vals}<td>${occMap[bid] || `<span style="color:var(--muted);">Idle</span>`}</td></tr>`;
       }).join("");
     }
@@ -1798,8 +2392,12 @@
       appendLog(nowTs(), "OK", `Downloaded Round 1 deliverable: ${ds.dataset_id}_revised_berthing_roster.csv`);
     }
 
+    // Boot engine
+    preloadSprites();
+    initCanvasInteractions();
     resetStages("Queued");
     runOptimization();
+    requestAnimationFrame(renderHarbourLoop);
   </script>
 </body>
 </html>

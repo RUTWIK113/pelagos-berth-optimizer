@@ -220,6 +220,24 @@ class PelagosHandler(BaseHTTPRequestHandler):
             self.wfile.write(body)
             return
 
+        if parsed.path.startswith("/assets/"):
+            rel_name = os.path.basename(urllib.parse.unquote(parsed.path[len("/assets/"):]))
+            assets_dir = os.path.join(STATIC_DIR, "assets")
+            asset_path = os.path.abspath(os.path.join(assets_dir, rel_name))
+            if rel_name and os.path.commonpath([os.path.abspath(assets_dir), asset_path]) == os.path.abspath(assets_dir) and os.path.isfile(asset_path):
+                with open(asset_path, "rb") as f:
+                    body = f.read()
+                ctype = "image/png" if rel_name.lower().endswith(".png") else "application/octet-stream"
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Cache-Control", "public, max-age=3600")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            self.send_error(HTTPStatus.NOT_FOUND, "Asset Not Found")
+            return
+
         if parsed.path == "/api/init":
             try:
                 self._send_json(HTTPStatus.OK, _run_pipeline({"algorithm": "all"}))
