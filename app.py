@@ -16,6 +16,7 @@ from pelagos_optimizer import (
     MODEL_CATALOG,
     load_dataset,
     run_model,
+    solve_cpsat,
     solve_ga_local_search,
     solve_greedy,
     solve_milp,
@@ -103,7 +104,9 @@ def _run_pipeline(payload: Dict[str, Any]) -> Dict[str, Any]:
     results = []
     if algorithm in ("all", "greedy"):
         results.append(solve_greedy(ds, budget_k=budget_k, delta_t=delta_t, corridor_mode=corridor_mode, strict_lt=strict_lt))
-    if algorithm in ("all", "ga"):
+    if algorithm in ("all", "cpsat"):
+        results.append(solve_cpsat(ds, budget_k=budget_k, delta_t=delta_t, corridor_mode=corridor_mode, strict_lt=strict_lt))
+    elif algorithm == "ga":
         results.append(solve_ga_local_search(ds, budget_k=budget_k, delta_t=delta_t, corridor_mode=corridor_mode, strict_lt=strict_lt))
     if algorithm in ("all", "milp"):
         results.append(solve_milp(ds, budget_k=budget_k, delta_t=delta_t, corridor_mode=corridor_mode, strict_lt=strict_lt))
@@ -313,13 +316,13 @@ class PelagosHandler(BaseHTTPRequestHandler):
             log(f"Greedy finished in {r_greedy.runtime_ms} ms -> {r_greedy.total_transit_time} min ({r_greedy.reassignments_used} moves).", "OK")
             self._emit_sse("stage", {"id": "greedy", "status": "done", "detail": f"{r_greedy.total_transit_time} min, {r_greedy.reassignments_used} moves ({r_greedy.runtime_ms} ms)"})
 
-            # Stage 4: GA + Local Search
-            self._emit_sse("stage", {"id": "ga", "status": "running", "detail": "Evolving GA population + local search..."})
-            log("Running Genetic Algorithm (pop=50, gen=80) + 1-opt/2-swap local search...")
-            r_ga = solve_ga_local_search(ds, budget_k=budget_k, delta_t=delta_t, corridor_mode=corridor_mode, strict_lt=strict_lt)
-            results.append(r_ga)
-            log(f"GA + Local Search finished in {r_ga.runtime_ms} ms -> {r_ga.total_transit_time} min ({r_ga.reassignments_used} moves).", "OK")
-            self._emit_sse("stage", {"id": "ga", "status": "done", "detail": f"{r_ga.total_transit_time} min, {r_ga.reassignments_used} moves ({r_ga.runtime_ms} ms)"})
+            # Stage 4: CP-SAT (OR-Tools)
+            self._emit_sse("stage", {"id": "cpsat", "status": "running", "detail": "Solving boolean SAT clauses with OR-Tools CP-SAT..."})
+            log("Formulating CP-SAT model & solving with Google OR-Tools...")
+            r_cpsat = solve_cpsat(ds, budget_k=budget_k, delta_t=delta_t, corridor_mode=corridor_mode, strict_lt=strict_lt)
+            results.append(r_cpsat)
+            log(f"CP-SAT {r_cpsat.status} in {r_cpsat.runtime_ms} ms -> {r_cpsat.total_transit_time} min (gap={r_cpsat.optimality_gap_pct}%, {r_cpsat.reassignments_used} moves).", "OK")
+            self._emit_sse("stage", {"id": "cpsat", "status": "done", "detail": f"{r_cpsat.status} {r_cpsat.total_transit_time} min, gap {r_cpsat.optimality_gap_pct}% ({r_cpsat.runtime_ms} ms)"})
 
             # Stage 5: Exact MILP
             self._emit_sse("stage", {"id": "milp", "status": "running", "detail": "Solving 0-1 MILP via HiGHS Branch-and-Cut..."})

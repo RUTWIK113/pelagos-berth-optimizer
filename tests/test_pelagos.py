@@ -10,6 +10,7 @@ from app import _run_pipeline, _simulate_models, _verify_custom
 from pelagos_optimizer import (
     MODEL_CATALOG,
     load_dataset,
+    solve_cpsat,
     solve_ga_local_search,
     solve_greedy,
     solve_milp,
@@ -112,17 +113,24 @@ class TestPelagosEdgeCases(unittest.TestCase):
         self.assertIn("Turning-Basin Conflict", categories)
         self.assertIn("Trade Corridor", categories)
 
-    def test_milp_optimal_solution(self) -> None:
-        res = solve_milp(self.ds)
-        self.assertEqual(res.status, "OPTIMAL")
-        self.assertTrue(res.is_optimal)
-        self.assertEqual(res.optimality_gap_pct, 0.0)
-        self.assertEqual(res.total_transit_time, 73)
-        self.assertEqual(res.reassignments_used, 4)
-        self.assertTrue(res.verification.is_feasible)
-        self.assertEqual(res.assignments["V101_01"], "B01")
-        self.assertEqual(res.assignments["V101_05"], "B05")
-        self.assertEqual(res.assignments["V101_09"], "B09")
+    def test_milp_and_cpsat_optimal_parity(self) -> None:
+        for fn in (solve_milp, solve_cpsat):
+            res = fn(self.ds)
+            self.assertEqual(res.status, "OPTIMAL", f"{fn.__name__} not OPTIMAL")
+            self.assertTrue(res.is_optimal)
+            self.assertEqual(res.optimality_gap_pct, 0.0)
+            self.assertEqual(res.total_transit_time, 73)
+            self.assertEqual(res.reassignments_used, 4)
+            self.assertTrue(res.verification.is_feasible)
+            self.assertEqual(res.assignments["V101_01"], "B01")
+            self.assertEqual(res.assignments["V101_05"], "B05")
+            self.assertEqual(res.assignments["V101_09"], "B09")
+            # Also confirm parity on strict_certified_only & budget sweep
+            r_b = fn(self.ds, corridor_mode="strict_certified_only")
+            self.assertEqual(r_b.total_transit_time, 82)
+            r_k3 = fn(self.ds, budget_k=3)
+            self.assertEqual(r_k3.total_transit_time, 74)
+            self.assertLessEqual(r_k3.reassignments_used, 3)
 
     def test_budget_k_monotonicity_sweep(self) -> None:
         prev_obj = 10**9
@@ -236,7 +244,7 @@ class TestPelagosEdgeCases(unittest.TestCase):
         r0 = solve_milp(ds_mand, budget_k=0)
         self.assertEqual(r0.status, "INFEASIBLE")
         # K=2 must repair both mandatory berths across all 3 solvers
-        for fn in (solve_milp, solve_greedy, solve_ga_local_search):
+        for fn in (solve_milp, solve_cpsat, solve_greedy, solve_ga_local_search):
             r2 = fn(ds_mand, budget_k=2)
             self.assertTrue(r2.verification.is_feasible, f"{fn.__name__} failed to repair mandatory berths")
 
@@ -244,7 +252,7 @@ class TestPelagosEdgeCases(unittest.TestCase):
         # V001 uses CH_A, bar CH_A on every berth
         barred = {(f"B{i+1:02d}", "CH_A") for i in range(4)}
         ds_imp = _make_synthetic_dataset(n_voyages=2, n_berths=4, budget_k=2, barred_pairs=barred)
-        for fn in (solve_milp, solve_greedy, solve_ga_local_search):
+        for fn in (solve_milp, solve_cpsat, solve_greedy, solve_ga_local_search):
             res = fn(ds_imp)
             self.assertEqual(res.status, "INFEASIBLE")
             self.assertFalse(res.verification.is_feasible)

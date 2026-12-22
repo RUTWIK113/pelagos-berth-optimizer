@@ -17,6 +17,7 @@ from .solvers import (
     _count_moves,
     _total_transit,
     _violation_score,
+    solve_cpsat,
     solve_ga_local_search,
     solve_greedy,
     solve_milp,
@@ -425,9 +426,14 @@ def run_model(
         r = solve_milp(dataset, budget_k=k_limit, delta_t=dt_limit, corridor_mode=corridor_mode, strict_lt=strict_lt)
         return _build_result(spec, dataset, r.assignments, r.runtime_ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, r.is_optimal, r.lower_bound, r.notes)
 
-    # 2. CP-SAT (Constraint-Guided Exact) & 4. CP & 6. Branch-and-Bound
-    if model_id in ("cpsat", "cp", "branch_bound"):
-        use_mrv = model_id in ("cpsat", "cp")
+    # 2. CP-SAT (Google OR-Tools SAT/Constraint Programming Exact)
+    if model_id == "cpsat":
+        r = solve_cpsat(dataset, budget_k=k_limit, delta_t=dt_limit, corridor_mode=corridor_mode, strict_lt=strict_lt)
+        return _build_result(spec, dataset, r.assignments, r.runtime_ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, r.is_optimal, r.lower_bound, r.notes)
+
+    # 4. CP & 6. Branch-and-Bound
+    if model_id in ("cp", "branch_bound"):
+        use_mrv = model_id == "cp"
         assign, opt, lb, nodes = _solve_exact_cp_tree(dataset, k_limit, dt_limit, corridor_mode, strict_lt, use_mrv=use_mrv, time_limit_sec=2.0)
         ms = (time.perf_counter() - t0) * 1000.0
         return _build_result(spec, dataset, assign, ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, opt, lb, f"Explored {nodes} search nodes (MRV={use_mrv})")

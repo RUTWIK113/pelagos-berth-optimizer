@@ -550,8 +550,8 @@
           <label for="algSelect">Optimization Solver</label>
           <select id="algSelect" onchange="onAlgorithmSelectChange()">
             <option value="Exact MILP (HiGHS)">Exact MILP (HiGHS Optimal)</option>
+            <option value="CP-SAT (OR-Tools)">CP-SAT (OR-Tools Exact)</option>
             <option value="Greedy (1-Move Best Improvement)">Greedy (1-Move Heuristic)</option>
-            <option value="GA + Local Search (Benchmark)">GA + Local Search</option>
           </select>
         </div>
         <div class="field">
@@ -820,7 +820,7 @@
       { id: "load", title: "1. Load Data" },
       { id: "audit", title: "2. Audit Baseline" },
       { id: "greedy", title: "3. Greedy" },
-      { id: "ga", title: "4. GA + LS" },
+      { id: "cpsat", title: "4. CP-SAT" },
       { id: "milp", title: "5. Exact MILP" },
       { id: "verify", title: "6. Verify Rules" },
     ];

@@ -13,6 +13,11 @@ from .models import Dataset, SolverResult
 from .rules import is_assignment_allowed, pair_conflicts, voyages_overlap
 from .verifier import verify_roster
 
+try:
+    from ortools.sat.python import cp_model
+except ImportError:  # pragma: no cover
+    cp_model = None
+
 
 def _count_moves(dataset: Dataset, assignments: Dict[str, str]) -> int:
     return sum(
@@ -247,6 +252,197 @@ def solve_milp(
         runtime_ms=round(elapsed_ms, 2),
         verification=ver,
         notes=f"Vars={n_vars} (active={int(np.sum(ub > 0))}), Constraints={r_num}",
+    )
+
+
+def solve_cpsat(
+    dataset: Dataset,
+    budget_k: Optional[int] = None,
+    delta_t: Optional[int] = None,
+    corridor_mode: str = "general_purpose_none",
+    strict_lt: bool = True,
+    time_limit_sec: float = 60.0,
+) -> SolverResult:
+    """Exact CP-SAT solver powered by Google OR-Tools (ortools.sat.python.cp_model)."""
+    if cp_model is None:
+        raise RuntimeError("ortools is required for solve_cpsat. Run: pip install ortools")
+
+    t_start = time.perf_counter()
+    k_limit = dataset.params.reassignment_budget_k if budget_k is None else budget_k
+    dt_limit = dataset.params.conflict_window_delta_t if delta_t is None else delta_t
+    if k_limit < 0 or dt_limit < 0:
+        raise ValueError(f"budget_k and delta_t must be non-negative (got K={k_limit}, dt={dt_limit})")
+
+    vids = dataset.voyage_order
+    bids = dataset.berth_order
+    n_v = len(vids)
+    b_idx = {bid: j for j, bid in enumerate(bids)}
+    baseline_assign = {vid: dataset.voyages[vid].baseline_berth_id for vid in vids}
+
+    model = cp_model.CpModel()
+    x: Dict[Tuple[int, int], cp_model.IntVar] = {}
+    allowed_per_v: List[List[int]] = [[] for _ in range(n_v)]
+
+    for i, vid in enumerate(vids):
+        v = dataset.voyages[vid]
+        for j, bid in enumerate(bids):
+            b = dataset.berths[bid]
+            if is_assignment_allowed(dataset, v, b, corridor_mode=corridor_mode):
+                var = model.NewBoolVar(f"x_{i}_{j}")
+                x[(i, j)] = var
+                allowed_per_v[i].append(j)
+
+    # Check if any voyage has zero allowed berths
+    if any(len(lst) == 0 for lst in allowed_per_v):
+        elapsed_ms = (time.perf_counter() - t_start) * 1000.0
+        ver_fail = verify_roster(
+            dataset, baseline_assign, budget_k=k_limit, delta_t=dt_limit, corridor_mode=corridor_mode, strict_lt=strict_lt
+        )
+        return SolverResult(
+            algorithm="CP-SAT (OR-Tools)",
+            status="INFEASIBLE",
+            is_optimal=False,
+            assignments=baseline_assign,
+            total_transit_time=-1,
+            lower_bound=None,
+            optimality_gap_pct=None,
+            reassignments_used=0,
+            runtime_ms=round(elapsed_ms, 2),
+            verification=ver_fail if not ver_fail.is_feasible else None,
+            notes="At least one voyage has zero feasible berths.",
+        )
+
+    # 1. Exactly one berth per voyage
+    for i in range(n_v):
+        model.AddExactlyOne([x[(i, j)] for j in allowed_per_v[i]])
+
+    # 2. Berth exclusivity (with double-booked baseline waiver) & mandatory occupancy
+    baseline_occ: Dict[str, List[int]] = {bid: [] for bid in bids}
+    for i, vid in enumerate(vids):
+        baseline_occ[dataset.voyages[vid].baseline_berth_id].append(i)
+
+    clause_count = n_v
+    for j, bid in enumerate(bids):
+        occ_vars = [x[(i, j)] for i in range(n_v) if (i, j) in x]
+        if dataset.berths[bid].mandatory_occupancy:
+            if not occ_vars:
+                elapsed_ms = (time.perf_counter() - t_start) * 1000.0
+                return SolverResult(
+                    algorithm="CP-SAT (OR-Tools)",
+                    status="INFEASIBLE",
+                    is_optimal=False,
+                    assignments=baseline_assign,
+                    total_transit_time=-1,
+                    lower_bound=None,
+                    optimality_gap_pct=None,
+                    reassignments_used=0,
+                    runtime_ms=round(elapsed_ms, 2),
+                    verification=None,
+                    notes=f"Mandatory berth {bid} has no eligible vessel.",
+                )
+            model.Add(sum(occ_vars) >= 1)
+            clause_count += 1
+        base_holders = baseline_occ[bid]
+        if len(base_holders) <= 1:
+            if len(occ_vars) > 1:
+                model.AddAtMostOne(occ_vars)
+                clause_count += 1
+        else:
+            for i1 in range(n_v):
+                if (i1, j) not in x:
+                    continue
+                for i2 in range(i1 + 1, n_v):
+                    if (i2, j) not in x:
+                        continue
+                    if (i1 in base_holders) and (i2 in base_holders):
+                        continue
+                    model.AddBoolOr([x[(i1, j)].Not(), x[(i2, j)].Not()])
+                    clause_count += 1
+
+    # 3. Reassignment budget limit K
+    moved_vars = [
+        var
+        for (i, j), var in x.items()
+        if bids[j] != dataset.voyages[vids[i]].baseline_berth_id
+    ]
+    model.Add(sum(moved_vars) <= k_limit)
+    clause_count += 1
+
+    # 4. Turning-basin separation clauses (with legacy waiver on untouched pairs)
+    for i1 in range(n_v):
+        u = dataset.voyages[vids[i1]]
+        for i2 in range(i1 + 1, n_v):
+            v = dataset.voyages[vids[i2]]
+            if not voyages_overlap(u, v, dt_limit, strict_lt=strict_lt):
+                continue
+            for j1 in allowed_per_v[i1]:
+                b1_id = bids[j1]
+                for c_id in dataset.berths[b1_id].conflicting_berths:
+                    j2 = b_idx.get(c_id)
+                    if j2 is None or (i2, j2) not in x:
+                        continue
+                    if b1_id == u.baseline_berth_id and c_id == v.baseline_berth_id:
+                        continue
+                    model.AddBoolOr([x[(i1, j1)].Not(), x[(i2, j2)].Not()])
+                    clause_count += 1
+
+    # Objective: minimize cumulative harbour transit time
+    obj_terms = [
+        int(dataset.transit_times[(bids[j], dataset.voyages[vids[i]].assigned_channel)]) * var
+        for (i, j), var in x.items()
+    ]
+    model.Minimize(sum(obj_terms))
+
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = float(time_limit_sec)
+    status = solver.Solve(model)
+    elapsed_ms = (time.perf_counter() - t_start) * 1000.0
+
+    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        ver_fail = verify_roster(
+            dataset, baseline_assign, budget_k=k_limit, delta_t=dt_limit, corridor_mode=corridor_mode, strict_lt=strict_lt
+        )
+        return SolverResult(
+            algorithm="CP-SAT (OR-Tools)",
+            status="INFEASIBLE" if status == cp_model.INFEASIBLE else f"FAILED ({solver.StatusName(status)})",
+            is_optimal=False,
+            assignments=baseline_assign,
+            total_transit_time=-1,
+            lower_bound=None,
+            optimality_gap_pct=None,
+            reassignments_used=0,
+            runtime_ms=round(elapsed_ms, 2),
+            verification=ver_fail if not ver_fail.is_feasible else None,
+            notes=f"OR-Tools status={solver.StatusName(status)}",
+        )
+
+    assignments: Dict[str, str] = {}
+    for i, vid in enumerate(vids):
+        for j in allowed_per_v[i]:
+            if solver.BooleanValue(x[(i, j)]):
+                assignments[vid] = bids[j]
+                break
+
+    ver = verify_roster(
+        dataset, assignments, budget_k=k_limit, delta_t=dt_limit, corridor_mode=corridor_mode, strict_lt=strict_lt
+    )
+    obj = ver.total_transit_time
+    lb_val = float(solver.BestObjectiveBound())
+    is_opt = status == cp_model.OPTIMAL
+    gap = 0.0 if is_opt else (abs(obj - lb_val) / max(1.0, float(obj)) * 100.0)
+
+    return SolverResult(
+        algorithm="CP-SAT (OR-Tools)",
+        status="OPTIMAL" if is_opt else "FEASIBLE",
+        is_optimal=is_opt,
+        assignments=assignments,
+        total_transit_time=obj,
+        lower_bound=round(lb_val, 2),
+        optimality_gap_pct=round(gap, 3),
+        reassignments_used=ver.reassignments_used,
+        runtime_ms=round(elapsed_ms, 2),
+        verification=ver,
+        notes=f"BoolVars={len(x)}, Clauses={clause_count}",
     )
 
 

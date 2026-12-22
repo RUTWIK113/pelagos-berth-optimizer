@@ -10,7 +10,7 @@ from typing import Dict
 
 from pelagos_optimizer import (
     load_dataset,
-    solve_ga_local_search,
+    solve_cpsat,
     solve_greedy,
     solve_milp,
     verify_roster,
@@ -133,7 +133,7 @@ def main() -> None:
 
     results = [
         solve_greedy(ds, budget_k=args.budget_k, delta_t=args.delta_t, corridor_mode=args.corridor_mode),
-        solve_ga_local_search(ds, budget_k=args.budget_k, delta_t=args.delta_t, corridor_mode=args.corridor_mode),
+        solve_cpsat(ds, budget_k=args.budget_k, delta_t=args.delta_t, corridor_mode=args.corridor_mode),
         solve_milp(ds, budget_k=args.budget_k, delta_t=args.delta_t, corridor_mode=args.corridor_mode),
     ]
 

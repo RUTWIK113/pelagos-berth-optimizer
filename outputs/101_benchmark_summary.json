@@ -121,7 +121,7 @@
       "lower_bound": null,
       "optimality_gap_pct": null,
       "reassignments_used": 4,
-      "runtime_ms": 27.56,
+      "runtime_ms": 24.64,
       "verification": {
         "is_feasible": true,
         "total_transit_time": 73,
@@ -203,33 +203,33 @@
       "notes": "Iteratively selects best strictly-improving single-voyage move within budget K."
     },
     {
-      "algorithm": "GA + Local Search (Benchmark)",
-      "status": "FEASIBLE",
-      "is_optimal": false,
+      "algorithm": "CP-SAT (OR-Tools)",
+      "status": "OPTIMAL",
+      "is_optimal": true,
       "assignments": {
         "V101_01": "B01",
         "V101_02": "B03",
         "V101_03": "B02",
-        "V101_04": "B11",
+        "V101_04": "B12",
         "V101_05": "B05",
-        "V101_06": "B06",
-        "V101_07": "B07",
+        "V101_06": "B11",
+        "V101_07": "B06",
         "V101_08": "B04",
         "V101_09": "B09",
         "V101_10": "B10"
       },
-      "total_transit_time": 81,
-      "lower_bound": null,
-      "optimality_gap_pct": null,
-      "reassignments_used": 2,
-      "runtime_ms": 620.09,
+      "total_transit_time": 73,
+      "lower_bound": 73.0,
+      "optimality_gap_pct": 0.0,
+      "reassignments_used": 4,
+      "runtime_ms": 38.67,
       "verification": {
         "is_feasible": true,
-        "total_transit_time": 81,
+        "total_transit_time": 73,
         "baseline_transit_time": 114,
-        "savings_min": 33,
-        "savings_pct": 28.95,
-        "reassignments_used": 2,
+        "savings_min": 41,
+        "savings_pct": 35.96,
+        "reassignments_used": 4,
         "budget_k": 4,
         "corridor_mode": "general_purpose_none",
         "strict_lt": true,
@@ -243,7 +243,7 @@
           {
             "rule_name": "Reassignment Budget (K)",
             "passed": true,
-            "details": "2 of 4 permitted reassignments used",
+            "details": "4 of 4 permitted reassignments used",
             "violations": []
           },
           {
@@ -291,13 +291,6 @@
         ],
         "legacy_waivers": [
           {
-            "category": "Trade Corridor",
-            "voyages": [
-              "V101_06"
-            ],
-            "description": "V101_06 (ATLANTIC) untouched at uncertified berth B06 (BALTIC|IBERIAN)"
-          },
-          {
             "category": "Turning-Basin Conflict",
             "voyages": [
               "V101_09",
@@ -308,7 +301,7 @@
         ],
         "corridor_preference_mismatches": []
       },
-      "notes": "Pop=50, Generations=80, 1-move & 2-swap local polishing"
+      "notes": "BoolVars=41, Clauses=33"
     },
     {
       "algorithm": "Exact MILP (HiGHS)",
@@ -330,7 +323,7 @@
       "lower_bound": 73.0,
       "optimality_gap_pct": 0.0,
       "reassignments_used": 4,
-      "runtime_ms": 9.18,
+      "runtime_ms": 9.54,
       "verification": {
         "is_feasible": true,
         "total_transit_time": 73,
