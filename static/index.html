@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pelagos Autonomous Marine Terminal — Round 1 Berth Optimizer</title>
+  <title>Pelagos Autonomous Marine Terminal — Berth Reassignment Optimizer</title>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -365,7 +365,6 @@
     <div>
       <div class="brand-title">
         Pelagos Autonomous Marine Terminal — Berth Reassignment Optimizer
-        <span class="round-badge">ROUND 1 ONLY</span>
       </div>
       <div class="brand-sub" id="datasetHeader">Loading Dataset 101 telemetry...</div>
     </div>
@@ -383,7 +382,7 @@
       <div class="spec-strip">
         <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div class="spec-items">
-            <span>SCOPE: <strong>Round 1 (Min Harbour Transit)</strong></span>
+            <span>OBJECTIVE: <strong>Min Cumulative Harbour Transit</strong></span>
             <span>DATASET: <strong>101</strong></span>
             <span>BUDGET: <strong id="dispK">K = 4</strong></span>
             <span>CONFLICT WINDOW: <strong id="dispDt">&Delta;t = 15 min</strong></span>
@@ -421,10 +420,10 @@
         </div>
       </div>
 
-      <!-- ROUND 1 CORE METRICS -->
+      <!-- CORE OPTIMIZATION METRICS -->
       <div class="kpi-strip">
         <div class="kpi-box" id="kpiFeasBox">
-          <div class="kpi-label">Round 1 Feasibility</div>
+          <div class="kpi-label">Operational Feasibility</div>
           <div class="kpi-value" id="kpiFeas">—</div>
           <div class="kpi-meta" id="kpiFeasMeta">9 operational rules</div>
         </div>
@@ -448,20 +447,20 @@
       <!-- CLEAN BORDERLESS 6-STAGE PIPELINE TRACKER -->
       <div class="stages-row" id="stagesList"></div>
 
-      <!-- 3 ROUND 1 WORKSPACE TABS -->
+      <!-- WORKSPACE TABS -->
       <div class="nav-tabs" role="tablist">
         <button class="nav-tab active" data-tab="solution" onclick="switchTab('solution')">
-          1. Harbour Simulation &amp; Round 1 Roster <span class="nav-pill" id="tabPillSolution">73m &bull; 4 moves</span>
+          1. Harbour Simulation &amp; Revised Roster <span class="nav-pill" id="tabPillSolution">73m &bull; 4 moves</span>
         </button>
         <button class="nav-tab" data-tab="verify" onclick="switchTab('verify')">
-          2. Round 1 Rule Audit &amp; What-If Tester <span class="nav-pill" id="tabPillAudit">9/9 PASS</span>
+          2. Rule Audit &amp; What-If Tester <span class="nav-pill" id="tabPillAudit">9/9 PASS</span>
         </button>
         <button class="nav-tab" data-tab="telemetry" onclick="switchTab('telemetry')">
-          3. Dataset 101 Telemetry &amp; Round 1 Solvers <span class="nav-pill">7 CSVs</span>
+          3. Dataset 101 Telemetry &amp; Solvers <span class="nav-pill">7 CSVs</span>
         </button>
       </div>
 
-      <!-- TAB 1: COMPASS-ORIENTED HARBOUR SIMULATION & ROUND 1 DELIVERABLE -->
+      <!-- TAB 1: COMPASS-ORIENTED HARBOUR SIMULATION & REVISED ROSTER -->
       <div class="tab-pane active" id="pane-solution">
         <div class="panel">
           <div class="panel-header">
@@ -519,11 +518,11 @@
           <div class="cascade-grid" id="cascadeCards"></div>
         </div>
 
-        <!-- ROUND 1 DELIVERABLE TABLE -->
+        <!-- REVISED BERTHING ROSTER TABLE -->
         <div class="panel">
           <div class="panel-header">
             <div>
-              <span class="panel-title" style="color:var(--blue-dark);">Round 1 Deliverable — Revised Berthing Roster (Dataset 101)</span>
+              <span class="panel-title" style="color:var(--blue-dark);">Revised Berthing Roster (Dataset 101)</span>
               <span class="panel-subtitle" style="margin-left:8px;">Original vs Revised Berth &bull; Reassignments &bull; Total Transit Before &amp; After</span>
             </div>
             <button class="check-btn sm" onclick="exportCSV()">Download Revised Roster (.csv)</button>
@@ -549,20 +548,20 @@
             </table>
           </div>
           <div class="callout-info" style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div><strong>Round 1 Deliverable #1 (Python Code):</strong> Clean self-contained Python engine in <code>main.py</code> + <code>pelagos_optimizer/</code> (<code>scipy.optimize.milp</code> HiGHS).</div>
+            <div><strong>Python Implementation:</strong> Clean self-contained Python engine in <code>main.py</code> + <code>pelagos_optimizer/</code> (<code>scipy.optimize.milp</code> HiGHS).</div>
             <div style="font-family:var(--mono); font-size:11px; color:var(--text);">CLI: <strong>python main.py</strong> &nbsp;|&nbsp; Tests: <strong>python -m unittest discover -s tests</strong></div>
           </div>
         </div>
       </div>
 
-      <!-- TAB 2: ROUND 1 RULE AUDIT & WHAT-IF TESTER -->
+      <!-- TAB 2: RULE AUDIT & WHAT-IF TESTER -->
       <div class="tab-pane" id="pane-verify">
         <div class="two-col">
           <div class="panel">
             <div class="panel-header">
               <div>
                 <span class="panel-title">What-If Berth Assignment Tester</span>
-                <span class="panel-subtitle" style="margin-left:8px;">Edit any voyage's berth to test Round 1 rules live</span>
+                <span class="panel-subtitle" style="margin-left:8px;">Edit any voyage's berth to test operational rules live</span>
               </div>
               <div style="display:flex; gap:6px;">
                 <button class="check-btn sm" onclick="checkCurrentRoster()">Verify Edits</button>
@@ -584,7 +583,7 @@
 
           <div class="panel">
             <div class="panel-header">
-              <span class="panel-title">Round 1 Operational Rule Audit</span>
+              <span class="panel-title">Operational Rule Audit</span>
               <span class="panel-subtitle">Independent 9-rule check</span>
             </div>
             <div id="auditBanner" class="status-banner">—</div>
@@ -622,12 +621,12 @@
         </div>
       </div>
 
-      <!-- TAB 3: DATASET 101 TELEMETRY & ROUND 1 SOLVERS -->
+      <!-- TAB 3: DATASET 101 TELEMETRY & SOLVERS -->
       <div class="tab-pane" id="pane-telemetry">
         <div class="panel">
           <div class="panel-header">
             <div>
-              <span class="panel-title">Round 1 Solver Comparison</span>
+              <span class="panel-title">Solver Benchmark Comparison</span>
               <span class="panel-subtitle" style="margin-left:8px;">Exact MILP proven optimal vs baseline &amp; heuristics</span>
             </div>
           </div>
@@ -836,7 +835,7 @@
       const p = currentParams();
       resetStages("Queued");
       document.getElementById("runStatusText").textContent = "RUNNING...";
-      appendLog(nowTs(), "INFO", `Running Round 1 optimization pipeline (K=${p.budget_k}, dt=${p.delta_t}m)...`);
+      appendLog(nowTs(), "INFO", `Running optimization pipeline (K=${p.budget_k}, dt=${p.delta_t}m)...`);
 
       const qs = new URLSearchParams({
         budget_k: String(p.budget_k), delta_t: String(p.delta_t),
@@ -2072,7 +2071,7 @@
         const badge = voy.locked_berth_id ? `<span class="tag tag-lock">NO (LOCKED)</span>` : (moved ? `<span class="tag tag-move">YES</span>` : `<span class="tag tag-stay">NO</span>`);
         return `<tr><td><strong>${vid}</strong></td><td class="prose">${voy.origin_port}&rarr;${voy.destination_port} <span style="color:var(--muted); font-family:var(--mono);">(${voy.hull_id})</span></td><td>${voy.vessel_class}</td><td>${voy.assigned_channel}</td><td>${origB}</td><td><strong>${revB}</strong></td><td>${badge}</td><td>${tOld} min</td><td>${tNew >= 0 ? tNew + " min" : "BARRED"}</td><td style="font-weight:700; color:${saved > 0 ? "var(--green)" : (saved < 0 ? "var(--amber)" : "var(--muted)")};">${saved !== null ? (saved > 0 ? "-" + saved : (saved < 0 ? "+" + Math.abs(saved) : "0")) + " min" : "ERR"}</td></tr>`;
       }).join("");
-      document.querySelector("#finalSubmissionTable tfoot").innerHTML = `<tr><td colspan="4">ROUND 1 SUMMARY (${ds.voyage_order.length} Voyages)</td><td>Baseline</td><td>${STATE.selectedAlgorithm}</td><td>${v.reassignments_used} / ${v.budget_k} Reassignments</td><td>${v.baseline_transit_time} min</td><td>${v.total_transit_time >= 0 ? v.total_transit_time + " min" : "INVALID"}</td><td style="color:${v.savings_min >= 0 ? "var(--green)" : "var(--red)"};">${v.savings_min >= 0 ? "-" : "+"}${Math.abs(v.savings_min)} min saved</td></tr>`;
+      document.querySelector("#finalSubmissionTable tfoot").innerHTML = `<tr><td colspan="4">FLEET SUMMARY (${ds.voyage_order.length} Voyages)</td><td>Baseline</td><td>${STATE.selectedAlgorithm}</td><td>${v.reassignments_used} / ${v.budget_k} Reassignments</td><td>${v.baseline_transit_time} min</td><td>${v.total_transit_time >= 0 ? v.total_transit_time + " min" : "INVALID"}</td><td style="color:${v.savings_min >= 0 ? "var(--green)" : "var(--red)"};">${v.savings_min >= 0 ? "-" : "+"}${Math.abs(v.savings_min)} min saved</td></tr>`;
     }
 
     function renderCascadeCards() {
@@ -2311,7 +2310,7 @@
       a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" }));
       a.download = `${ds.dataset_id}_revised_berthing_roster.csv`;
       a.click();
-      appendLog(nowTs(), "OK", `Downloaded Round 1 deliverable: ${ds.dataset_id}_revised_berthing_roster.csv`);
+      appendLog(nowTs(), "OK", `Downloaded revised roster: ${ds.dataset_id}_revised_berthing_roster.csv`);
     }
 
     preloadSprites();

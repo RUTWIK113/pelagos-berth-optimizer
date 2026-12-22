@@ -1,4 +1,4 @@
-"""Self-contained CLI entry point for Pelagos Berth Reassignment Optimization (Round 1)."""
+"""Self-contained CLI entry point for Pelagos Berth Reassignment Optimization."""
 from __future__ import annotations
 
 import argparse
@@ -62,12 +62,12 @@ def export_revised_roster_csv(dataset, assignments: Dict[str, str], out_path: st
             ])
 
 
-def export_round1_report(dataset, result, base_audit, out_path: str) -> None:
+def export_submission_report(dataset, result, base_audit, out_path: str) -> None:
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     ver = result.verification
     lines = [
         "=" * 88,
-        "PELAGOS AUTONOMOUS MARINE TERMINAL — ROUND 1 SUBMISSION REPORT",
+        "PELAGOS AUTONOMOUS MARINE TERMINAL — BERTH REASSIGNMENT SUMMARY",
         f"Dataset ID                  : {dataset.dataset_id}",
         f"Optimization Engine         : {result.algorithm} ({result.status}, gap={result.optimality_gap_pct}%)",
         f"Rule Verification           : {'PASS (FEASIBLE)' if ver and ver.is_feasible else 'FAIL'}",
@@ -164,8 +164,8 @@ def main() -> None:
     csv_out = os.path.join(args.out_dir, f"{ds.dataset_id}_revised_berthing_roster.csv")
     export_revised_roster_csv(ds, milp_res.assignments, csv_out)
 
-    report_out = os.path.join(args.out_dir, f"{ds.dataset_id}_round1_submission_report.txt")
-    export_round1_report(ds, milp_res, base_audit, report_out)
+    report_out = os.path.join(args.out_dir, f"{ds.dataset_id}_submission_summary.txt")
+    export_submission_report(ds, milp_res, base_audit, report_out)
 
     json_out = os.path.join(args.out_dir, f"{ds.dataset_id}_benchmark_summary.json")
     os.makedirs(args.out_dir, exist_ok=True)
@@ -181,7 +181,7 @@ def main() -> None:
         )
 
     print(f"\nSaved Revised Berthing Roster  : {csv_out}")
-    print(f"Saved Round 1 Submission Sheet : {report_out}")
+    print(f"Saved Submission Summary Sheet : {report_out}")
     print(f"Saved Benchmark & Audit JSON   : {json_out}")
 
 

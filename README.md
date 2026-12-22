@@ -1,6 +1,6 @@
-# Pelagos Autonomous Marine Terminal — Berth Reassignment Optimizer (Round 1)
+# Pelagos Autonomous Marine Terminal — Berth Reassignment Optimizer
 
-Self-contained Python optimization engine, independent 9-rule compliance verifier, Round 1 deliverables, and interactive Evaluator Console for **Dataset 101**.
+Self-contained Python optimization engine, independent 9-rule compliance verifier, revised berthing roster deliverables, and interactive Console for **Dataset 101**.
 
 ## Key Results (Dataset 101)
 - **Primary Solver:** Exact 0-1 MILP (`scipy.optimize.milp` / HiGHS)
@@ -13,7 +13,7 @@ Self-contained Python optimization engine, independent 9-rule compliance verifie
 ```bash
 pip install -r requirements.txt
 
-# 1. Run CLI optimizer & export Round 1 deliverables to outputs/
+# 1. Run CLI optimizer & export deliverables to outputs/
 python main.py
 
 # 2. Launch Interactive Web Console (http://127.0.0.1:8765/)
