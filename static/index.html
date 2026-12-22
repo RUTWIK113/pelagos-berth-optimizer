@@ -50,8 +50,8 @@ button.ghost { background: transparent; border-color: transparent; color: var(--
 button.ghost:hover { background: var(--surface-hover); }
 button.sm { padding: 5px 11px; font-size: 11.5px; border-radius: 6px; }
 .app-shell {
-  max-width: 1640px; margin: 0 auto; padding: 16px 28px 48px 28px; display: grid;
-  grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; align-items: start;
+  max-width: 1760px; margin: 0 auto; padding: 12px 20px 40px 20px; display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start;
 }
 .app-shell.logs-collapsed { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 1140px) {.app-shell { grid-template-columns: minmax(0, 1fr); } }
@@ -214,7 +214,7 @@ table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-rad
 .nav-tab[data-tab="verify"]:not(.active) .nav-pill { background: #d1fae5; color: #065f46; }
 .tab-content-frame {
   position: relative; z-index: 2; background: #f8fafc; border: 2px solid var(--blue);
-  border-radius: 0 10px 10px 10px; padding: 16px; box-shadow: 0 4px 16px rgba(2, 132, 199, 0.08);
+  border-radius: 0 10px 10px 10px; padding: 11px 12px; box-shadow: 0 4px 16px rgba(2, 132, 199, 0.08);
 }
 .tab-content-frame.second-active { border-radius: 10px; }
 .tab-pane { display: none; gap: 14px; }
@@ -224,11 +224,11 @@ table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-rad
   box-shadow: 0 2px 12px rgba(15, 23, 42, 0.055);
 }
 .sim-toolbar {
-  background: var(--surface); border-bottom: 1px solid var(--hairline); padding: 10px 16px;
-  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  background: var(--surface); border-bottom: 1px solid var(--hairline); padding: 7px 14px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
 }
 .sim-transport { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.sim-readout { display: flex; align-items: center; gap: 14px; font-family: var(--mono); font-size: 12px; }
+.sim-readout { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 12px; }
 .sim-progress-track { width: 100%; height: 3px; background: #e2e8f0; overflow: hidden; }
 .sim-progress-fill {
   height: 100%; background: linear-gradient(90deg, var(--blue), var(--green)); width: 0%;
@@ -239,9 +239,12 @@ table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-rad
   overflow: hidden;
 }
 #harbourCanvas {
-  display: block; width: min(100%, calc((100vh - 195px) * 16 / 9)); max-width: 100%;
+  display: block; width: min(100%, calc((100vh - 150px) * 16 / 9)); max-width: 100%;
   aspect-ratio: 16 / 9; height: auto; cursor: crosshair;
 }
+.sim-studio:fullscreen { display: flex; flex-direction: column; width: 100vw; height: 100vh; border-radius: 0; }
+.sim-studio:fullscreen .harbour-stage { flex: 1; min-height: 0; }
+.sim-studio:fullscreen #harbourCanvas { width: min(100%, calc((100vh - 82px) * 16 / 9)); }
 .hover-hud {
   position: absolute; pointer-events: none; z-index: 20; background: rgba(15, 23, 42, 0.94);
   border: 1px solid rgba(56, 189, 248, 0.6); border-radius: 7px; padding: 9px 12px;
@@ -249,8 +252,8 @@ table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-rad
   min-width: 230px; max-width: 315px; display: none; backdrop-filter: blur(6px);
 }
 .sim-footer-legend {
-  background: var(--surface-soft); border-top: 1px solid var(--hairline); padding: 9px 16px;
-  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  background: var(--surface-soft); border-top: 1px solid var(--hairline); padding: 7px 14px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
   font-size: 11.5px; color: var(--text-secondary);
 }
 .legend-row { display: flex; flex-wrap: wrap; gap: 14px; }
@@ -449,6 +452,7 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
                 Final Roster
               </button>
               <button class="sm" id="speedBtn" onclick="toggleSimSpeed()">Speed: 1x</button>
+              <button class="sm" id="fullscreenBtn" onclick="toggleSimFullscreen()">Full Screen</button>
             </div>
             <div class="sim-readout">
               <span class="tag tag-move" id="simStepBadge">BASELINE (0/4)</span>
@@ -632,10 +636,10 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
       });
     }
 
-    const LOGICAL_W = 1600;
-    const LOGICAL_H = 900;
-    const PIER_STARTS = [112, 196, 138];
-    const getPierStartX = pierIdx => PIER_STARTS[pierIdx] !== undefined ? PIER_STARTS[pierIdx] : 138;
+    const LOGICAL_W = 1344;
+    const LOGICAL_H = 756;
+    const PIER_STARTS = [76, 132, 96];
+    const getPierStartX = pierIdx => PIER_STARTS[pierIdx] !== undefined ? PIER_STARTS[pierIdx] : 96;
 
     let STATE = {
       dataset: null,
@@ -924,6 +928,16 @@ code { font-family: var(--mono); color: var(--blue-dark); background: rgba(2, 13
       document.getElementById("speedBtn").textContent = `Speed: ${STATE.simPlayback.speedMult}x`;
     }
 
+    function toggleSimFullscreen() {
+      const el = document.querySelector(".sim-studio");
+      if (!el) return;
+      if (!document.fullscreenElement) {
+        if (el.requestFullscreen) el.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+
     function rosterAtStep(stepIdx) {
       const ds = STATE.dataset;
       const r = {};
@@ -1022,14 +1036,14 @@ badge.textContent = "NO MOVES"; narr.textContent = "All vessels moored in baseli
       const berthCoords = {};
       let pierIdx = 0;
       pierMap.forEach((bList, sector) => {
-        const pierY = 128 + pierIdx * 214;
+        const pierY = 84 + pierIdx * 194;
         const startX = getPierStartX(pierIdx);
-        const bw = 212;
+        const bw = 228;
         bList.forEach((bid, bIdx) => {
           const bx = startX + bIdx * bw;
-          const slipY = pierY + 60;
-          const shipCy = pierY + 98;
-          const basinY = pierY + 178;
+          const slipY = pierY + 51;
+          const shipCy = pierY + 85;
+          const basinY = pierY + 172;
           berthCoords[bid] = { bid, sector, pierIdx, pierY, bx, bw, cx: bx + bw / 2, slipY, shipCy, basinY };
         });
         pierIdx++;
@@ -1061,7 +1075,7 @@ badge.textContent = "NO MOVES"; narr.textContent = "All vessels moored in baseli
     }
 
     function computeWaterRoute(c1, c2) {
-      const fairwayX = 1175;
+      const fairwayX = 1122;
       const raw = c1.pierIdx === c2.pierIdx
         ? [{ x: c1.cx, y: c1.shipCy }, { x: c1.cx, y: c1.basinY }, { x: c2.cx, y: c2.basinY }, { x: c2.cx, y: c2.shipCy }]
         : [
@@ -1191,18 +1205,18 @@ pb.stepIndex = 0; pb.currentRoster = rosterAtStep(0);
       ctx.fillStyle = seaGrad;
       ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-      const sheen = ctx.createRadialGradient(780, 440, 40, 780, 440, 680);
+      const sheen = ctx.createRadialGradient(690, 380, 40, 690, 380, 620);
       sheen.addColorStop(0, "rgba(56, 189, 248, 0.12)");
       sheen.addColorStop(1, "rgba(5, 25, 51, 0)");
       ctx.fillStyle = sheen;
       ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-      const fairGrad = ctx.createLinearGradient(1110, 0, 1240, 0);
+      const fairGrad = ctx.createLinearGradient(1075, 0, 1170, 0);
       fairGrad.addColorStop(0, "rgba(3, 18, 38, 0)");
       fairGrad.addColorStop(0.5, "rgba(3, 105, 161, 0.24)");
       fairGrad.addColorStop(1, "rgba(3, 18, 38, 0)");
       ctx.fillStyle = fairGrad;
-      ctx.fillRect(1110, 86, 130, LOGICAL_H - 172);
+      ctx.fillRect(1075, 68, 95, LOGICAL_H - 136);
 
       ctx.save();
       ctx.lineWidth = 1.2;
@@ -1258,13 +1272,13 @@ pb.stepIndex = 0; pb.currentRoster = rosterAtStep(0);
 
       let pierIdx = 0;
       pierMap.forEach((bList, sector) => {
-        const pierY = 128 + pierIdx * 214;
+        const pierY = 84 + pierIdx * 194;
         const startX = getPierStartX(pierIdx);
-        const bw = 212;
+        const bw = 228;
         const pierTotalW = bList.length * bw;
 
         ctx.fillStyle = "rgba(2, 8, 18, 0.55)";
-        ctx.fillRect(startX, pierY + 5, pierTotalW + 58, 58);
+        ctx.fillRect(startX, pierY + 4, pierTotalW + 48, 50);
 
         bList.forEach((bid, bIdx) => {
           const b = ds.berths[bid];
@@ -1272,16 +1286,16 @@ pb.stepIndex = 0; pb.currentRoster = rosterAtStep(0);
           const occs = occupants[bid] || [];
 
           if (SPRITES.dockSection && SPRITES.dockSection.complete) {
-            ctx.drawImage(SPRITES.dockSection, bx, pierY, bw, 56);
+            ctx.drawImage(SPRITES.dockSection, bx, pierY, bw, 48);
           } else {
-ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 56);
+ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 48);
           }
 
-          const glow = ctx.createRadialGradient(bx + bw / 2, pierY + 56, 6, bx + bw / 2, pierY + 56, 110);
+          const glow = ctx.createRadialGradient(bx + bw / 2, pierY + 48, 6, bx + bw / 2, pierY + 48, 105);
           glow.addColorStop(0, occs.length ? "rgba(253, 224, 71, 0.14)" : "rgba(56, 189, 248, 0.06)");
           glow.addColorStop(1, "rgba(0, 0, 0, 0)");
           ctx.fillStyle = glow;
-          ctx.fillRect(bx - 10, pierY + 18, bw + 20, 140);
+          ctx.fillRect(bx - 8, pierY + 14, bw + 16, 130);
 
           const isAnimOrigin = pb.animatingMove && pb.animatingMove.fromBid === bid;
           const isAnimTarget = pb.animatingMove && pb.animatingMove.toBid === bid;
@@ -1290,8 +1304,8 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 56);
           const isDestOfMovedShip = occs.some(vid => STATE.activeAssignments[vid] !== ds.voyages[vid].baseline_berth_id && shownAssign[vid] === bid);
           const hasViolation = occs.length > 1 || (b.mandatory_occupancy && occs.length === 0 && !isAnimTarget);
 
-          const slipX = bx + 6, slipY = pierY + 60, slipW = bw - 12, slipH = 80;
-          pb.berthHitboxes.push({ bid, x: bx, y: pierY, w: bw, h: 144 });
+          const slipX = bx + 5, slipY = pierY + 51, slipW = bw - 10, slipH = 74;
+          pb.berthHitboxes.push({ bid, x: bx, y: pierY, w: bw, h: 132 });
 
           let slipStroke = "rgba(56, 189, 248, 0.25)", slipFill = "rgba(6, 24, 48, 0.22)", dash = [5, 5], lw = 1.2;
           if (hasViolation) { slipStroke = "#ef4444"; slipFill = "rgba(239, 68, 68, 0.18)"; dash = []; lw = 2.2; }
@@ -1315,10 +1329,10 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 56);
             drawBerthCompatibilityChip(ctx, ds, ds.voyages[pb.hoverVoyageId], shownAssign, bid, slipX, slipY, slipW);
           }
 
-          ctx.fillStyle = b.mandatory_occupancy ? "rgba(120, 53, 15, 0.90)" : "rgba(7, 18, 36, 0.88)";
+          ctx.fillStyle = b.mandatory_occupancy ? "rgba(120, 53, 15, 0.92)" : "rgba(7, 18, 36, 0.90)";
           ctx.strokeStyle = b.mandatory_occupancy ? "#f59e0b" : "#38bdf8";
-          ctx.lineWidth = 1;
-          roundRect(ctx, bx + 8, pierY + 12, bw - 16, 21, 3);
+          ctx.lineWidth = 1.2;
+          roundRect(ctx, bx + 6, pierY + 9, bw - 12, 23, 3);
           ctx.fill();
           ctx.stroke();
 
@@ -1327,27 +1341,27 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 56);
 
           ctx.textAlign = "left";
           ctx.fillStyle = "#f8fafc";
-          ctx.font = "700 10.5px 'JetBrains Mono', monospace";
-          ctx.fillText(bid, bx + 14, pierY + 26);
+          ctx.font = "700 12px 'JetBrains Mono', monospace";
+          ctx.fillText(bid, bx + 12, pierY + 25);
           ctx.fillStyle = "#7dd3fc";
-          ctx.font = "600 9px 'JetBrains Mono', monospace";
-          ctx.fillText(corrTxt, bx + 42, pierY + 26);
+          ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+          ctx.fillText(corrTxt, bx + 44, pierY + 25);
 
           ctx.textAlign = "right";
           if (b.mandatory_occupancy) {
             ctx.fillStyle = "#fcd34d";
-            ctx.font = "700 8.8px 'JetBrains Mono', monospace";
-            ctx.fillText("MANDATORY", bx + bw - 13, pierY + 26);
+            ctx.font = "700 10px 'JetBrains Mono', monospace";
+            ctx.fillText("MANDATORY", bx + bw - 12, pierY + 25);
           } else {
             ctx.fillStyle = "#cbd5e1";
-            ctx.font = "600 8.3px 'JetBrains Mono', monospace";
-            ctx.fillText(b.allowed_vessel_classes.slice(0, 2).map(x => x.slice(0, 4)).join("|"), bx + bw - 13, pierY + 26);
+            ctx.font = "600 9.5px 'JetBrains Mono', monospace";
+            ctx.fillText(b.allowed_vessel_classes.slice(0, 2).map(x => x.slice(0, 4)).join("|"), bx + bw - 12, pierY + 25);
           }
 
           if (bIdx < bList.length - 1 && b.conflicting_berths.includes(bList[bIdx + 1])) {
             const nextBid = bList[bIdx + 1];
             const mx = bx + bw;
-            const my = slipY + slipH + 14;
+            const my = slipY + slipH + 30;
             const p = currentParams();
             const occA = shownAssign ? ds.voyage_order.filter(v => shownAssign[v] === bid) : [];
             const occB = shownAssign ? ds.voyage_order.filter(v => shownAssign[v] === nextBid) : [];
@@ -1361,48 +1375,48 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 56);
                 }
               }
             }
-            const cCol = conflictState === "CONFLICT" ? "#ef4444" : (conflictState === "WAIVED" ? "#f59e0b" : "rgba(148, 163, 184, 0.35)");
+            const cCol = conflictState === "CONFLICT" ? "#ef4444" : (conflictState === "WAIVED" ? "#f59e0b" : "rgba(148, 163, 184, 0.42)");
             ctx.save();
             ctx.strokeStyle = cCol;
-            ctx.lineWidth = conflictState === "SAFE" ? 1.1 : 1.8;
+            ctx.lineWidth = conflictState === "SAFE" ? 1.2 : 2;
             ctx.setLineDash([4, 3]);
             ctx.beginPath();
-            ctx.moveTo(mx - 34, my - 4);
-            ctx.quadraticCurveTo(mx, my + 10, mx + 34, my - 4);
+            ctx.moveTo(mx - 36, my - 2);
+            ctx.quadraticCurveTo(mx, my + 12, mx + 36, my - 2);
             ctx.stroke();
             ctx.restore();
 
             ctx.textAlign = "center";
-            ctx.fillStyle = conflictState === "CONFLICT" ? "#fca5a5" : (conflictState === "WAIVED" ? "#fcd34d" : "#64748b");
-            ctx.font = "700 8px 'JetBrains Mono', monospace";
-            ctx.fillText(conflictState === "CONFLICT" ? "CONFLICT <15m" : (conflictState === "WAIVED" ? "WAIVED BASIN" : "BASIN PAIR"), mx, my + 11);
+            ctx.fillStyle = conflictState === "CONFLICT" ? "#fca5a5" : (conflictState === "WAIVED" ? "#fcd34d" : "#94a3b8");
+            ctx.font = "700 9.5px 'JetBrains Mono', monospace";
+            ctx.fillText(conflictState === "CONFLICT" ? "CONFLICT <15m" : (conflictState === "WAIVED" ? "WAIVED BASIN" : "BASIN PAIR"), mx, my + 13);
           }
 
-          drawPierCrane(ctx, bx + bw / 2, pierY - 3, occs.length > 0);
+          drawPierCrane(ctx, bx + bw / 2, pierY - 6, occs.length > 0);
 
           if (occs.length === 0) {
             ctx.textAlign = "center";
-            ctx.font = "700 9.5px 'JetBrains Mono', monospace";
-            if (isAnimTarget) { ctx.fillStyle = "#38bdf8"; ctx.fillText(`INCOMING: ${pb.animatingMove.vid}`, bx + bw / 2, slipY + 42); }
-            else if (isAnimOrigin) { ctx.fillStyle = "#fbbf24"; ctx.fillText(`UNDOCKING: ${pb.animatingMove.vid}`, bx + bw / 2, slipY + 42); }
-            else if (isOrigOfMovedShip) { ctx.fillStyle = "#f59e0b"; ctx.fillText(`VACATED BERTH (${bid})`, bx + bw / 2, slipY + 42); }
-            else { ctx.fillStyle = "rgba(148, 163, 184, 0.55)"; ctx.fillText("OPEN WATER SLIP", bx + bw / 2, slipY + 42); }
+            ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+            if (isAnimTarget) { ctx.fillStyle = "#38bdf8"; ctx.fillText(`INCOMING: ${pb.animatingMove.vid}`, bx + bw / 2, slipY + 39); }
+            else if (isAnimOrigin) { ctx.fillStyle = "#fbbf24"; ctx.fillText(`UNDOCKING: ${pb.animatingMove.vid}`, bx + bw / 2, slipY + 39); }
+            else if (isOrigOfMovedShip) { ctx.fillStyle = "#f59e0b"; ctx.fillText(`VACATED (${bid})`, bx + bw / 2, slipY + 39); }
+            else { ctx.fillStyle = "rgba(148, 163, 184, 0.65)"; ctx.fillText("OPEN SLIP", bx + bw / 2, slipY + 39); }
           }
         });
 
         const endX = startX + pierTotalW;
-        if (SPRITES.dockEndcap && SPRITES.dockEndcap.complete) ctx.drawImage(SPRITES.dockEndcap, endX, pierY, 60, 56);
+        if (SPRITES.dockEndcap && SPRITES.dockEndcap.complete) ctx.drawImage(SPRITES.dockEndcap, endX, pierY, 48, 48);
 
-        ctx.fillStyle = "rgba(6, 16, 32, 0.90)";
-        roundRect(ctx, startX + 4, pierY - 13, 276, 18, 3);
+        ctx.fillStyle = "rgba(6, 16, 32, 0.92)";
+        roundRect(ctx, startX + 4, pierY - 14, 292, 18, 3);
         ctx.fill();
         ctx.strokeStyle = "#1e3a5f";
         ctx.lineWidth = 1;
         ctx.stroke();
         ctx.textAlign = "left";
         ctx.fillStyle = "#38bdf8";
-        ctx.font = "700 9.5px 'Inter', sans-serif";
-        ctx.fillText(`${sector.replace(/_/g, " ")} | PRIMARY: ${ds.berths[bList[0]].primary_channel}`, startX + 11, pierY - 1);
+        ctx.font = "700 10.5px 'Inter', sans-serif";
+        ctx.fillText(`${sector.replace(/_/g, " ")} | ${ds.berths[bList[0]].primary_channel}`, startX + 11, pierY - 1);
 
         pierIdx++;
       });
@@ -1420,14 +1434,14 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 56);
           const tBase = ds.transit_times[`${v.baseline_berth_id}|${v.assigned_channel}`];
           const bob = Math.sin(tSec * 1.4 + oIdx + c.pierIdx * 1.7 + c.bx * 0.01) * 1.2;
 
-          let kind = "UNCHANGED", statusTxt = `UNCHANGED @ ${bid} (${tNow}m)`;
+          let kind = "UNCHANGED", statusTxt = `UNCHANGED (${tNow}m)`;
           if (occs.length > 1) { kind = "CONFLICT"; statusTxt = `COLLISION @ ${bid}!`; }
           else if (isLocked) { kind = "LOCKED"; statusTxt = `LOCKED @ ${bid} (${tNow}m)`; }
-          else if (isMovedDone) { kind = "REASSIGNED"; statusTxt = `MOVED ${v.baseline_berth_id}->${bid} (${tBase}m->${tNow}m, -${tBase - tNow}m)`; }
-          else if (isPlannedToMove) { kind = "PENDING"; statusTxt = `BASELINE @ ${bid} (${tNow}m) -> ${STATE.activeAssignments[vid]}`; }
+          else if (isMovedDone) { kind = "REASSIGNED"; statusTxt = `MOVED ${v.baseline_berth_id}->${bid} (${tBase}->${tNow}m, -${tBase - tNow}m)`; }
+          else if (isPlannedToMove) { kind = "PENDING"; statusTxt = `BASE @ ${bid} (${tNow}m) -> ${STATE.activeAssignments[vid]}`; }
 
-          drawVesselSprite(ctx, c.cx, c.shipCy + bob + oIdx * 14, 0, v, kind, statusTxt, false, c.pierY + 55, pb.hoverVoyageId === vid);
-          pb.shipHitboxes.push({ vid, bid, x: c.bx + 6, y: c.slipY, w: c.bw - 12, h: 80 });
+          drawVesselSprite(ctx, c.cx, c.shipCy + bob + oIdx * 14, 0, v, kind, statusTxt, false, c.pierY + 47, pb.hoverVoyageId === vid);
+          pb.shipHitboxes.push({ vid, bid, x: c.bx + 5, y: c.slipY, w: c.bw - 10, h: 74 });
         });
       });
 
@@ -1468,7 +1482,7 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 56);
         drawVesselSprite(ctx, pose.x, pose.y, pose.angle, v, "SAILING", `SAILING ${m.fromBid}->${m.toBid} (-${m.saved}m)`, true, null, true);
       }
 
-      drawCompassRose(ctx, 1538, 56);
+      drawCompassRose(ctx, 1296, 44);
       ctx.restore();
     }
 
@@ -1478,14 +1492,14 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 56);
       const southId = chIds.find(c => c.includes("SOUTH"));
       const eastId = chIds.find(c => c.includes("EAST"));
 
-      drawCurvedBreakwater(ctx, [{ x: 138, y: 74 }, { x: 310, y: 58 }, { x: 515, y: 88 }], true, tSec);
-      drawCurvedBreakwater(ctx, [{ x: 952, y: 88 }, { x: 1170, y: 60 }, { x: 1390, y: 86 }, { x: 1485, y: 122 }], false, tSec);
+      drawCurvedBreakwater(ctx, [{ x: 96, y: 58 }, { x: 245, y: 44 }, { x: 432, y: 66 }], true, tSec);
+      drawCurvedBreakwater(ctx, [{ x: 842, y: 66 }, { x: 1020, y: 44 }, { x: 1185, y: 64 }, { x: 1250, y: 92 }], false, tSec);
 
-      drawCurvedBreakwater(ctx, [{ x: 142, y: 786 }, { x: 325, y: 766 }, { x: 515, y: 794 }], true, tSec);
-      drawCurvedBreakwater(ctx, [{ x: 952, y: 794 }, { x: 1185, y: 766 }, { x: 1410, y: 792 }, { x: 1525, y: 750 }], false, tSec);
+      drawCurvedBreakwater(ctx, [{ x: 100, y: 676 }, { x: 265, y: 660 }, { x: 432, y: 682 }], true, tSec);
+      drawCurvedBreakwater(ctx, [{ x: 842, y: 682 }, { x: 1030, y: 660 }, { x: 1205, y: 680 }, { x: 1278, y: 646 }], false, tSec);
 
-      drawCurvedBreakwater(ctx, [{ x: 1218, y: 194 }, { x: 1365, y: 228 }, { x: 1558, y: 210 }], false, tSec);
-      drawCurvedBreakwater(ctx, [{ x: 1218, y: 672 }, { x: 1365, y: 638 }, { x: 1558, y: 654 }], true, tSec);
+      drawCurvedBreakwater(ctx, [{ x: 1138, y: 156 }, { x: 1235, y: 184 }, { x: 1326, y: 170 }], false, tSec);
+      drawCurvedBreakwater(ctx, [{ x: 1138, y: 582 }, { x: 1235, y: 554 }, { x: 1326, y: 568 }], true, tSec);
 
       if (northId) {
         const chV = ds.voyage_order.filter(vid => ds.voyages[vid].assigned_channel === northId);
@@ -1493,30 +1507,30 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 56);
         ctx.save();
         ctx.fillStyle = "rgba(14, 165, 233, 0.14)";
         ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 1.3;
+        ctx.lineWidth = 1.4;
         ctx.setLineDash([6, 5]);
-        roundRect(ctx, 542, 8, 384, 86, 6);
+        roundRect(ctx, 456, 6, 362, 60, 6);
         ctx.fill();
         ctx.stroke();
 
-        const flow = (tSec * 22) % 24;
+        const flow = (tSec * 22) % 20;
         ctx.strokeStyle = "#38bdf8";
         ctx.globalAlpha = 0.55;
         ctx.setLineDash([]);
-        for (let y = 84 - flow; y > 16; y -= 24) {
-          [574, 894].forEach(cx => {
+        for (let y = 58 - flow; y > 12; y -= 20) {
+          [476, 796].forEach(cx => {
             ctx.beginPath();
-            ctx.moveTo(cx - 8, y + 6); ctx.lineTo(cx, y); ctx.lineTo(cx + 8, y + 6);
+            ctx.moveTo(cx - 7, y + 5); ctx.lineTo(cx, y); ctx.lineTo(cx + 7, y + 5);
             ctx.stroke();
           });
         }
         ctx.restore();
 
         const b1 = Math.sin(tSec * 2.1) * 2.5, b2 = Math.cos(tSec * 2.0) * 2.5;
-        if (SPRITES.buoyRed && SPRITES.buoyRed.complete) ctx.drawImage(SPRITES.buoyRed, 514, 52 + b1, 22, 28);
-        if (SPRITES.buoyGreen && SPRITES.buoyGreen.complete) ctx.drawImage(SPRITES.buoyGreen, 932, 46 + b2, 16, 34);
+        if (SPRITES.buoyRed && SPRITES.buoyRed.complete) ctx.drawImage(SPRITES.buoyRed, 434, 34 + b1, 20, 26);
+        if (SPRITES.buoyGreen && SPRITES.buoyGreen.complete) ctx.drawImage(SPRITES.buoyGreen, 822, 30 + b2, 16, 32);
 
-        drawChannelHudCard(ctx, 612, 14, 244, 74, `${northId} (NORTH)`, "#38bdf8", chV, chM);
+        drawChannelHudCard(ctx, 478, 9, 318, 54, `${northId} (NORTH)`, "#38bdf8", chV, chM, true);
       }
 
       if (southId) {
@@ -1525,30 +1539,30 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 56);
         ctx.save();
         ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
         ctx.strokeStyle = "#34d399";
-        ctx.lineWidth = 1.3;
+        ctx.lineWidth = 1.4;
         ctx.setLineDash([6, 5]);
-        roundRect(ctx, 542, 792, 384, 98, 6);
+        roundRect(ctx, 456, 680, 362, 68, 6);
         ctx.fill();
         ctx.stroke();
 
-        const flow = (tSec * 22) % 24;
+        const flow = (tSec * 22) % 20;
         ctx.strokeStyle = "#34d399";
         ctx.globalAlpha = 0.55;
         ctx.setLineDash([]);
-        for (let y = 804 + flow; y < 882; y += 24) {
-          [574, 894].forEach(cx => {
+        for (let y = 690 + flow; y < 742; y += 20) {
+          [476, 796].forEach(cx => {
             ctx.beginPath();
-            ctx.moveTo(cx - 8, y - 6); ctx.lineTo(cx, y); ctx.lineTo(cx + 8, y - 6);
+            ctx.moveTo(cx - 7, y - 5); ctx.lineTo(cx, y); ctx.lineTo(cx + 7, y - 5);
             ctx.stroke();
           });
         }
         ctx.restore();
 
         const b1 = Math.sin(tSec * 2.2 + 1) * 2.5, b2 = Math.cos(tSec * 1.9 + 1) * 2.5;
-        if (SPRITES.buoyRed && SPRITES.buoyRed.complete) ctx.drawImage(SPRITES.buoyRed, 514, 804 + b1, 22, 28);
-        if (SPRITES.buoyGreen && SPRITES.buoyGreen.complete) ctx.drawImage(SPRITES.buoyGreen, 932, 796 + b2, 16, 34);
+        if (SPRITES.buoyRed && SPRITES.buoyRed.complete) ctx.drawImage(SPRITES.buoyRed, 434, 688 + b1, 20, 26);
+        if (SPRITES.buoyGreen && SPRITES.buoyGreen.complete) ctx.drawImage(SPRITES.buoyGreen, 822, 682 + b2, 16, 32);
 
-        drawChannelHudCard(ctx, 612, 802, 244, 78, `${southId} (SOUTH)`, "#34d399", chV, chM);
+        drawChannelHudCard(ctx, 478, 687, 318, 55, `${southId} (SOUTH)`, "#34d399", chV, chM, true);
       }
 
       if (eastId) {
@@ -1557,36 +1571,36 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 56);
         ctx.save();
         ctx.fillStyle = "rgba(129, 140, 248, 0.14)";
         ctx.strokeStyle = "#818cf8";
-        ctx.lineWidth = 1.3;
+        ctx.lineWidth = 1.4;
         ctx.setLineDash([6, 5]);
-        roundRect(ctx, 1252, 254, 322, 356, 6);
+        roundRect(ctx, 1154, 200, 178, 340, 6);
         ctx.fill();
         ctx.stroke();
 
-        const flow = (tSec * 22) % 36;
+        const flow = (tSec * 22) % 30;
         ctx.strokeStyle = "#818cf8";
         ctx.globalAlpha = 0.52;
         ctx.setLineDash([]);
-        for (let x = 1276 + flow; x < 1560; x += 36) {
-          [284, 582].forEach(cy => {
+        for (let x = 1170 + flow; x < 1322; x += 30) {
+          [228, 512].forEach(cy => {
             ctx.beginPath();
-            ctx.moveTo(x - 6, cy - 8); ctx.lineTo(x, cy); ctx.lineTo(x - 6, cy + 8);
+            ctx.moveTo(x - 6, cy - 7); ctx.lineTo(x, cy); ctx.lineTo(x - 6, cy + 7);
             ctx.stroke();
           });
         }
         ctx.restore();
 
         const b1 = Math.sin(tSec * 2.0 + 2) * 2.5, b2 = Math.cos(tSec * 2.1 + 2) * 2.5;
-        if (SPRITES.buoyRed && SPRITES.buoyRed.complete) ctx.drawImage(SPRITES.buoyRed, 1226, 238 + b1, 22, 28);
-        if (SPRITES.buoyGreen && SPRITES.buoyGreen.complete) ctx.drawImage(SPRITES.buoyGreen, 1230, 616 + b2, 16, 34);
+        if (SPRITES.buoyRed && SPRITES.buoyRed.complete) ctx.drawImage(SPRITES.buoyRed, 1134, 194 + b1, 20, 26);
+        if (SPRITES.buoyGreen && SPRITES.buoyGreen.complete) ctx.drawImage(SPRITES.buoyGreen, 1136, 520 + b2, 16, 32);
 
-        drawChannelHudCard(ctx, 1292, 386, 244, 88, `${eastId} (EAST)`, "#818cf8", chV, chM);
+        drawChannelHudCard(ctx, 1162, 316, 162, 106, `${eastId} (EAST)`, "#818cf8", chV, chM, false);
       }
     }
 
-    function drawChannelHudCard(ctx, x, y, w, h, title, color, chV, chM) {
+    function drawChannelHudCard(ctx, x, y, w, h, title, color, chV, chM, compact) {
       ctx.save();
-      ctx.fillStyle = "rgba(8, 20, 40, 0.92)";
+      ctx.fillStyle = "rgba(8, 20, 40, 0.94)";
       ctx.strokeStyle = color;
       ctx.lineWidth = 1.6;
       roundRect(ctx, x, y, w, h, 6);
@@ -1595,57 +1609,65 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 56);
 
       ctx.textAlign = "left";
       ctx.fillStyle = color;
-      ctx.font = "700 13px 'Cascadia Mono', monospace";
-      ctx.fillText(title, x + 12, y + 22);
+      ctx.font = "700 12px 'JetBrains Mono', monospace";
+      ctx.fillText(title, x + 10, y + 20);
 
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "700 11.5px 'Cascadia Mono', monospace";
-      ctx.fillText(`${chV.length} voyages | ${chM} min`, x + 12, y + 44);
-
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "600 9.5px 'Cascadia Mono', monospace";
-      ctx.fillText(chV.map(v => v.replace(/^\d+_/, "")).join(", "), x + 12, y + 63);
+      if (compact) {
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+        ctx.fillText(`${chV.length} ships | ${chM}m (${chV.map(v => v.replace(/^\d+_/, "")).join(", ")})`, x + 10, y + 40, w - 20);
+      } else {
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 12px 'JetBrains Mono', monospace";
+        ctx.fillText(`${chV.length} ships | ${chM} min`, x + 10, y + 46, w - 20);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "600 9.5px 'JetBrains Mono', monospace";
+        ctx.fillText(chV.map(v => v.replace(/^\d+_/, "")).join(", "), x + 10, y + 68, w - 20);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "600 9.5px 'Inter', sans-serif";
+        ctx.fillText("Eastbound Sea Lane", x + 10, y + 90, w - 20);
+      }
       ctx.restore();
     }
 
     function drawCompassRose(ctx, cx, cy) {
       ctx.save();
-      ctx.fillStyle = "rgba(6, 16, 33, 0.80)";
-      ctx.strokeStyle = "rgba(125, 211, 252, 0.45)";
+      ctx.fillStyle = "rgba(6, 16, 33, 0.85)";
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.5)";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.arc(cx, cy, 32, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 27, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.4)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
       ctx.beginPath();
-      ctx.moveTo(cx, cy - 18); ctx.lineTo(cx, cy + 18);
-      ctx.moveTo(cx - 18, cy); ctx.lineTo(cx + 18, cy);
+      ctx.moveTo(cx, cy - 15); ctx.lineTo(cx, cy + 15);
+      ctx.moveTo(cx - 15, cy); ctx.lineTo(cx + 15, cy);
       ctx.stroke();
 
       ctx.fillStyle = "#38bdf8";
       ctx.beginPath();
-      ctx.moveTo(cx, cy - 20); ctx.lineTo(cx - 4, cy - 4); ctx.lineTo(cx + 4, cy - 4);
+      ctx.moveTo(cx, cy - 16); ctx.lineTo(cx - 3.5, cy - 3); ctx.lineTo(cx + 3.5, cy - 3);
       ctx.closePath();
       ctx.fill();
 
       ctx.textAlign = "center";
-      ctx.font = "700 9px 'Cascadia Mono', monospace";
-      ctx.fillStyle = "#38bdf8"; ctx.fillText("N", cx, cy - 21);
-      ctx.fillStyle = "#94a3b8"; ctx.fillText("S", cx, cy + 28);
-      ctx.fillText("E", cx + 23, cy + 3);
-      ctx.fillText("W", cx - 23, cy + 3);
+      ctx.font = "700 8.5px 'JetBrains Mono', monospace";
+      ctx.fillStyle = "#38bdf8"; ctx.fillText("N", cx, cy - 17);
+      ctx.fillStyle = "#94a3b8"; ctx.fillText("S", cx, cy + 23);
+      ctx.fillText("E", cx + 19, cy + 3);
+      ctx.fillText("W", cx - 19, cy + 3);
       ctx.restore();
     }
 
     function drawVesselSprite(ctx, cx, cy, angleRad, v, kind, statusTxt, isMoving, quayY, isHighlighted) {
-      const sizeMap = { FEEDER: [134, 35], PANAMAX: [162, 36], NEOPANAMAX: [172, 44], ULCV: [184, 51] };
-      const [w, h] = sizeMap[v.vessel_class] || [162, 36];
+      const sizeMap = { FEEDER: [148, 38], PANAMAX: [176, 39], NEOPANAMAX: [188, 46], ULCV: [200, 52] };
+      const [w, h] = sizeMap[v.vessel_class] || [176, 39];
 
       if (!isMoving && quayY !== null) {
         ctx.save();
-        ctx.strokeStyle = "rgba(203, 213, 225, 0.6)";
+        ctx.strokeStyle = "rgba(203, 213, 225, 0.65)";
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(cx - w * 0.34, cy - h * 0.34); ctx.lineTo(cx - w * 0.43, quayY);
@@ -1665,11 +1687,11 @@ ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx, pierY, bw, 56);
       ctx.rotate(angleRad);
 
       ctx.fillStyle = "rgba(2, 6, 18, 0.48)";
-      roundRect(ctx, -w / 2 + 4, -h / 2 + 6, w, h, h * 0.35);
+      roundRect(ctx, -w / 2 + 4, -h / 2 + 5, w, h, h * 0.35);
       ctx.fill();
 
       if (isHighlighted || isMoving || kind === "LOCKED" || kind === "REASSIGNED" || kind === "CONFLICT") {
-ctx.shadowColor = accent; ctx.shadowBlur = isMoving || isHighlighted ? 18 : 10;
+ctx.shadowColor = accent; ctx.shadowBlur = isMoving || isHighlighted ? 18 : 11;
       } else {
 ctx.shadowColor = "rgba(0, 0, 0, 0.65)"; ctx.shadowBlur = 9;
       }
@@ -1679,25 +1701,25 @@ ctx.shadowColor = "rgba(0, 0, 0, 0.65)"; ctx.shadowBlur = 9;
       else { ctx.fillStyle = "#1e3a8a"; ctx.fillRect(-w / 2, -h / 2, w, h); }
       ctx.restore();
 
-      const pillW = 208, pillH = 29;
-      const px = cx - pillW / 2, py = cy + Math.max(h / 2, 20) + 2;
+      const pillW = 220, pillH = 31;
+      const px = cx - pillW / 2, py = cy + Math.max(h / 2, 20) + 1;
 
       ctx.save();
-      ctx.fillStyle = "rgba(6, 16, 33, 0.92)";
+      ctx.fillStyle = "rgba(6, 16, 33, 0.94)";
       ctx.strokeStyle = accent;
-      ctx.lineWidth = isHighlighted || isMoving ? 1.6 : 1.1;
+      ctx.lineWidth = isHighlighted || isMoving ? 1.8 : 1.25;
       roundRect(ctx, px, py, pillW, pillH, 4);
       ctx.fill();
       ctx.stroke();
 
       ctx.textAlign = "left";
       ctx.fillStyle = "#f8fafc";
-      ctx.font = "700 9.4px 'Cascadia Mono', monospace";
-      ctx.fillText(`${v.voyage_id} | ${v.destination_port} (${v.vessel_class.slice(0, 4)})`, px + 6, py + 11.5);
+      ctx.font = "700 11px 'JetBrains Mono', monospace";
+      ctx.fillText(`${v.voyage_id} | ${v.destination_port} (${v.vessel_class.slice(0, 4)})`, px + 7, py + 12.5, pillW - 14);
 
       ctx.fillStyle = accent === "#94a3b8" ? "#cbd5e1" : accent;
-      ctx.font = "700 8.3px 'Cascadia Mono', monospace";
-      ctx.fillText(statusTxt, px + 6, py + 23.5);
+      ctx.font = "700 9.6px 'JetBrains Mono', monospace";
+      ctx.fillText(statusTxt, px + 7, py + 25.5, pillW - 14);
       ctx.restore();
     }
 
@@ -1788,12 +1810,12 @@ ctx.shadowColor = "rgba(0, 0, 0, 0.65)"; ctx.shadowBlur = 9;
 
     function drawWesternPortInfrastructure(ctx, tSec) {
       const coastPts = [
-        [0, 0], [186, 0], [162, 46], [112, 92], [112, 246], [166, 294], [196, 340],
-        [196, 466], [154, 514], [138, 554], [138, 712], [174, 764], [216, 838], [184, 900], [0, 900]
+        [0, 0], [118, 0], [104, 34], [76, 68], [76, 200], [110, 238], [132, 276],
+        [132, 384], [106, 426], [96, 470], [96, 608], [116, 654], [142, 708], [120, 756], [0, 756]
       ];
       ctx.save();
       ctx.beginPath();
-      coastPts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x + 28, y) : ctx.lineTo(x + 28, y));
+      coastPts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x + 22, y) : ctx.lineTo(x + 22, y));
       ctx.closePath();
       ctx.fillStyle = "rgba(14, 165, 233, 0.08)";
       ctx.fill();
@@ -1801,7 +1823,7 @@ ctx.shadowColor = "rgba(0, 0, 0, 0.65)"; ctx.shadowBlur = 9;
       ctx.beginPath();
       coastPts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
       ctx.closePath();
-      const landGrad = ctx.createLinearGradient(0, 0, 210, 0);
+      const landGrad = ctx.createLinearGradient(0, 0, 145, 0);
       landGrad.addColorStop(0, "#0b1324");
       landGrad.addColorStop(0.72, "#132038");
       landGrad.addColorStop(1, "#1e293b");
@@ -1809,55 +1831,47 @@ ctx.shadowColor = "rgba(0, 0, 0, 0.65)"; ctx.shadowBlur = 9;
       ctx.fill();
 
       ctx.strokeStyle = "#475569";
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
       coastPts.slice(1, -1).forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
       ctx.stroke();
 
       ctx.strokeStyle = "#eab308";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       coastPts.slice(2, -2).forEach(([x, y], i) => i === 0 ? ctx.moveTo(x - 4, y) : ctx.lineTo(x - 4, y));
       ctx.stroke();
 
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
-      ctx.lineWidth = 1.4;
-      ctx.setLineDash([7, 7]);
-      ctx.beginPath();
-      coastPts.slice(2, -2).forEach(([x, y], i) => i === 0 ? ctx.moveTo(x - 24, y) : ctx.lineTo(x - 24, y));
-      ctx.stroke();
-      ctx.setLineDash([]);
-
       const yardColors = ["#0284c7", "#dc2626", "#d97706", "#059669", "#475569"];
       const yardBlocks = [
-        [14, 46, 3, 2], [14, 132, 3, 3], [16, 326, 5, 4], [14, 570, 3, 3], [16, 756, 5, 3]
+        [10, 32, 3, 2], [10, 108, 3, 3], [12, 272, 4, 4], [10, 488, 3, 3], [12, 650, 4, 3]
       ];
       yardBlocks.forEach(([bx, by, cols, rows], grp) => {
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
             ctx.fillStyle = yardColors[(grp + r + c * 2) % yardColors.length];
-            ctx.fillRect(bx + c * 15, by + r * 28, 12, 22);
+            ctx.fillRect(bx + c * 13, by + r * 24, 10, 19);
           }
         }
       });
 
-      const rockyCapes = [[150, 42], [160, 294], [150, 514], [186, 804]];
+      const rockyCapes = [[100, 34], [112, 240], [106, 428], [124, 676]];
       rockyCapes.forEach(([rx, ry]) => {
         ctx.fillStyle = "#334155";
         for (let k = 0; k < 5; k++) {
           ctx.beginPath();
-          ctx.arc(rx + (k % 3) * 7 - 6, ry + Math.floor(k / 3) * 6 - 4, 4.5, 0, Math.PI * 2);
+          ctx.arc(rx + (k % 3) * 6 - 5, ry + Math.floor(k / 3) * 5 - 3, 4, 0, Math.PI * 2);
           ctx.fill();
         }
       });
 
       ctx.fillStyle = "#94a3b8";
-      ctx.font = "700 9.5px 'JetBrains Mono', monospace";
+      ctx.font = "700 8.5px 'JetBrains Mono', monospace";
       ctx.save();
-      ctx.translate(106, 405);
+      ctx.translate(78, 332);
       ctx.rotate(-Math.PI / 2);
       ctx.textAlign = "center";
-      ctx.fillText("CENTRAL PENINSULA QUAY", 0, 0);
+      ctx.fillText("PENINSULA QUAY", 0, 0);
       ctx.restore();
       ctx.restore();
     }
