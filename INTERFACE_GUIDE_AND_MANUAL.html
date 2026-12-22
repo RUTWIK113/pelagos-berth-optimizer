@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Pelagos Interface Guide, Interpretation &amp; Operations Manual</title>
+  <title>Pelagos Berth Reassignment Console — Evaluator User Manual</title>
   <style>
     :root {
       --surface: #f8fafc; --border: #cbd5e1; --text: #0f172a; --secondary: #334155; --muted: #64748b;
@@ -12,131 +12,125 @@
       --red: #dc2626; --red-tint: #fef2f2;
       --mono: "Cascadia Mono", "Consolas", monospace; --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
     }
-    *, *::before, *::after { box-sizing: border-box; border-radius: 0 !important; }
+    *, *::before, *::after { box-sizing: border-box; }
     @page { size: A4; margin: 12mm 13mm 12mm 13mm; }
-    body { margin: 0; background: #ffffff; color: var(--text); font-family: var(--sans); font-size: 10.8px; line-height: 1.46; }
-    .cover-bar { border-top: 6px solid var(--blue); border-bottom: 2px solid var(--border); padding: 12px 0 10px 0; margin-bottom: 14px; }
-    h1 { font-size: 20px; margin: 0 0 4px 0; color: var(--text); }
-    .meta { font-family: var(--mono); font-size: 9.8px; color: var(--blue-dark); }
-    h2 { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue-dark); border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; margin: 16px 0 8px 0; page-break-after: avoid; }
-    h3 { font-size: 11.2px; color: var(--text); margin: 10px 0 4px 0; page-break-after: avoid; }
+    body { margin: 0; background: #ffffff; color: var(--text); font-family: var(--sans); font-size: 10.6px; line-height: 1.45; }
+    .cover-bar { border-top: 5px solid var(--blue); border-bottom: 1.5px solid var(--border); padding: 10px 0 10px 0; margin-bottom: 12px; }
+    h1 { font-size: 19px; margin: 0 0 4px 0; color: var(--text); }
+    .meta { font-family: var(--mono); font-size: 9.6px; color: var(--blue-dark); }
+    h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue-dark); border-bottom: 1.5px solid #e2e8f0; padding-bottom: 4px; margin: 14px 0 7px 0; page-break-after: avoid; }
+    h3 { font-size: 11px; color: var(--text); margin: 9px 0 4px 0; page-break-after: avoid; }
     p, li { color: var(--secondary); margin: 3px 0; }
-    ul, ol { padding-left: 18px; margin: 4px 0 8px 0; }
-    code { font-family: var(--mono); font-size: 9.8px; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 1px 4px; color: var(--text); }
-    table { width: 100%; border-collapse: collapse; margin: 8px 0 10px 0; font-size: 9.8px; page-break-inside: avoid; }
-    th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
-    th { background: #f1f5f9; font-size: 9.2px; text-transform: uppercase; color: var(--text); font-weight: 700; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; page-break-inside: avoid; }
-    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0; page-break-inside: avoid; }
-    .card { border: 1px solid var(--border); background: var(--surface); padding: 8px 10px; }
+    ul, ol { padding-left: 17px; margin: 3px 0 7px 0; }
+    code { font-family: var(--mono); font-size: 9.6px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 3px; padding: 1px 4px; color: var(--text); }
+    table { width: 100%; border-collapse: collapse; margin: 6px 0 10px 0; font-size: 9.6px; page-break-inside: avoid; }
+    th, td { border: 1px solid #cbd5e1; padding: 4.5px 6.5px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; font-size: 9px; text-transform: uppercase; color: var(--text); font-weight: 700; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0; page-break-inside: avoid; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 6px 0; page-break-inside: avoid; }
+    .card { border: 1px solid var(--border); border-radius: 5px; background: var(--surface); padding: 7px 9px; }
     .card-blue { border-left: 4px solid var(--blue); }
     .card-green { border-left: 4px solid var(--green); background: var(--green-tint); }
     .card-amber { border-left: 4px solid var(--amber); background: var(--amber-tint); }
     .card-red { border-left: 4px solid var(--red); background: var(--red-tint); }
-    .callout { background: var(--blue-tint); border: 1px solid #bae6fd; border-left: 4px solid var(--blue); padding: 8px 12px; margin: 8px 0; page-break-inside: avoid; }
-    .fig { border: 1px solid var(--border); padding: 6px; margin: 8px 0; text-align: center; page-break-inside: avoid; }
-    .fig img { max-width: 100%; max-height: 220px; width: auto; height: auto; display: block; margin: 0 auto; }
-    .fig-cap { font-family: var(--mono); font-size: 9.2px; color: var(--muted); margin-top: 4px; }
-    .badge { display: inline-block; padding: 1px 5px; font-family: var(--mono); font-size: 8.8px; font-weight: 700; border: 1px solid; }
-    .b-green { color: var(--green); border-color: #6ee7b7; background: var(--green-tint); }
-    .b-blue { color: var(--blue-dark); border-color: #7dd3fc; background: var(--blue-tint); }
-    .b-amber { color: var(--amber); border-color: #fcd34d; background: var(--amber-tint); }
-    .b-red { color: var(--red); border-color: #fca5a5; background: var(--red-tint); }
+    .callout { background: var(--blue-tint); border: 1px solid #bae6fd; border-left: 4px solid var(--blue); border-radius: 4px; padding: 7px 11px; margin: 7px 0; page-break-inside: avoid; }
+    .fig { border: 1px solid var(--border); padding: 6px; margin: 7px 0; text-align: center; page-break-inside: avoid; }
+    .fig img { max-width: 100%; max-height: 205px; width: auto; height: auto; display: block; margin: 0 auto; }
+    .fig-cap { font-family: var(--mono); font-size: 9px; color: var(--muted); margin-top: 4px; }
+    .badge { display: inline-block; padding: 1px 5px; border-radius: 999px; font-family: var(--mono); font-size: 8.5px; font-weight: 700; border: 1px solid; }
+    .b-green { color: var(--green); border-color: #a7f3d0; background: var(--green-tint); }
+    .b-blue { color: var(--blue-dark); border-color: #bae6fd; background: var(--blue-tint); }
+    .b-amber { color: var(--amber); border-color: #fde68a; background: var(--amber-tint); }
+    .b-red { color: var(--red); border-color: #fecaca; background: var(--red-tint); }
     .page-break { page-break-before: always; }
   </style>
 </head>
 <body>
   <div class="cover-bar">
-    <h1>Pelagos Autonomous Marine Terminal — Evaluator Guide &amp; Console Manual</h1>
-    <div class="meta">3-TAB EVALUATOR-FIRST INTERFACE &bull; URL: http://127.0.0.1:8765/ &bull; LAUNCHER: launch_ui.bat / python app.py</div>
+    <h1>Pelagos Berth Reassignment Console — Evaluator User Manual</h1>
+    <div class="meta">LIVE URL: https://pelagos-berth-optimizer.onrender.com/ &bull; GITHUB: github.com/RUTWIK113/pelagos-berth-optimizer &bull; LOCAL: launch_ui.bat / python app.py</div>
   </div>
 
-  <h2>1. Quick Start &amp; Evaluator-First Console Layout</h2>
-  <p>The Pelagos Console is structured so an evaluator can verify Round 1 compliance, budget compliance, and transit savings in under 30 seconds, while keeping what-if testing and 10-model simulation one click away.</p>
+  <div class="callout">
+    <strong>First-Visit Note (Hosted Free Tier):</strong> Opening <code>https://pelagos-berth-optimizer.onrender.com/</code> after ~15 minutes of inactivity takes ~30–50 seconds to wake the Python server. Once loaded, all optimizations, what-if checks, and simulations stream live.
+  </div>
+
+  <h2>1. Quick Start &amp; Console Overview</h2>
   <div class="grid-2">
     <div class="card card-blue">
-      <strong>Launching &amp; Top Actions</strong>
+      <strong>Automatic Startup &amp; Top Actions</strong>
       <ol>
-        <li>Double-click <code>launch_ui.bat</code> or run <code>python app.py</code> inside <code>fedex case 2026</code>.</li>
-        <li>Open <code>http://127.0.0.1:8765/</code> (auto-runs Dataset 101).</li>
-        <li>Use <strong>Run &amp; Verify Optimal</strong>, <strong>Download Submission CSV</strong>, or <strong>Download Report (.txt)</strong> in the sticky bar.</li>
+        <li>Open the live URL (or run <code>python app.py</code> locally). The 6-stage pipeline runs automatically on <strong>Dataset 101</strong> (<code>K=4</code>, <code>&Delta;t=15m</code>).</li>
+        <li>Confirm all 6 stages show <strong>checked green circles (&check;)</strong> and <code>STATUS: VERIFIED</code>.</li>
+        <li>Use <strong>Run &amp; Verify Optimal</strong>, <strong>Download Submission CSV</strong>, or <strong>Download Report (.txt)</strong> in the top bar.</li>
       </ol>
     </div>
     <div class="card card-blue">
-      <strong>Clean Summary Strip &amp; Drawers</strong>
+      <strong>Optional Controls &amp; Logs</strong>
       <ul>
-        <li><strong>Case Spec Strip:</strong> Displays <code>Dataset 101 | K = 4 | &Delta;t = 15 min | Exact MILP (HiGHS)</code>.</li>
-        <li><strong>Adjust Rules / Parameters:</strong> Optional drawer to test custom <em>K</em>, &Delta;t, or Option A/B corridor modes.</li>
-        <li><strong>Show Runtime Logs:</strong> Optional toggle below the 6-stage checked-green-circle progress bar.</li>
+        <li><strong>Adjust Rules / Parameters:</strong> Opens custom controls for Solver View, <em>K</em>, &Delta;t, Option A/B corridor rule, and <code>&lt;</code> vs <code>&le;</code> boundary.</li>
+        <li><strong>Show Runtime Logs:</strong> Expands timestamped <code>[INFO]</code>, <code>[OK]</code>, and <code>[ERR]</code> backend execution logs.</li>
+        <li><strong>4 Core KPIs:</strong> <code>PASS (VALID)</code>, <code>114m &rarr; 73m</code>, <code>-41 min (-35.96%)</code>, <code>4 / 4</code> moves.</li>
       </ul>
     </div>
   </div>
 
-  <h2>2. Visual Language: Colors, Icons &amp; KPI Interpretation</h2>
+  <h2>2. Visual Language: Colors, Icons &amp; Map Symbols</h2>
   <div class="grid-5">
-    <div class="card card-green"><strong>PASS / DONE</strong><br/>Checked green circle (&check;). All 9 rules satisfied.</div>
-    <div class="card card-blue"><strong>REASSIGNED</strong><br/>Ocean blue box. Moved from baseline to cut transit time.</div>
+    <div class="card card-green"><strong>PASS / DONE</strong><br/>Checked green circle (&check;). 9/9 rules satisfied.</div>
+    <div class="card card-blue"><strong>REASSIGNED</strong><br/>Ocean blue box (<code>YES</code>). Moved to cut transit time.</div>
     <div class="card card-amber"><strong>LOCKED / WAIVED</strong><br/>Amber frame. Mandatory berth, lock, or untouched waiver.</div>
-    <div class="card"><strong>UNCHANGED</strong><br/>Slate grey box. Kept in baseline berth.</div>
+    <div class="card"><strong>UNCHANGED</strong><br/>Slate grey box (<code>NO</code>). Kept in baseline berth.</div>
     <div class="card card-red"><strong>FAIL / CONFLICT</strong><br/>Red &times; circle or border. Hard rule breach.</div>
   </div>
-  <ul>
-    <li><strong>Feasibility &amp; Rule Check:</strong> <code>PASS (VALID)</code> confirms all 9 operational rules passed independently of the solver.</li>
-    <li><strong>Total Harbour Transit &amp; Savings:</strong> <code>114m &rarr; 73m</code> (<code>-41 min / -35.96%</code> reduction).</li>
-    <li><strong>Berth Reassignments:</strong> <code>4 / 4</code> moves used (strictly within shift budget <em>K</em> = 4).</li>
-  </ul>
 
   <h2>3. Guide to the 3 Workspace Tabs</h2>
-  <h3>Tab 1 — <code>1. Round 1 Solution &amp; Harbour Map</code> (Primary Grading View)</h3>
+  <h3>Tab 1 — <code>1. Round 1 Solution &amp; Harbour Map</code> (Primary Evaluation Screen)</h3>
   <ol>
-    <li><strong>Round 1 Final Deliverable — Revised Berthing Roster:</strong> Complete 10-voyage table showing Original Berth, Revised Berth, Reassigned flag, Transit Before (<code>114 min</code>), Transit After (<code>73 min</code>), Savings (<code>-41 min</code>), and <code>TOTAL</code> footer row, plus CLI command <code>python main.py</code>.</li>
-    <li><strong>Why These Reassignments Work (4-Step Cascade):</strong> Plain-English cards explaining <code>V101_04 &rarr; V101_02 &rarr; V101_06 &rarr; V101_07</code>.</li>
-    <li><strong>Illustrative Harbour Waterfront Map:</strong> Shows all 3 piers (<code>B01–B12</code>), dashed red conflict pairs, mandatory frames, and channel totals. Toggle <strong>Revised Roster</strong> vs <strong>Baseline Roster</strong>, or click any berth to inspect it in Tab 2.</li>
+    <li><strong>Round 1 Final Deliverable — Revised Berthing Roster:</strong> Complete 10-voyage table showing Original Berth, Revised Berth, Reassigned status, Transit Before (<code>114 min</code>), Transit After (<code>73 min</code>), Savings (<code>-41 min</code>), and <code>TOTAL</code> footer row, plus standalone CLI command <code>python main.py</code>.</li>
+    <li><strong>Why These Reassignments Work (4-Step Cascade):</strong> Plain-English cards explaining how each move resolves a conflict/corridor issue and vacates the berth needed by the next ship.</li>
+    <li><strong>Illustrative Harbour Waterfront Map:</strong> Shows 3 piers (<code>B01–B12</code>), dashed red conflict links, mandatory frames, and channel totals. Toggle <strong>Revised Roster</strong> vs <strong>Baseline Roster</strong>, or click any berth to inspect it in Tab 2.</li>
   </ol>
 
   <div class="fig">
     <img src="research_docs/chart_4_cascade_architecture.png" alt="4-Move Cascade" />
-    <div class="fig-cap">How to interpret the 4-move cascade: each move frees the berth required by the next voyage.</div>
+    <div class="fig-cap">The 4-move handover cascade: V101_04 frees B03 &rarr; V101_02 frees B11 &rarr; V101_06 frees B06 &rarr; V101_07 takes B06.</div>
   </div>
 
   <div class="page-break"></div>
-  <h3>Tab 2 — <code>2. Rule Audit &amp; What-If Verifier</code> (Verification &amp; Testing)</h3>
+  <h3>Tab 2 — <code>2. Rule Audit &amp; What-If Verifier</code> (Testing &amp; Verification)</h3>
   <ul>
-    <li><strong>What-If Roster Tester:</strong> Change any voyage's <strong>Revised Berth</strong> dropdown to simulate dispatcher overrides and watch the verifier flag rule violations instantly. Click <strong>Reset to Optimal</strong> to restore <code>73 min</code>.</li>
-    <li><strong>Independent 9-Rule Audit &amp; Legacy Waivers:</strong> Verifies Completeness, Budget <em>K</em>, Locks, Exclusivity, Mandatory Occupancy, Channel Clearance (<code>!= -1</code>), Vessel Class, Corridor Eligibility, and Turning-Basin Safety (&Delta;t). Shows <code>3 RESOLVED</code> baseline waivers and <code>1 RETAINED</code> untouched pair (<code>V101_09 / V101_10</code> at <code>7m</code> gap).</li>
-    <li><strong>Outbound Departure Timeline &amp; 12-Berth Eligibility Inspector:</strong> Plots <span class="badge b-green">RESOLVED (10m)</span> vs <span class="badge b-amber">WAIVED (7m)</span> arcs and explains why every berth (<code>B01–B12</code>) is Eligible or Blocked for the selected voyage.</li>
+    <li><strong>What-If Roster Tester:</strong> Change any voyage's <strong>Revised Berth</strong> dropdown (e.g., move locked <code>V101_01</code> from <code>B01</code> to <code>B04</code>) to watch the verifier flag rule breaches live. Click <strong>Reset to Optimal</strong> to restore <code>73 min</code>.</li>
+    <li><strong>Independent 9-Rule Compliance Audit &amp; Legacy Waivers:</strong> Verifies Completeness, Budget <em>K</em>, Locks, Exclusivity, Mandatory Occupancy, Channel Clearance (<code>!= -1</code>), Vessel Class, Corridor Eligibility, and Turning-Basin Safety (&Delta;t). Shows <code>3 RESOLVED</code> baseline waivers and <code>1 RETAINED</code> untouched pair (<code>V101_09 / V101_10</code> at <code>7m</code>).</li>
+    <li><strong>Departure Timeline &amp; 12-Berth Eligibility Inspector:</strong> Plots <span class="badge b-green">RESOLVED (10m)</span> vs <span class="badge b-amber">WAIVED (7m)</span> arcs and explains why every berth (<code>B01–B12</code>) is Eligible or Blocked for the selected voyage.</li>
   </ul>
 
-  <h3>Tab 3 — <code>3. 10-Model Simulation &amp; Port Data</code> (Benchmarking &amp; Uncertainty)</h3>
-  <p>Simplified to 3 intuitive simulation variables (<code>Budget K</code>, <code>Conflict Window &Delta;t</code>, <code>Weather Uncertainty &plusmn;%</code>), with solver tuning tucked behind <strong>Solver Tuning</strong>. Select any subset of the 10 curated models and click <strong>Simulate All 10</strong>:</p>
+  <h3>Tab 3 — <code>3. 10-Model Simulation &amp; Port Data</code> (Model Comparison &amp; Uncertainty)</h3>
+  <p>Set <code>Budget K</code>, <code>Conflict Window &Delta;t</code>, and <code>Weather Uncertainty &plusmn;%</code> (optional hyperparameters sit behind <strong>Solver Tuning</strong>), select models, and click <strong>Simulate All 10</strong>. Results are ordered with the Top 3 models first:</p>
   <table>
-    <thead><tr><th>Score</th><th>Model Name</th><th>Tags</th><th>How to Interpret Its Output</th></tr></thead>
+    <thead><tr><th>Priority &amp; Score</th><th>Model Name</th><th>Tags</th><th>Behavior &amp; Interpretation</th></tr></thead>
     <tbody>
-      <tr><td class="mono"><strong>98/100</strong></td><td>Exact MILP (HiGHS / B&amp;C)</td><td><span class="badge b-blue">EXACT</span> <span class="badge b-blue">OPT-PROOF</span></td><td>Primary Round 1 engine; proves global minimum (<code>73m</code>, <code>0.0%</code> gap).</td></tr>
-      <tr><td class="mono"><strong>94/100</strong></td><td>CP-SAT (Constraint-Guided)</td><td><span class="badge b-blue">EXACT</span> <span class="badge b-blue">OPT-PROOF</span></td><td>Independent exact constraint-propagation solver; confirms <code>73m</code>.</td></tr>
-      <tr><td class="mono"><strong>90/100</strong></td><td>Hybrid (ALNS + MILP Repair)</td><td><span class="badge b-blue">HYBRID</span></td><td>Destroy-and-exact-repair architecture for very large fleets.</td></tr>
-      <tr><td class="mono"><strong>76/100</strong></td><td>LNS / ALNS</td><td><span class="badge b-green">METAHEURISTIC</span></td><td>Adaptive destroy-and-repair heuristic over voyage clusters.</td></tr>
-      <tr><td class="mono"><strong>70/100</strong></td><td>Greedy (1-Move)</td><td><span class="badge b-green">HEURISTIC</span></td><td>Fast baseline; hits <code>73m</code> here only because <code>B12</code> starts idle.</td></tr>
-      <tr><td class="mono"><strong>68/100</strong></td><td>Tabu Search</td><td><span class="badge b-green">METAHEURISTIC</span></td><td>Short-term tabu memory prevents cycling between swaps.</td></tr>
-      <tr><td class="mono"><strong>64/100</strong></td><td>GA + Local Search</td><td><span class="badge b-green">METAHEURISTIC</span></td><td>Evolutionary benchmark; often settles at <code>81m</code> under repair overhead.</td></tr>
-      <tr><td class="mono"><strong>58/100</strong></td><td>Simulated Annealing</td><td><span class="badge b-green">METAHEURISTIC</span></td><td>Probabilistic cooling search escaping shallow local minima.</td></tr>
-      <tr><td class="mono"><strong>48/100</strong></td><td>Hill Climbing</td><td><span class="badge b-green">HEURISTIC</span></td><td>Stops at the first local optimum (<code>81m</code>) without coordinated swaps.</td></tr>
-      <tr><td class="mono"><strong>40/100</strong></td><td>Robust Optimization</td><td><span class="badge b-amber">UNCERTAINTY</span> <span class="badge b-amber">MIN-MAX</span></td><td>Optimizes worst-case transit under <code>Weather Uncertainty &plusmn;%</code>.</td></tr>
+      <tr><td class="mono"><strong>#1 &bull; 98/100</strong></td><td>Exact MILP (HiGHS / B&amp;C)</td><td><span class="badge b-blue">EXACT</span> <span class="badge b-blue">OPT-PROOF</span></td><td>Primary engine; guarantees global optimum (<code>73m</code>, <code>0.0%</code> gap).</td></tr>
+      <tr><td class="mono"><strong>#2 &bull; 94/100</strong></td><td>CP-SAT (Constraint-Guided)</td><td><span class="badge b-blue">EXACT</span> <span class="badge b-blue">OPT-PROOF</span></td><td>Independent exact constraint-propagation solver; confirms <code>73m</code>.</td></tr>
+      <tr><td class="mono"><strong>#3 &bull; 90/100</strong></td><td>Hybrid (ALNS + MILP Repair)</td><td><span class="badge b-blue">HYBRID</span> <span class="badge b-blue">EXACT-REPAIR</span></td><td>Destroys neighborhoods and solves MILP subproblems (<code>73m</code>).</td></tr>
+      <tr><td class="mono">#4 &bull; 76/100</td><td>LNS / ALNS</td><td><span class="badge b-green">METAHEURISTIC</span></td><td>Adaptive destroy-and-repair heuristic over voyage clusters.</td></tr>
+      <tr><td class="mono">#5 &bull; 70/100</td><td>Greedy (1-Move)</td><td><span class="badge b-green">HEURISTIC</span></td><td>Fast baseline; reaches <code>73m</code> here only because <code>B12</code> starts idle.</td></tr>
+      <tr><td class="mono">#6 &bull; 68/100</td><td>Tabu Search</td><td><span class="badge b-green">METAHEURISTIC</span></td><td>Short-term tabu tenure memory avoids cycling between swaps.</td></tr>
+      <tr><td class="mono">#7 &bull; 64/100</td><td>GA + Local Search</td><td><span class="badge b-green">METAHEURISTIC</span></td><td>Evolutionary population benchmark; often settles at <code>81m</code>.</td></tr>
+      <tr><td class="mono">#8 &bull; 58/100</td><td>Simulated Annealing</td><td><span class="badge b-green">METAHEURISTIC</span></td><td>Probabilistic cooling search escaping shallow local optima.</td></tr>
+      <tr><td class="mono">#9 &bull; 48/100</td><td>Hill Climbing</td><td><span class="badge b-green">HEURISTIC</span></td><td>Stops at the first local optimum (<code>81m</code>) without swaps.</td></tr>
+      <tr><td class="mono">#10 &bull; 40/100</td><td>Robust Optimization</td><td><span class="badge b-amber">UNCERTAINTY</span> <span class="badge b-amber">MIN-MAX</span></td><td>Minimizes worst-case transit under <code>Weather Uncertainty &plusmn;%</code>.</td></tr>
     </tbody>
   </table>
 
   <ul>
-    <li><strong>Reading the Chart:</strong> Colored left bar = deterministic transit (<span class="badge b-blue">BLUE</span> Optimal, <span class="badge b-green">GREEN</span> Feasible, <span class="badge b-red">RED</span> Fail); grey right bar = simulated average across 40 uncertainty trials. Click <strong>Inspect</strong> on any row to view that model's roster in Tab 1.</li>
+    <li><strong>Reading the Chart:</strong> Colored left bar = deterministic transit (<span class="badge b-blue">BLUE</span> Optimal, <span class="badge b-green">GREEN</span> Feasible, <span class="badge b-red">RED</span> Fail); grey right bar = simulated average across 40 uncertainty trials. Click <strong>Inspect</strong> on any row to load that model's roster into Tab 1.</li>
     <li><strong>Reference Port Data:</strong> Below the leaderboard are the full 12-Berth Directory and 12&times;3 Transit Matrix.</li>
   </ul>
 
   <div class="fig">
     <img src="research_docs/chart_3_k_sensitivity_and_voyages.png" alt="K Sensitivity" />
-    <div class="fig-cap">Budget sensitivity: K=2 captures 80.5% of savings (81m), K=4 hits the 73m optimum, and K=5 clears the last legacy waiver.</div>
-  </div>
-
-  <div class="callout">
-    <strong>CLI &amp; Automated Tests:</strong> Run <code>python main.py</code> to regenerate Round 1 deliverables in <code>outputs/</code>, or <code>python -m unittest discover -s tests -v</code> to execute all 15 verification &amp; edge-case tests.
+    <div class="fig-cap">Budget sensitivity: K=2 captures 80.5% of savings (81m), K=4 achieves the 73m optimum, and K=5 clears the final legacy waiver.</div>
   </div>
 </body>
 </html>
