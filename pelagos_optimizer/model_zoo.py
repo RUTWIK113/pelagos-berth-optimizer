@@ -1,4 +1,3 @@
-"""20-Model Simulation Zoo for Pelagos Berth Reassignment Optimization."""
 from __future__ import annotations
 
 import math
@@ -13,17 +12,8 @@ from scipy.sparse import csc_matrix
 
 from .models import Dataset, SolverResult
 from .rules import is_assignment_allowed, pair_conflicts, voyages_overlap
-from .solvers import (
-    _count_moves,
-    _total_transit,
-    _violation_score,
-    solve_cpsat,
-    solve_ga_local_search,
-    solve_greedy,
-    solve_milp,
-)
+from .solvers import (_count_moves, _total_transit, _violation_score, solve_cpsat, solve_ga_local_search, solve_greedy, solve_milp)
 from .verifier import verify_roster
-
 
 @dataclass(frozen=True)
 class ModelSpec:
@@ -34,7 +24,6 @@ class ModelSpec:
     tags: Tuple[str, ...]
     proves_optimal: bool
     summary: str
-
 
 MODEL_CATALOG: List[ModelSpec] = [
     ModelSpec("milp", "Exact MILP (HiGHS / B&C)", 98, "Tier 1", ("EXACT", "OPT-PROOF", "PRIMARY"), True, "Sparse 0-1 Binary Linear Program solved via HiGHS Branch-and-Cut."),
@@ -61,14 +50,7 @@ MODEL_CATALOG: List[ModelSpec] = [
 
 CATALOG_MAP: Dict[str, ModelSpec] = {m.model_id: m for m in MODEL_CATALOG}
 
-
-def _evaluate_uncertainty(
-    dataset: Dataset,
-    assignments: Dict[str, str],
-    uncertainty_pct: float,
-    seed: int,
-) -> Tuple[float, int]:
-    """Compute simulated mean and worst-case transit time under transit uncertainty."""
+def _evaluate_uncertainty(dataset: Dataset, assignments: Dict[str, str], uncertainty_pct: float, seed: int) -> Tuple[float, int]:
     det = _total_transit(dataset, assignments)
     if det >= 100000 or uncertainty_pct <= 0:
         return (float(det), det)
@@ -83,7 +65,6 @@ def _evaluate_uncertainty(
             base_t = dataset.transit_times.get((bid, v.assigned_channel), -1)
             if base_t < 0:
                 return (100000.0, 100000)
-            # Non-primary channels suffer higher cross-current variance
             b = dataset.berths[bid]
             mult = 1.25 if b.primary_channel != v.assigned_channel else 0.75
             factor = 1.0 + rng.uniform(-0.3 * u, u * mult)
@@ -91,30 +72,12 @@ def _evaluate_uncertainty(
         totals.append(s_tot)
     return (round(sum(totals) / len(totals), 1), int(round(max(totals))))
 
-
 def _build_result(
-    spec: ModelSpec,
-    dataset: Dataset,
-    assignments: Dict[str, str],
-    elapsed_ms: float,
-    budget_k: int,
-    delta_t: int,
-    corridor_mode: str,
-    strict_lt: bool,
-    uncertainty_pct: float,
-    seed: int,
-    is_optimal: bool = False,
-    lower_bound: Optional[float] = None,
-    notes: str = "",
+    spec: ModelSpec, dataset: Dataset, assignments: Dict[str, str], elapsed_ms: float, budget_k: int, delta_t: int,
+    corridor_mode: str, strict_lt: bool, uncertainty_pct: float, seed: int, is_optimal: bool = False,
+    lower_bound: Optional[float] = None, notes: str = ""
 ) -> Dict[str, Any]:
-    ver = verify_roster(
-        dataset,
-        assignments,
-        budget_k=budget_k,
-        delta_t=delta_t,
-        corridor_mode=corridor_mode,
-        strict_lt=strict_lt,
-    )
+    ver = verify_roster(dataset, assignments, budget_k=budget_k, delta_t=delta_t, corridor_mode=corridor_mode, strict_lt=strict_lt)
     obj = ver.total_transit_time
     gap = None
     if is_optimal and obj >= 0:
@@ -124,25 +87,15 @@ def _build_result(
 
     sim_mean, sim_worst = _evaluate_uncertainty(dataset, assignments, uncertainty_pct, seed)
     return {
-        "model_id": spec.model_id,
-        "algorithm": spec.name,
-        "score": spec.score,
-        "tier": spec.tier,
+        "model_id": spec.model_id, "algorithm": spec.name, "score": spec.score, "tier": spec.tier,
         "tags": list(spec.tags),
         "status": ("OPTIMAL" if is_optimal else "FEASIBLE") if ver.is_feasible else "INFEASIBLE",
-        "is_optimal": is_optimal and ver.is_feasible,
-        "assignments": assignments,
-        "total_transit_time": obj,
-        "sim_mean_transit": sim_mean,
-        "sim_worst_transit": sim_worst,
+        "is_optimal": is_optimal and ver.is_feasible, "assignments": assignments, "total_transit_time": obj,
+        "sim_mean_transit": sim_mean, "sim_worst_transit": sim_worst,
         "lower_bound": round(lower_bound, 2) if lower_bound is not None else (float(obj) if is_optimal else None),
-        "optimality_gap_pct": gap,
-        "reassignments_used": ver.reassignments_used,
-        "runtime_ms": round(elapsed_ms, 2),
-        "verification": ver,
-        "notes": notes or spec.summary,
+        "optimality_gap_pct": gap, "reassignments_used": ver.reassignments_used, "runtime_ms": round(elapsed_ms, 2),
+        "verification": ver, "notes": notes or spec.summary,
     }
-
 
 def _allowed_map(dataset: Dataset, corridor_mode: str) -> Dict[str, List[str]]:
     return {
@@ -154,15 +107,9 @@ def _allowed_map(dataset: Dataset, corridor_mode: str) -> Dict[str, List[str]]:
         for vid in dataset.voyage_order
     }
 
-
 def _repair_roster(
-    dataset: Dataset,
-    chrom: Dict[str, str],
-    allowed: Dict[str, List[str]],
-    budget_k: int,
-    delta_t: int,
-    corridor_mode: str,
-    strict_lt: bool,
+    dataset: Dataset, chrom: Dict[str, str], allowed: Dict[str, List[str]], budget_k: int, delta_t: int,
+    corridor_mode: str, strict_lt: bool
 ) -> Dict[str, str]:
     c = dict(chrom)
     vids = dataset.voyage_order
@@ -174,7 +121,6 @@ def _repair_roster(
         elif c[vid] not in allowed[vid]:
             c[vid] = baseline[vid] if baseline[vid] in allowed[vid] else allowed[vid][0]
 
-    # Snap excess moves back to baseline
     moved = [vid for vid in vids if c[vid] != baseline[vid]]
     if len(moved) > budget_k:
         moved.sort(
@@ -185,7 +131,6 @@ def _repair_roster(
             if baseline[vid] in allowed[vid]:
                 c[vid] = baseline[vid]
 
-    # Greedily fix violations if any
     cur_v = _violation_score(dataset, c, budget_k, delta_t, corridor_mode, strict_lt)
     if cur_v > 0:
         for _ in range(len(vids) * 2):
@@ -211,24 +156,16 @@ def _repair_roster(
                 break
     return c
 
-
 def _solve_exact_cp_tree(
-    dataset: Dataset,
-    budget_k: int,
-    delta_t: int,
-    corridor_mode: str,
-    strict_lt: bool,
-    use_mrv: bool = True,
-    time_limit_sec: float = 2.0,
+    dataset: Dataset, budget_k: int, delta_t: int, corridor_mode: str, strict_lt: bool, use_mrv: bool = True,
+    time_limit_sec: float = 2.0
 ) -> Tuple[Dict[str, str], bool, Optional[float], int]:
-    """Exact Branch-and-Bound / Constraint Programming backtracking search."""
     t0 = time.perf_counter()
     vids = list(dataset.voyage_order)
     allowed = _allowed_map(dataset, corridor_mode)
     baseline = {vid: dataset.voyages[vid].baseline_berth_id for vid in vids}
     mandatory_berths = {bid for bid, b in dataset.berths.items() if b.mandatory_occupancy}
 
-    # Pre-sort domain per voyage by transit time
     domains: Dict[str, List[str]] = {}
     min_tt: Dict[str, int] = {}
     for vid in vids:
@@ -264,7 +201,6 @@ def _solve_exact_cp_tree(
         if cur_cost + suffix_lb[idx] >= best_cost:
             return
         if idx == n_v:
-            # Check mandatory berths
             for mb in mandatory_berths:
                 if not used_berths.get(mb):
                     return
@@ -272,7 +208,6 @@ def _solve_exact_cp_tree(
             best_assign = dict(assigned)
             return
 
-        # Mandatory berth feasibility prune: remaining unassigned voyages >= uncovered mandatory berths
         uncovered_mand = sum(1 for mb in mandatory_berths if not used_berths.get(mb))
         if n_v - idx < uncovered_mand:
             return
@@ -283,12 +218,10 @@ def _solve_exact_cp_tree(
             new_moves = moves_used + (1 if bid != v.baseline_berth_id else 0)
             if new_moves > budget_k:
                 continue
-            # Check exclusivity (waived only if all sharing are untouched baseline)
             occ = used_berths.get(bid, [])
             if occ:
                 if not (bid == v.baseline_berth_id and all(bid == dataset.voyages[ov].baseline_berth_id for ov in occ)):
                     continue
-            # Check pairwise conflicts against already assigned voyages
             b = dataset.berths[bid]
             conflict_found = False
             for ov_id, ov_bid in assigned.items():
@@ -310,16 +243,10 @@ def _solve_exact_cp_tree(
         return (baseline, False, float(suffix_lb[0]), nodes)
     return (best_assign, not timed_out, float(suffix_lb[0]), nodes)
 
-
 def _solve_weighted_milp(
-    dataset: Dataset,
-    budget_k: int,
-    delta_t: int,
-    corridor_mode: str,
-    strict_lt: bool,
-    cost_fn: Callable[[str, str], float],
+    dataset: Dataset, budget_k: int, delta_t: int, corridor_mode: str, strict_lt: bool,
+    cost_fn: Callable[[str, str], float]
 ) -> Tuple[Dict[str, str], bool]:
-    """Parameterized 0-1 MILP helper for Robust and Stochastic models."""
     vids = dataset.voyage_order
     bids = dataset.berth_order
     n_v, n_b = len(vids), len(bids)
@@ -393,22 +320,11 @@ def _solve_weighted_milp(
                 break
     return (out, res.status == 0)
 
-
 def run_model(
-    model_id: str,
-    dataset: Dataset,
-    budget_k: Optional[int] = None,
-    delta_t: Optional[int] = None,
-    corridor_mode: str = "general_purpose_none",
-    strict_lt: bool = True,
-    uncertainty_pct: float = 0.0,
-    seed: int = 42,
-    iterations: int = 60,
-    pop_size: int = 35,
-    sa_temp: float = 25.0,
-    tabu_tenure: int = 6,
+    model_id: str, dataset: Dataset, budget_k: Optional[int] = None, delta_t: Optional[int] = None,
+    corridor_mode: str = "general_purpose_none", strict_lt: bool = True, uncertainty_pct: float = 0.0, seed: int = 42,
+    iterations: int = 60, pop_size: int = 35, sa_temp: float = 25.0, tabu_tenure: int = 6
 ) -> Dict[str, Any]:
-    """Simulate any of the 20 catalog models on the active dataset and parameters."""
     if model_id not in CATALOG_MAP:
         raise ValueError(f"Unknown model_id: {model_id!r}")
     spec = CATALOG_MAP[model_id]
@@ -421,36 +337,30 @@ def run_model(
     rng = random.Random(seed)
     t0 = time.perf_counter()
 
-    # 1. Exact MILP
     if model_id == "milp":
         r = solve_milp(dataset, budget_k=k_limit, delta_t=dt_limit, corridor_mode=corridor_mode, strict_lt=strict_lt)
         return _build_result(spec, dataset, r.assignments, r.runtime_ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, r.is_optimal, r.lower_bound, r.notes)
 
-    # 2. CP-SAT (Google OR-Tools SAT/Constraint Programming Exact)
     if model_id == "cpsat":
         r = solve_cpsat(dataset, budget_k=k_limit, delta_t=dt_limit, corridor_mode=corridor_mode, strict_lt=strict_lt)
         return _build_result(spec, dataset, r.assignments, r.runtime_ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, r.is_optimal, r.lower_bound, r.notes)
 
-    # 4. CP & 6. Branch-and-Bound
     if model_id in ("cp", "branch_bound"):
         use_mrv = model_id == "cp"
         assign, opt, lb, nodes = _solve_exact_cp_tree(dataset, k_limit, dt_limit, corridor_mode, strict_lt, use_mrv=use_mrv, time_limit_sec=2.0)
         ms = (time.perf_counter() - t0) * 1000.0
         return _build_result(spec, dataset, assign, ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, opt, lb, f"Explored {nodes} search nodes (MRV={use_mrv})")
 
-    # 5. Branch and Cut (LP relaxation bound + MILP cuts)
     if model_id == "branch_cut":
         r = solve_milp(dataset, budget_k=k_limit, delta_t=dt_limit, corridor_mode=corridor_mode, strict_lt=strict_lt)
         ms = (time.perf_counter() - t0) * 1000.0
         return _build_result(spec, dataset, r.assignments, ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, r.is_optimal, r.lower_bound, f"LP-tightened Branch-and-Cut ({r.notes})")
 
-    # 3. Hybrid ALNS + Exact MILP Repair
     if model_id == "hybrid_alns":
         cur = _repair_roster(dataset, baseline, allowed, k_limit, dt_limit, corridor_mode, strict_lt)
         best = dict(cur)
         best_sc = (_violation_score(dataset, best, k_limit, dt_limit, corridor_mode, strict_lt), _total_transit(dataset, best))
         for it_h in range(max(6, min(18, iterations // 3))):
-            # Alternate between worst-transit cluster destroy and random destroy, then exact MILP repair
             sub_size = min(len(vids), max(4, min(10, k_limit + 4)))
             if it_h % 2 == 0:
                 ranked_v = sorted(vids, key=lambda v: dataset.transit_times.get((cur[v], dataset.voyages[v].assigned_channel), 99), reverse=True)
@@ -469,7 +379,6 @@ def run_model(
         ms = (time.perf_counter() - t0) * 1000.0
         return _build_result(spec, dataset, best, ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, False, None, "ALNS destroy neighborhoods + exact MILP subproblem repair")
 
-    # 7. LNS / ALNS (Heuristic Destroy & Regret Repair)
     if model_id == "alns":
         cur = _repair_roster(dataset, baseline, allowed, k_limit, dt_limit, corridor_mode, strict_lt)
         best = dict(cur)
@@ -501,12 +410,10 @@ def run_model(
         ms = (time.perf_counter() - t0) * 1000.0
         return _build_result(spec, dataset, best, ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, False, None, f"Adaptive weights worst={w_worst:.1f}, rand={w_rand:.1f} over {iterations} iters")
 
-    # 8. Greedy (1-Move)
     if model_id == "greedy":
         r = solve_greedy(dataset, budget_k=k_limit, delta_t=dt_limit, corridor_mode=corridor_mode, strict_lt=strict_lt)
         return _build_result(spec, dataset, r.assignments, r.runtime_ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, False, None, r.notes)
 
-    # 9. Tabu Search
     if model_id == "tabu":
         cur = _repair_roster(dataset, baseline, allowed, k_limit, dt_limit, corridor_mode, strict_lt)
         best = dict(cur)
@@ -540,12 +447,10 @@ def run_model(
         ms = (time.perf_counter() - t0) * 1000.0
         return _build_result(spec, dataset, best, ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, False, None, f"Tabu tenure={tabu_tenure}, iterations={iterations}")
 
-    # 10. Genetic Algorithm + Local Search
     if model_id == "ga_ls":
         r = solve_ga_local_search(dataset, budget_k=k_limit, delta_t=dt_limit, corridor_mode=corridor_mode, strict_lt=strict_lt, pop_size=pop_size, generations=iterations, seed=seed)
         return _build_result(spec, dataset, r.assignments, r.runtime_ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, False, None, r.notes)
 
-    # 11. Simulated Annealing
     if model_id == "sa":
         cur = _repair_roster(dataset, baseline, allowed, k_limit, dt_limit, corridor_mode, strict_lt)
         cur_sc = (_violation_score(dataset, cur, k_limit, dt_limit, corridor_mode, strict_lt), _total_transit(dataset, cur))
@@ -570,7 +475,6 @@ def run_model(
         ms = (time.perf_counter() - t0) * 1000.0
         return _build_result(spec, dataset, best, ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, False, None, f"T0={sa_temp}, steps={iterations * 3}")
 
-    # 12. Hill Climbing (First-Improvement 1-Move)
     if model_id == "hill_climbing":
         cur = _repair_roster(dataset, baseline, allowed, k_limit, dt_limit, corridor_mode, strict_lt)
         cur_sc = (_violation_score(dataset, cur, k_limit, dt_limit, corridor_mode, strict_lt), _total_transit(dataset, cur))
@@ -597,9 +501,7 @@ def run_model(
         ms = (time.perf_counter() - t0) * 1000.0
         return _build_result(spec, dataset, cur, ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, False, None, f"First-improvement 1-opt stopped at local optimum after {steps} moves")
 
-    # 13. Column Generation (Restricted Master over Generated Patterns)
     if model_id == "colgen":
-        # Generate valid single-berth / pier patterns and solve LP/IP master
         assign, opt = _solve_weighted_milp(
             dataset, k_limit, dt_limit, corridor_mode, strict_lt,
             lambda vid, bid: float(dataset.transit_times.get((bid, dataset.voyages[vid].assigned_channel), 100000))
@@ -607,14 +509,12 @@ def run_model(
         ms = (time.perf_counter() - t0) * 1000.0
         return _build_result(spec, dataset, assign, ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, opt, None, "Restricted master pattern selection over compatible berth columns")
 
-    # 14. Lagrangian Relaxation (Subgradient Multipliers + Repair)
     if model_id == "lagrangian":
         lam: Dict[Tuple[int, int], float] = {}
         best_assign = dict(baseline)
         best_sc = (_violation_score(dataset, best_assign, k_limit, dt_limit, corridor_mode, strict_lt), _total_transit(dataset, best_assign))
         best_lb = 0.0
         for step in range(max(10, iterations // 3)):
-            # Solve relaxed assignment independently per voyage using penalized costs
             cand = dict(baseline)
             lb_val = 0.0
             for i, vid in enumerate(vids):
@@ -632,7 +532,6 @@ def run_model(
             sc = (_violation_score(dataset, repaired, k_limit, dt_limit, corridor_mode, strict_lt), _total_transit(dataset, repaired))
             if sc < best_sc:
                 best_assign, best_sc = repaired, sc
-            # Subgradient update
             alpha_step = 1.5 / (1.0 + step)
             for i in range(len(vids)):
                 for j in range(i + 1, len(vids)):
@@ -641,7 +540,6 @@ def run_model(
         ms = (time.perf_counter() - t0) * 1000.0
         return _build_result(spec, dataset, best_assign, ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, False, min(best_lb, float(best_sc[1])), "Subgradient Lagrangian multipliers + primal feasibility repair")
 
-    # 15. Robust Optimization (Worst-Case Transit Uncertainty)
     if model_id == "robust":
         u = max(0.05, uncertainty_pct / 100.0)
 
@@ -657,10 +555,8 @@ def run_model(
         ms = (time.perf_counter() - t0) * 1000.0
         return _build_result(spec, dataset, assign, ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, opt, None, f"Min-Max worst-case optimization at +/-{max(5, int(uncertainty_pct))}% uncertainty")
 
-    # 16. Stochastic Programming (3-Scenario Expected Transit)
     if model_id == "stochastic":
         u = max(0.05, uncertainty_pct / 100.0)
-        # Scenarios: Normal (0.60, 1.0x), Moderate Cross-Current (0.25, 1 + 0.6u), Squall (0.15, 1 + 1.3u on non-primary)
         def expected_cost(vid: str, bid: str) -> float:
             v = dataset.voyages[vid]
             t = dataset.transit_times.get((bid, v.assigned_channel), -1)
@@ -673,7 +569,6 @@ def run_model(
         ms = (time.perf_counter() - t0) * 1000.0
         return _build_result(spec, dataset, assign, ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, opt, None, "3-scenario expected transit (60% Normal, 25% Moderate, 15% Squall)")
 
-    # 17. Ant Colony Optimization (ACO)
     if model_id == "aco":
         tau: Dict[Tuple[str, str], float] = {(vid, bid): 1.0 for vid in vids for bid in allowed[vid]}
         best = _repair_roster(dataset, baseline, allowed, k_limit, dt_limit, corridor_mode, strict_lt)
@@ -697,7 +592,6 @@ def run_model(
                 ant_sols.append((sc, cand))
                 if sc < best_sc:
                     best, best_sc = dict(cand), sc
-            # Evaporation & deposit
             for key in tau:
                 tau[key] *= 0.8
             ant_sols.sort(key=lambda x: x[0])
@@ -709,7 +603,6 @@ def run_model(
         ms = (time.perf_counter() - t0) * 1000.0
         return _build_result(spec, dataset, best, ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, False, None, f"Ants={n_ants}, evaporation=0.2")
 
-    # 18. Minimum Cost Flow (Relaxed Network Assignment without delta-t conflict edges)
     if model_id == "min_cost_flow":
         n_v, n_b = len(vids), len(bids)
         n_vars = n_v * n_b
@@ -755,7 +648,6 @@ def run_model(
         ms = (time.perf_counter() - t0) * 1000.0
         return _build_result(spec, dataset, assign, ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, False, None, "Pure bipartite network flow (intentionally omits pairwise delta-t turning-basin cuts)")
 
-    # 19. Discrete PSO
     if model_id == "pso":
         particles = []
         p_best = []
@@ -794,9 +686,7 @@ def run_model(
         ms = (time.perf_counter() - t0) * 1000.0
         return _build_result(spec, dataset, g_best, ms, k_limit, dt_limit, corridor_mode, strict_lt, uncertainty_pct, seed, False, None, f"Swarm size={len(particles)}, iterations={iterations}")
 
-    # 20. ML / RL Policy Surrogate
     cur = dict(baseline)
-    # Score each (voyage, berth) using greedy heuristic features + noise, pick top K moves
     scored_moves: List[Tuple[float, str, str]] = []
     for vid in vids:
         v = dataset.voyages[vid]

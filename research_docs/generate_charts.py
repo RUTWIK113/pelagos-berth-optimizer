@@ -1,4 +1,3 @@
-"""Generate publication-quality research charts directly from Dataset 101 solver runs."""
 from __future__ import annotations
 
 import os
@@ -12,28 +11,22 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE_DIR)
 
-from pelagos_optimizer import load_dataset, solve_ga_local_search, solve_greedy, solve_milp, verify_roster  # noqa: E402
+from pelagos_optimizer import load_dataset, solve_ga_local_search, solve_greedy, solve_milp, verify_roster
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans",
-    "axes.edgecolor": "#cbd5e1",
-    "axes.linewidth": 1.0,
-    "figure.facecolor": "#ffffff",
+    "font.family": "DejaVu Sans", "axes.edgecolor": "#cbd5e1", "axes.linewidth": 1.0, "figure.facecolor": "#ffffff",
     "axes.facecolor": "#ffffff",
 })
-
 
 def main() -> None:
     ds = load_dataset(os.path.join(BASE_DIR, "dataset_101"))
     baseline = {vid: ds.voyages[vid].baseline_berth_id for vid in ds.voyage_order}
     base_rep = verify_roster(ds, baseline)
 
-    # Run actual benchmarks
     r_milp = solve_milp(ds)
     r_greedy = solve_greedy(ds)
     r_ga = solve_ga_local_search(ds)
 
-    # Run K=0..6 sensitivity sweep
     k_vals = list(range(0, 7))
     k_objs = []
     k_moves = []
@@ -51,9 +44,6 @@ def main() -> None:
     for k, o, m, w in zip(k_vals, k_objs, k_moves, k_waivers):
         print(f"  K={k}: obj={o} min, moves={m}, active_waivers={w}")
 
-    # ------------------------------------------------------------------
-    # CHART 1: 20-Model Research Landscape & Suitability Matrix
-    # ------------------------------------------------------------------
     models = [
         ("Exact MILP (HiGHS / B&C)", 98, "Tier 1: Exact / Primary", True),
         ("CP-SAT (OR-Tools)", 94, "Tier 1: Exact / Primary", True),
@@ -83,15 +73,10 @@ def main() -> None:
     exact_flags = [m[3] for m in models_rev]
 
     color_map = {
-        "Tier 1: Exact / Primary": "#0284c7",
-        "Tier 2: Heuristic": "#059669",
-        "Tier 2: Metaheuristic": "#0d9488",
-        "Tier 3: Core Solver Mech": "#6366f1",
-        "Tier 3: Large-Scale Decomp": "#94a3b8",
-        "Tier 3: Decomposition": "#94a3b8",
-        "Tier 3: Future Uncertainty": "#d97706",
-        "Tier 3: Network Subset": "#cbd5e1",
-        "Tier 3: Predictive / Non-Exact": "#dc2626",
+        "Tier 1: Exact / Primary": "#0284c7", "Tier 2: Heuristic": "#059669", "Tier 2: Metaheuristic": "#0d9488",
+        "Tier 3: Core Solver Mech": "#6366f1", "Tier 3: Large-Scale Decomp": "#94a3b8",
+        "Tier 3: Decomposition": "#94a3b8", "Tier 3: Future Uncertainty": "#d97706",
+        "Tier 3: Network Subset": "#cbd5e1", "Tier 3: Predictive / Non-Exact": "#dc2626",
     }
     bar_colors = [color_map[c] for c in cats]
 
@@ -122,9 +107,6 @@ def main() -> None:
     plt.savefig(os.path.join(OUT_DIR, "chart_1_model_landscape.png"), dpi=220)
     plt.close(fig)
 
-    # ------------------------------------------------------------------
-    # CHART 2: Dataset 101 Empirical Benchmark (Transit Time & Runtime)
-    # ------------------------------------------------------------------
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.6), dpi=220)
 
     alg_names = ["Baseline\n(Manual)", "GA + Local\nSearch", "Greedy\n(1-Move)", "Exact MILP\n(HiGHS)"]
@@ -161,9 +143,6 @@ def main() -> None:
     plt.savefig(os.path.join(OUT_DIR, "chart_2_empirical_benchmark.png"), dpi=220, bbox_inches="tight")
     plt.close(fig)
 
-    # ------------------------------------------------------------------
-    # CHART 3: K-Budget Sensitivity Curve & Per-Voyage Savings
-    # ------------------------------------------------------------------
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.7), dpi=220)
 
     ax1.plot(k_vals, k_objs, marker="s", markersize=7, linewidth=2.4, color="#0284c7", label="Optimal Transit Time (MILP)")
@@ -204,9 +183,6 @@ def main() -> None:
     plt.savefig(os.path.join(OUT_DIR, "chart_3_k_sensitivity_and_voyages.png"), dpi=220)
     plt.close(fig)
 
-    # ------------------------------------------------------------------
-    # CHART 4: 4-Move Cascade & Legacy Waiver Visual Flow
-    # ------------------------------------------------------------------
     fig, ax = plt.subplots(figsize=(11.5, 4.2), dpi=220)
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 40)

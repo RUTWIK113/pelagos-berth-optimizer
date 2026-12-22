@@ -1,4 +1,3 @@
-"""Interactive Run & Check Web Interface server for Pelagos Berth Reassignment Optimizer."""
 from __future__ import annotations
 
 import argparse
@@ -13,20 +12,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict
 
 from pelagos_optimizer import (
-    MODEL_CATALOG,
-    load_dataset,
-    run_model,
-    solve_cpsat,
-    solve_ga_local_search,
-    solve_greedy,
-    solve_milp,
-    verify_roster,
+    MODEL_CATALOG, load_dataset, run_model, solve_cpsat, solve_ga_local_search, solve_greedy, solve_milp,
+    verify_roster
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 DEFAULT_DATA_DIR = os.path.join(BASE_DIR, "dataset_101")
-
 
 def _serialize_dataset(ds) -> Dict[str, Any]:
     return {
@@ -36,30 +28,20 @@ def _serialize_dataset(ds) -> Dict[str, Any]:
         "voyage_order": ds.voyage_order,
         "berths": {
             bid: {
-                "berth_id": b.berth_id,
-                "pier_sector": b.pier_sector,
+                "berth_id": b.berth_id, "pier_sector": b.pier_sector,
                 "conflicting_berths": sorted(b.conflicting_berths),
-                "allowed_vessel_classes": sorted(b.allowed_vessel_classes),
-                "primary_channel": b.primary_channel,
-                "designated_corridors": sorted(b.designated_corridors),
-                "mandatory_occupancy": b.mandatory_occupancy,
+                "allowed_vessel_classes": sorted(b.allowed_vessel_classes), "primary_channel": b.primary_channel,
+                "designated_corridors": sorted(b.designated_corridors), "mandatory_occupancy": b.mandatory_occupancy,
             }
             for bid, b in ds.berths.items()
         },
         "voyages": {
             vid: {
-                "voyage_id": v.voyage_id,
-                "origin_port": v.origin_port,
-                "destination_port": v.destination_port,
-                "trade_corridor": v.trade_corridor or "NONE",
-                "hull_id": v.hull_id,
-                "vessel_class": v.vessel_class,
-                "assigned_channel": v.assigned_channel,
-                "scheduled_departure": v.scheduled_departure,
-                "depart_min_from_00": v.depart_min_from_00,
-                "cargo_units": v.cargo_units,
-                "baseline_berth_id": v.baseline_berth_id,
-                "locked_berth_id": v.locked_berth_id,
+                "voyage_id": v.voyage_id, "origin_port": v.origin_port, "destination_port": v.destination_port,
+                "trade_corridor": v.trade_corridor or "NONE", "hull_id": v.hull_id, "vessel_class": v.vessel_class,
+                "assigned_channel": v.assigned_channel, "scheduled_departure": v.scheduled_departure,
+                "depart_min_from_00": v.depart_min_from_00, "cargo_units": v.cargo_units,
+                "baseline_berth_id": v.baseline_berth_id, "locked_berth_id": v.locked_berth_id,
                 "lock_reason": v.lock_reason,
             }
             for vid, v in ds.voyages.items()
@@ -69,7 +51,6 @@ def _serialize_dataset(ds) -> Dict[str, Any]:
         "transfer_houses": ds.transfer_houses,
     }
 
-
 def _parse_nonneg_int(val: Any, name: str) -> int:
     try:
         iv = int(val)
@@ -78,7 +59,6 @@ def _parse_nonneg_int(val: Any, name: str) -> int:
     if iv < 0:
         raise ValueError(f"{name} must be non-negative (got {iv})")
     return iv
-
 
 def _run_pipeline(payload: Dict[str, Any]) -> Dict[str, Any]:
     data_dir = payload.get("data_dir") or DEFAULT_DATA_DIR
@@ -93,12 +73,7 @@ def _run_pipeline(payload: Dict[str, Any]) -> Dict[str, Any]:
 
     baseline_assign = {vid: ds.voyages[vid].baseline_berth_id for vid in ds.voyage_order}
     baseline_audit = verify_roster(
-        ds,
-        baseline_assign,
-        budget_k=budget_k,
-        delta_t=delta_t,
-        corridor_mode=corridor_mode,
-        strict_lt=strict_lt,
+        ds, baseline_assign, budget_k=budget_k, delta_t=delta_t, corridor_mode=corridor_mode, strict_lt=strict_lt
     )
 
     results = []
@@ -111,12 +86,7 @@ def _run_pipeline(payload: Dict[str, Any]) -> Dict[str, Any]:
     if algorithm in ("all", "milp"):
         results.append(solve_milp(ds, budget_k=budget_k, delta_t=delta_t, corridor_mode=corridor_mode, strict_lt=strict_lt))
 
-    return {
-        "dataset": _serialize_dataset(ds),
-        "baseline_audit": asdict(baseline_audit),
-        "results": [asdict(r) for r in results],
-    }
-
+    return {"dataset": _serialize_dataset(ds), "baseline_audit": asdict(baseline_audit), "results": [asdict(r) for r in results]}
 
 def _simulate_models(payload: Dict[str, Any]) -> Dict[str, Any]:
     data_dir = payload.get("data_dir") or DEFAULT_DATA_DIR
@@ -145,29 +115,17 @@ def _simulate_models(payload: Dict[str, Any]) -> Dict[str, Any]:
     sim_results = []
     for mid in model_ids:
         res = run_model(
-            mid,
-            ds,
-            budget_k=budget_k,
-            delta_t=delta_t,
-            corridor_mode=corridor_mode,
-            strict_lt=strict_lt,
-            uncertainty_pct=uncertainty_pct,
-            seed=seed,
-            iterations=iterations,
-            pop_size=pop_size,
-            sa_temp=sa_temp,
-            tabu_tenure=tabu_tenure,
+            mid, ds, budget_k=budget_k, delta_t=delta_t, corridor_mode=corridor_mode, strict_lt=strict_lt,
+            uncertainty_pct=uncertainty_pct, seed=seed, iterations=iterations, pop_size=pop_size, sa_temp=sa_temp,
+            tabu_tenure=tabu_tenure
         )
         res["verification"] = asdict(res["verification"])
         sim_results.append(res)
 
     return {
-        "dataset": _serialize_dataset(ds),
-        "baseline_audit": asdict(baseline_audit),
-        "catalog": [asdict(m) for m in MODEL_CATALOG],
-        "results": sim_results,
+        "dataset": _serialize_dataset(ds), "baseline_audit": asdict(baseline_audit),
+        "catalog": [asdict(m) for m in MODEL_CATALOG], "results": sim_results,
     }
-
 
 def _verify_custom(payload: Dict[str, Any]) -> Dict[str, Any]:
     data_dir = payload.get("data_dir") or DEFAULT_DATA_DIR
@@ -182,18 +140,8 @@ def _verify_custom(payload: Dict[str, Any]) -> Dict[str, Any]:
         raise ValueError(f"Unsupported corridor_mode: {corridor_mode!r}")
     strict_lt = bool(payload.get("strict_lt", True))
 
-    rep = verify_roster(
-        ds,
-        assignments,
-        budget_k=budget_k,
-        delta_t=delta_t,
-        corridor_mode=corridor_mode,
-        strict_lt=strict_lt,
-    )
-    return {
-        "verification": asdict(rep),
-        "assignments": assignments,
-    }
+    rep = verify_roster(ds, assignments, budget_k=budget_k, delta_t=delta_t, corridor_mode=corridor_mode, strict_lt=strict_lt)
+    return {"verification": asdict(rep), "assignments": assignments}
 
 
 class PelagosHandler(BaseHTTPRequestHandler):
@@ -210,7 +158,7 @@ class PelagosHandler(BaseHTTPRequestHandler):
         raw = self.rfile.read(length) if length > 0 else b"{}"
         return json.loads(raw.decode("utf-8"))
 
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path in ("/", "/index.html"):
             index_path = os.path.join(STATIC_DIR, "index.html")
@@ -283,7 +231,6 @@ class PelagosHandler(BaseHTTPRequestHandler):
             self._emit_sse("log", {"ts": time.strftime("%H:%M:%S"), "level": level, "message": msg})
 
         try:
-            # Stage 1: Load telemetry
             self._emit_sse("stage", {"id": "load", "status": "running", "detail": "Reading telemetry CSV tables..."})
             log(f"Loading telemetry CSVs from {os.path.basename(data_dir)}...")
             t0 = time.perf_counter()
@@ -296,7 +243,6 @@ class PelagosHandler(BaseHTTPRequestHandler):
             log(f"Loaded Dataset {ds.dataset_id}: {len(ds.voyage_order)} voyages, {len(ds.berth_order)} berths (K={budget_k}, dt={delta_t}m).", "OK")
             self._emit_sse("stage", {"id": "load", "status": "done", "detail": f"{len(ds.voyage_order)} voyages, {len(ds.berth_order)} berths ({dt_ms} ms)"})
 
-            # Stage 2: Baseline Audit
             self._emit_sse("stage", {"id": "audit", "status": "running", "detail": "Auditing baseline roster & legacy waivers..."})
             log("Running baseline audit against PS.pdf rules...")
             t0 = time.perf_counter()
@@ -308,7 +254,6 @@ class PelagosHandler(BaseHTTPRequestHandler):
 
             results = []
 
-            # Stage 3: Greedy
             self._emit_sse("stage", {"id": "greedy", "status": "running", "detail": "Running Greedy (1-move) heuristic..."})
             log("Running Greedy (1-Move Best Improvement) solver...")
             r_greedy = solve_greedy(ds, budget_k=budget_k, delta_t=delta_t, corridor_mode=corridor_mode, strict_lt=strict_lt)
@@ -316,7 +261,6 @@ class PelagosHandler(BaseHTTPRequestHandler):
             log(f"Greedy finished in {r_greedy.runtime_ms} ms -> {r_greedy.total_transit_time} min ({r_greedy.reassignments_used} moves).", "OK")
             self._emit_sse("stage", {"id": "greedy", "status": "done", "detail": f"{r_greedy.total_transit_time} min, {r_greedy.reassignments_used} moves ({r_greedy.runtime_ms} ms)"})
 
-            # Stage 4: CP-SAT (OR-Tools)
             self._emit_sse("stage", {"id": "cpsat", "status": "running", "detail": "Solving boolean SAT clauses with OR-Tools CP-SAT..."})
             log("Formulating CP-SAT model & solving with Google OR-Tools...")
             r_cpsat = solve_cpsat(ds, budget_k=budget_k, delta_t=delta_t, corridor_mode=corridor_mode, strict_lt=strict_lt)
@@ -324,7 +268,6 @@ class PelagosHandler(BaseHTTPRequestHandler):
             log(f"CP-SAT {r_cpsat.status} in {r_cpsat.runtime_ms} ms -> {r_cpsat.total_transit_time} min (gap={r_cpsat.optimality_gap_pct}%, {r_cpsat.reassignments_used} moves).", "OK")
             self._emit_sse("stage", {"id": "cpsat", "status": "done", "detail": f"{r_cpsat.status} {r_cpsat.total_transit_time} min, gap {r_cpsat.optimality_gap_pct}% ({r_cpsat.runtime_ms} ms)"})
 
-            # Stage 5: Exact MILP
             self._emit_sse("stage", {"id": "milp", "status": "running", "detail": "Solving 0-1 MILP via HiGHS Branch-and-Cut..."})
             log("Formulating sparse 0-1 MILP & solving with HiGHS...")
             r_milp = solve_milp(ds, budget_k=budget_k, delta_t=delta_t, corridor_mode=corridor_mode, strict_lt=strict_lt)
@@ -332,7 +275,6 @@ class PelagosHandler(BaseHTTPRequestHandler):
             log(f"MILP {r_milp.status} in {r_milp.runtime_ms} ms -> {r_milp.total_transit_time} min (gap={r_milp.optimality_gap_pct}%, {r_milp.notes}).", "OK")
             self._emit_sse("stage", {"id": "milp", "status": "done", "detail": f"{r_milp.status} {r_milp.total_transit_time} min, gap {r_milp.optimality_gap_pct}% ({r_milp.runtime_ms} ms)"})
 
-            # Stage 6: Independent Verifier
             self._emit_sse("stage", {"id": "verify", "status": "running", "detail": "Validating all 9 operational rules independently..."})
             log("Running independent 9-rule compliance audit on MILP roster...")
             ver = r_milp.verification
@@ -346,8 +288,7 @@ class PelagosHandler(BaseHTTPRequestHandler):
                 self._emit_sse("stage", {"id": "verify", "status": "fail", "detail": f"FAIL ({passed_cnt}/{total_cnt} rules)"})
 
             self._emit_sse("complete", {
-                "dataset": _serialize_dataset(ds),
-                "baseline_audit": asdict(baseline_audit),
+                "dataset": _serialize_dataset(ds), "baseline_audit": asdict(baseline_audit),
                 "results": [asdict(r) for r in results],
             })
         except Exception as exc:
@@ -392,18 +333,9 @@ class PelagosHandler(BaseHTTPRequestHandler):
             for idx_m, mid in enumerate(model_ids, start=1):
                 self._emit_sse("sim_progress", {"model_id": mid, "status": "running", "index": idx_m, "total": len(model_ids)})
                 res = run_model(
-                    mid,
-                    ds,
-                    budget_k=budget_k,
-                    delta_t=delta_t,
-                    corridor_mode=corridor_mode,
-                    strict_lt=strict_lt,
-                    uncertainty_pct=uncertainty_pct,
-                    seed=seed,
-                    iterations=iterations,
-                    pop_size=pop_size,
-                    sa_temp=sa_temp,
-                    tabu_tenure=tabu_tenure,
+                    mid, ds, budget_k=budget_k, delta_t=delta_t, corridor_mode=corridor_mode, strict_lt=strict_lt,
+                    uncertainty_pct=uncertainty_pct, seed=seed, iterations=iterations, pop_size=pop_size,
+                    sa_temp=sa_temp, tabu_tenure=tabu_tenure
                 )
                 ver = res["verification"]
                 res["verification"] = asdict(ver)
@@ -417,16 +349,14 @@ class PelagosHandler(BaseHTTPRequestHandler):
                 self._emit_sse("sim_progress", {"model_id": mid, "status": "done" if ver.is_feasible else "fail", "result": res, "index": idx_m, "total": len(model_ids)})
 
             self._emit_sse("complete", {
-                "dataset": _serialize_dataset(ds),
-                "baseline_audit": asdict(baseline_audit),
-                "catalog": [asdict(m) for m in MODEL_CATALOG],
-                "results": sim_results,
+                "dataset": _serialize_dataset(ds), "baseline_audit": asdict(baseline_audit),
+                "catalog": [asdict(m) for m in MODEL_CATALOG], "results": sim_results,
             })
         except Exception as exc:
             log(f"Simulation error: {exc}", "ERR")
             self._emit_sse("error", {"error": str(exc)})
 
-    def do_POST(self) -> None:  # noqa: N802
+    def do_POST(self) -> None:
         try:
             parsed = urllib.parse.urlparse(self.path)
             payload = self._read_json()
@@ -443,9 +373,8 @@ class PelagosHandler(BaseHTTPRequestHandler):
         except Exception as exc:
             self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
 
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+    def log_message(self, format: str, *args: Any) -> None:
         return
-
 
 def main() -> None:
     env_port = os.environ.get("PORT")

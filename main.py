@@ -1,4 +1,3 @@
-"""Self-contained CLI entry point for Pelagos Berth Reassignment Optimization."""
 from __future__ import annotations
 
 import argparse
@@ -8,35 +7,16 @@ import os
 from dataclasses import asdict
 from typing import Dict
 
-from pelagos_optimizer import (
-    load_dataset,
-    solve_cpsat,
-    solve_greedy,
-    solve_milp,
-    verify_roster,
-)
-
+from pelagos_optimizer import (load_dataset, solve_cpsat, solve_greedy, solve_milp, verify_roster)
 
 def export_revised_roster_csv(dataset, assignments: Dict[str, str], out_path: str) -> None:
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, mode="w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow([
-            "dataset_id",
-            "voyage_id",
-            "hull_id",
-            "vessel_class",
-            "trade_corridor",
-            "assigned_channel",
-            "scheduled_departure",
-            "depart_min_from_00",
-            "baseline_berth_id",
-            "revised_berth_id",
-            "reassigned",
-            "locked",
-            "baseline_transit_min",
-            "revised_transit_min",
-            "transit_savings_min",
+            "dataset_id", "voyage_id", "hull_id", "vessel_class", "trade_corridor", "assigned_channel",
+            "scheduled_departure", "depart_min_from_00", "baseline_berth_id", "revised_berth_id", "reassigned",
+            "locked", "baseline_transit_min", "revised_transit_min", "transit_savings_min",
         ])
         for vid in dataset.voyage_order:
             v = dataset.voyages[vid]
@@ -44,30 +24,16 @@ def export_revised_roster_csv(dataset, assignments: Dict[str, str], out_path: st
             t_base = dataset.transit_times[(v.baseline_berth_id, v.assigned_channel)]
             t_rev = dataset.transit_times[(rev_b, v.assigned_channel)]
             writer.writerow([
-                dataset.dataset_id,
-                vid,
-                v.hull_id,
-                v.vessel_class,
-                v.trade_corridor or "NONE",
-                v.assigned_channel,
-                v.scheduled_departure,
-                v.depart_min_from_00,
-                v.baseline_berth_id,
-                rev_b,
-                "YES" if rev_b != v.baseline_berth_id else "NO",
-                "YES" if v.locked_berth_id else "NO",
-                t_base,
-                t_rev,
-                t_base - t_rev,
-            ])
-
+                dataset.dataset_id, vid, v.hull_id, v.vessel_class, v.trade_corridor or "NONE", v.assigned_channel,
+                v.scheduled_departure, v.depart_min_from_00, v.baseline_berth_id, rev_b,
+                "YES" if rev_b != v.baseline_berth_id else "NO", "YES" if v.locked_berth_id else "NO", t_base, t_rev,
+            t_base - t_rev,            ])
 
 def export_submission_report(dataset, result, base_audit, out_path: str) -> None:
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     ver = result.verification
     lines = [
-        "=" * 88,
-        "PELAGOS AUTONOMOUS MARINE TERMINAL — BERTH REASSIGNMENT SUMMARY",
+        "=" * 88, "PELAGOS AUTONOMOUS MARINE TERMINAL — BERTH REASSIGNMENT SUMMARY",
         f"Dataset ID                  : {dataset.dataset_id}",
         f"Optimization Engine         : {result.algorithm} ({result.status}, gap={result.optimality_gap_pct}%)",
         f"Rule Verification           : {'PASS (FEASIBLE)' if ver and ver.is_feasible else 'FAIL'}",
@@ -76,9 +42,7 @@ def export_submission_report(dataset, result, base_audit, out_path: str) -> None
         f"Total Transit Time (Before) : {base_audit.baseline_transit_time} min",
         f"Total Transit Time (After)  : {result.total_transit_time} min",
         f"Cumulative Transit Savings  : {base_audit.baseline_transit_time - result.total_transit_time} min ({ver.savings_pct if ver else 0.0}%)",
-        "=" * 88,
-        "",
-        "REVISED BERTHING ROSTER (ALL VOYAGES):",
+        "=" * 88, "", "REVISED BERTHING ROSTER (ALL VOYAGES):",
         f"{'Voyage':8s} | {'Hull':8s} | {'Class':10s} | {'Orig Berth':10s} | {'Rev Berth':9s} | {'Reassigned':10s} | {'T_Before':8s} | {'T_After':7s} | {'Saved':6s}",
         "-" * 88,
     ]
@@ -101,7 +65,6 @@ def export_submission_report(dataset, result, base_audit, out_path: str) -> None
     with open(out_path, mode="w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
-
 def main() -> None:
     base_dir = os.path.dirname(os.path.abspath(__file__))
     parser = argparse.ArgumentParser(description="Pelagos Autonomous Marine Terminal — Berth Reassignment Optimizer")
@@ -114,13 +77,7 @@ def main() -> None:
 
     ds = load_dataset(args.data_dir)
     baseline_assign = {vid: ds.voyages[vid].baseline_berth_id for vid in ds.voyage_order}
-    base_audit = verify_roster(
-        ds,
-        baseline_assign,
-        budget_k=args.budget_k,
-        delta_t=args.delta_t,
-        corridor_mode=args.corridor_mode,
-    )
+    base_audit = verify_roster(ds, baseline_assign, budget_k=args.budget_k, delta_t=args.delta_t, corridor_mode=args.corridor_mode)
 
     print("=" * 78)
     print(f"PELAGOS AUTONOMOUS MARINE TERMINAL — DATASET {ds.dataset_id}")
@@ -171,13 +128,8 @@ def main() -> None:
     os.makedirs(args.out_dir, exist_ok=True)
     with open(json_out, "w", encoding="utf-8") as jf:
         json.dump(
-            {
-                "dataset_id": ds.dataset_id,
-                "baseline_audit": asdict(base_audit),
-                "results": [asdict(r) for r in results],
-            },
-            jf,
-            indent=2,
+            {"dataset_id": ds.dataset_id, "baseline_audit": asdict(base_audit), "results": [asdict(r) for r in results]},
+            jf, indent=2
         )
 
     print(f"\nSaved Revised Berthing Roster  : {csv_out}")

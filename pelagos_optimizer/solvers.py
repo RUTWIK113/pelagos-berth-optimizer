@@ -1,4 +1,3 @@
-"""Optimization solvers for Pelagos Berth Reassignment: Exact MILP, Greedy, and GA + Local Search."""
 from __future__ import annotations
 
 import random
@@ -15,15 +14,11 @@ from .verifier import verify_roster
 
 try:
     from ortools.sat.python import cp_model
-except ImportError:  # pragma: no cover
+except ImportError:
     cp_model = None
 
-
 def _count_moves(dataset: Dataset, assignments: Dict[str, str]) -> int:
-    return sum(
-        1 for vid in dataset.voyage_order if assignments[vid] != dataset.voyages[vid].baseline_berth_id
-    )
-
+    return sum(1 for vid in dataset.voyage_order if assignments[vid] != dataset.voyages[vid].baseline_berth_id)
 
 def _total_transit(dataset: Dataset, assignments: Dict[str, str]) -> int:
     total = 0
@@ -34,16 +29,7 @@ def _total_transit(dataset: Dataset, assignments: Dict[str, str]) -> int:
         total += t
     return total
 
-
-def _violation_score(
-    dataset: Dataset,
-    assignments: Dict[str, str],
-    budget_k: int,
-    delta_t: int,
-    corridor_mode: str,
-    strict_lt: bool,
-) -> int:
-    """Count hard constraint violations for heuristic repair/ranking."""
+def _violation_score(dataset: Dataset, assignments: Dict[str, str], budget_k: int, delta_t: int, corridor_mode: str, strict_lt: bool) -> int:
     violations = 0
     moves = _count_moves(dataset, assignments)
     if moves > budget_k:
@@ -79,7 +65,6 @@ def _violation_score(
                 violations += 1
     return violations
 
-
 def solve_milp(
     dataset: Dataset,
     budget_k: Optional[int] = None,
@@ -88,7 +73,6 @@ def solve_milp(
     strict_lt: bool = True,
     time_limit_sec: float = 60.0,
 ) -> SolverResult:
-    """Exact 0-1 MILP solver powered by HiGHS (scipy.optimize.milp)."""
     t_start = time.perf_counter()
     k_limit = dataset.params.reassignment_budget_k if budget_k is None else budget_k
     dt_limit = dataset.params.conflict_window_delta_t if delta_t is None else delta_t
@@ -136,11 +120,9 @@ def solve_milp(
         rhs.append(high)
         r_num += 1
 
-    # 1. Exactly one berth per voyage
     for i in range(n_v):
         add_row([(idx(i, j), 1.0) for j in range(n_b)], 1.0, 1.0)
 
-    # 2. Berth exclusivity (supporting legacy waiver if baseline itself double-booked a berth) & mandatory occupancy
     baseline_occ_counts: Dict[str, List[int]] = {bid: [] for bid in bids}
     for i, vid in enumerate(vids):
         baseline_occ_counts[dataset.voyages[vid].baseline_berth_id].append(i)
@@ -151,7 +133,6 @@ def solve_milp(
         if len(base_holders) <= 1:
             add_row([(idx(i, j), 1.0) for i in range(n_v)], low, 1.0)
         else:
-            # Rare messy baseline where multiple untouched voyages share a berth
             if low > 0:
                 add_row([(idx(i, j), 1.0) for i in range(n_v)], low, float(n_v))
             for i1 in range(n_v):
@@ -162,11 +143,9 @@ def solve_milp(
                         continue
                     add_row([(idx(i1, j), 1.0), (idx(i2, j), 1.0)], 0.0, 1.0)
 
-    # 3. Reassignment budget: sum_{v} x_{v, b0(v)} >= n_v - K
     budget_terms = [(idx(i, b_idx[dataset.voyages[vid].baseline_berth_id]), 1.0) for i, vid in enumerate(vids)]
     add_row(budget_terms, float(max(0, n_v - k_limit)), float(n_v))
 
-    # 4. Turning-basin non-conflict cuts (respecting legacy waiver on untouched pairs)
     for i1 in range(n_v):
         u = dataset.voyages[vids[i1]]
         for i2 in range(i1 + 1, n_v):
@@ -227,14 +206,7 @@ def solve_milp(
                 assignments[vid] = bid
                 break
 
-    ver = verify_roster(
-        dataset,
-        assignments,
-        budget_k=k_limit,
-        delta_t=dt_limit,
-        corridor_mode=corridor_mode,
-        strict_lt=strict_lt,
-    )
+    ver = verify_roster(dataset, assignments, budget_k=k_limit, delta_t=dt_limit, corridor_mode=corridor_mode, strict_lt=strict_lt)
     obj = ver.total_transit_time
     lb_val = float(res.mip_dual_bound) if getattr(res, "mip_dual_bound", None) is not None else float(obj)
     is_opt = res.status == 0
@@ -254,7 +226,6 @@ def solve_milp(
         notes=f"Vars={n_vars} (active={int(np.sum(ub > 0))}), Constraints={r_num}",
     )
 
-
 def solve_cpsat(
     dataset: Dataset,
     budget_k: Optional[int] = None,
@@ -263,7 +234,6 @@ def solve_cpsat(
     strict_lt: bool = True,
     time_limit_sec: float = 60.0,
 ) -> SolverResult:
-    """Exact CP-SAT solver powered by Google OR-Tools (ortools.sat.python.cp_model)."""
     if cp_model is None:
         raise RuntimeError("ortools is required for solve_cpsat. Run: pip install ortools")
 
@@ -292,7 +262,6 @@ def solve_cpsat(
                 x[(i, j)] = var
                 allowed_per_v[i].append(j)
 
-    # Check if any voyage has zero allowed berths
     if any(len(lst) == 0 for lst in allowed_per_v):
         elapsed_ms = (time.perf_counter() - t_start) * 1000.0
         ver_fail = verify_roster(
@@ -312,11 +281,9 @@ def solve_cpsat(
             notes="At least one voyage has zero feasible berths.",
         )
 
-    # 1. Exactly one berth per voyage
     for i in range(n_v):
         model.AddExactlyOne([x[(i, j)] for j in allowed_per_v[i]])
 
-    # 2. Berth exclusivity (with double-booked baseline waiver) & mandatory occupancy
     baseline_occ: Dict[str, List[int]] = {bid: [] for bid in bids}
     for i, vid in enumerate(vids):
         baseline_occ[dataset.voyages[vid].baseline_berth_id].append(i)
@@ -359,16 +326,10 @@ def solve_cpsat(
                     model.AddBoolOr([x[(i1, j)].Not(), x[(i2, j)].Not()])
                     clause_count += 1
 
-    # 3. Reassignment budget limit K
-    moved_vars = [
-        var
-        for (i, j), var in x.items()
-        if bids[j] != dataset.voyages[vids[i]].baseline_berth_id
-    ]
+    moved_vars = [var for (i, j), var in x.items() if bids[j] != dataset.voyages[vids[i]].baseline_berth_id]
     model.Add(sum(moved_vars) <= k_limit)
     clause_count += 1
 
-    # 4. Turning-basin separation clauses (with legacy waiver on untouched pairs)
     for i1 in range(n_v):
         u = dataset.voyages[vids[i1]]
         for i2 in range(i1 + 1, n_v):
@@ -386,11 +347,7 @@ def solve_cpsat(
                     model.AddBoolOr([x[(i1, j1)].Not(), x[(i2, j2)].Not()])
                     clause_count += 1
 
-    # Objective: minimize cumulative harbour transit time
-    obj_terms = [
-        int(dataset.transit_times[(bids[j], dataset.voyages[vids[i]].assigned_channel)]) * var
-        for (i, j), var in x.items()
-    ]
+    obj_terms = [int(dataset.transit_times[(bids[j], dataset.voyages[vids[i]].assigned_channel)]) * var for (i, j), var in x.items()]
     model.Minimize(sum(obj_terms))
 
     solver = cp_model.CpSolver()
@@ -423,9 +380,7 @@ def solve_cpsat(
                 assignments[vid] = bids[j]
                 break
 
-    ver = verify_roster(
-        dataset, assignments, budget_k=k_limit, delta_t=dt_limit, corridor_mode=corridor_mode, strict_lt=strict_lt
-    )
+    ver = verify_roster(dataset, assignments, budget_k=k_limit, delta_t=dt_limit, corridor_mode=corridor_mode, strict_lt=strict_lt)
     obj = ver.total_transit_time
     lb_val = float(solver.BestObjectiveBound())
     is_opt = status == cp_model.OPTIMAL
@@ -445,24 +400,16 @@ def solve_cpsat(
         notes=f"BoolVars={len(x)}, Clauses={clause_count}",
     )
 
-
 def solve_greedy(
-    dataset: Dataset,
-    budget_k: Optional[int] = None,
-    delta_t: Optional[int] = None,
-    corridor_mode: str = "general_purpose_none",
-    strict_lt: bool = True,
+    dataset: Dataset, budget_k: Optional[int] = None, delta_t: Optional[int] = None,
+    corridor_mode: str = "general_purpose_none", strict_lt: bool = True
 ) -> SolverResult:
-    """Greedy iterative single-move baseline optimizer (repairs infeasibility first if needed)."""
     t_start = time.perf_counter()
     k_limit = dataset.params.reassignment_budget_k if budget_k is None else budget_k
     dt_limit = dataset.params.conflict_window_delta_t if delta_t is None else delta_t
 
     current = {vid: dataset.voyages[vid].baseline_berth_id for vid in dataset.voyage_order}
-    cur_score = (
-        _violation_score(dataset, current, k_limit, dt_limit, corridor_mode, strict_lt),
-        _total_transit(dataset, current),
-    )
+    cur_score = (_violation_score(dataset, current, k_limit, dt_limit, corridor_mode, strict_lt), _total_transit(dataset, current))
 
     while True:
         best_move: Optional[Tuple[str, str, Tuple[int, int]]] = None
@@ -474,10 +421,7 @@ def solve_greedy(
                 cand[vid] = bid
                 if _count_moves(dataset, cand) > k_limit:
                     continue
-                sc = (
-                    _violation_score(dataset, cand, k_limit, dt_limit, corridor_mode, strict_lt),
-                    _total_transit(dataset, cand),
-                )
+                sc = (_violation_score(dataset, cand, k_limit, dt_limit, corridor_mode, strict_lt), _total_transit(dataset, cand))
                 if sc < cur_score:
                     if best_move is None or sc < best_move[2]:
                         best_move = (vid, bid, sc)
@@ -487,40 +431,19 @@ def solve_greedy(
         cur_score = best_move[2]
 
     elapsed_ms = (time.perf_counter() - t_start) * 1000.0
-    ver = verify_roster(
-        dataset,
-        current,
-        budget_k=k_limit,
-        delta_t=dt_limit,
-        corridor_mode=corridor_mode,
-        strict_lt=strict_lt,
-    )
+    ver = verify_roster(dataset, current, budget_k=k_limit, delta_t=dt_limit, corridor_mode=corridor_mode, strict_lt=strict_lt)
     return SolverResult(
-        algorithm="Greedy (1-Move Best Improvement)",
-        status="FEASIBLE" if ver.is_feasible else "INFEASIBLE",
-        is_optimal=False,
-        assignments=current,
-        total_transit_time=ver.total_transit_time,
-        lower_bound=None,
-        optimality_gap_pct=None,
-        reassignments_used=ver.reassignments_used,
-        runtime_ms=round(elapsed_ms, 2),
-        verification=ver,
-        notes="Iteratively selects best strictly-improving single-voyage move within budget K.",
+        algorithm="Greedy (1-Move Best Improvement)", status="FEASIBLE" if ver.is_feasible else "INFEASIBLE",
+        is_optimal=False, assignments=current, total_transit_time=ver.total_transit_time, lower_bound=None,
+        optimality_gap_pct=None, reassignments_used=ver.reassignments_used, runtime_ms=round(elapsed_ms, 2),
+        verification=ver, notes="Iteratively selects best strictly-improving single-voyage move within budget K."
     )
-
 
 def solve_ga_local_search(
-    dataset: Dataset,
-    budget_k: Optional[int] = None,
-    delta_t: Optional[int] = None,
-    corridor_mode: str = "general_purpose_none",
-    strict_lt: bool = True,
-    pop_size: int = 50,
-    generations: int = 80,
-    seed: int = 42,
+    dataset: Dataset, budget_k: Optional[int] = None, delta_t: Optional[int] = None,
+    corridor_mode: str = "general_purpose_none", strict_lt: bool = True, pop_size: int = 50, generations: int = 80,
+    seed: int = 42
 ) -> SolverResult:
-    """Genetic Algorithm + 1-opt/2-swap Local Search heuristic benchmark."""
     t_start = time.perf_counter()
     rng = random.Random(seed)
     k_limit = dataset.params.reassignment_budget_k if budget_k is None else budget_k
@@ -539,24 +462,14 @@ def solve_ga_local_search(
         for vid in vids
     }
 
-    # Fail-safe guard if any voyage has 0 allowed berths (e.g., impossible lock)
     if any(len(allowed_map[vid]) == 0 for vid in vids):
         elapsed_ms = (time.perf_counter() - t_start) * 1000.0
-        ver = verify_roster(
-            dataset, baseline, budget_k=k_limit, delta_t=dt_limit, corridor_mode=corridor_mode, strict_lt=strict_lt
-        )
+        ver = verify_roster(dataset, baseline, budget_k=k_limit, delta_t=dt_limit, corridor_mode=corridor_mode, strict_lt=strict_lt)
         return SolverResult(
-            algorithm="GA + Local Search (Benchmark)",
-            status="INFEASIBLE",
-            is_optimal=False,
-            assignments=baseline,
-            total_transit_time=ver.total_transit_time,
-            lower_bound=None,
-            optimality_gap_pct=None,
-            reassignments_used=0,
-            runtime_ms=round(elapsed_ms, 2),
-            verification=ver,
-            notes="At least one voyage has zero allowed berths under unary rules/locks.",
+            algorithm="GA + Local Search (Benchmark)", status="INFEASIBLE", is_optimal=False, assignments=baseline,
+            total_transit_time=ver.total_transit_time, lower_bound=None, optimality_gap_pct=None,
+            reassignments_used=0, runtime_ms=round(elapsed_ms, 2), verification=ver,
+            notes="At least one voyage has zero allowed berths under unary rules/locks."
         )
 
     def repair(chrom: Dict[str, str]) -> Dict[str, str]:
@@ -578,10 +491,7 @@ def solve_ga_local_search(
         return c
 
     def penalty_score(chrom: Dict[str, str]) -> Tuple[int, int]:
-        return (
-            _violation_score(dataset, chrom, k_limit, dt_limit, corridor_mode, strict_lt),
-            _total_transit(dataset, chrom),
-        )
+        return (_violation_score(dataset, chrom, k_limit, dt_limit, corridor_mode, strict_lt), _total_transit(dataset, chrom))
 
     def local_search(chrom: Dict[str, str]) -> Dict[str, str]:
         best = dict(chrom)
@@ -664,24 +574,10 @@ def solve_ga_local_search(
 
     final_assign = best_feasible if best_feasible is not None else scored[0][1]
     elapsed_ms = (time.perf_counter() - t_start) * 1000.0
-    ver = verify_roster(
-        dataset,
-        final_assign,
-        budget_k=k_limit,
-        delta_t=dt_limit,
-        corridor_mode=corridor_mode,
-        strict_lt=strict_lt,
-    )
+    ver = verify_roster(dataset, final_assign, budget_k=k_limit, delta_t=dt_limit, corridor_mode=corridor_mode, strict_lt=strict_lt)
     return SolverResult(
-        algorithm="GA + Local Search (Benchmark)",
-        status="FEASIBLE" if ver.is_feasible else "INFEASIBLE",
-        is_optimal=False,
-        assignments=final_assign,
-        total_transit_time=ver.total_transit_time,
-        lower_bound=None,
-        optimality_gap_pct=None,
-        reassignments_used=ver.reassignments_used,
-        runtime_ms=round(elapsed_ms, 2),
-        verification=ver,
-        notes=f"Pop={pop_size}, Generations={generations}, 1-move & 2-swap local polishing",
+        algorithm="GA + Local Search (Benchmark)", status="FEASIBLE" if ver.is_feasible else "INFEASIBLE",
+        is_optimal=False, assignments=final_assign, total_transit_time=ver.total_transit_time, lower_bound=None,
+        optimality_gap_pct=None, reassignments_used=ver.reassignments_used, runtime_ms=round(elapsed_ms, 2),
+        verification=ver, notes=f"Pop={pop_size}, Generations={generations}, 1-move & 2-swap local polishing"
     )
