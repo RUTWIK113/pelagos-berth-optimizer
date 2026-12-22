@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pelagos Terminal — Round 1 Berth Optimization Console</title>
+  <title>Pelagos Terminal — Visual Berth Reassignment Simulator</title>
   <style>
     :root {
       --bg: #f3f6f9;
@@ -28,9 +28,7 @@
       --sans: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -45,11 +43,11 @@
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 60;
       background: var(--surface);
       border-top: 3px solid var(--blue);
       border-bottom: 1px solid #e2e8f0;
-      padding: 12px 28px;
+      padding: 11px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -59,7 +57,7 @@
     }
 
     .brand-title { font-size: 16px; font-weight: 700; color: var(--text); }
-    .brand-sub { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .brand-sub { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 1px; }
     .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     button {
@@ -67,7 +65,7 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 8px 14px;
+      padding: 7px 13px;
       font-family: var(--sans);
       font-size: 12px;
       font-weight: 600;
@@ -76,26 +74,93 @@
       transition: background 0.12s ease, border-color 0.12s ease;
     }
     button:hover { background: var(--surface-muted); border-color: var(--border-strong); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
     button.primary:hover { background: var(--blue-dark); }
     button.check-btn { background: var(--green); border-color: #047857; color: #fff; }
     button.check-btn:hover { background: #047857; }
-    button.sm { padding: 5px 11px; font-size: 11.5px; border-radius: 5px; }
+    button.sm { padding: 5px 10px; font-size: 11.5px; border-radius: 5px; }
 
-    .container {
-      max-width: 1440px;
+    /* APP SHELL WITH COLLAPSIBLE RIGHT LOG SIDEBAR */
+    .app-shell {
+      max-width: 1600px;
       margin: 0 auto;
-      padding: 18px 28px 48px 28px;
+      padding: 16px 24px 44px 24px;
       display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
       gap: 16px;
+      align-items: start;
     }
+    .app-shell.logs-collapsed {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    @media (max-width: 1120px) {
+      .app-shell { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .main-col {
+      display: grid;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* RIGHT-SIDE COLLAPSIBLE LOGS PANEL */
+    .log-sidebar {
+      position: sticky;
+      top: 72px;
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 92px);
+      overflow: hidden;
+    }
+    .app-shell.logs-collapsed .log-sidebar {
+      display: none;
+    }
+
+    .log-sidebar-head {
+      padding: 11px 14px;
+      border-bottom: 1px solid #eef2f7;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-alt);
+    }
+
+    .log-sidebar-body {
+      padding: 10px 12px;
+      overflow-y: auto;
+      flex: 1;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      background: #ffffff;
+    }
+
+    .log-line {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 4px 0;
+      word-break: break-word;
+    }
+    .log-ts { color: var(--muted); flex-shrink: 0; }
+    .log-lvl-OK { color: var(--green); font-weight: 700; flex-shrink: 0; }
+    .log-lvl-INFO { color: var(--blue); font-weight: 700; flex-shrink: 0; }
+    .log-lvl-SIM { color: #7c3aed; font-weight: 700; flex-shrink: 0; }
+    .log-lvl-ERR { color: var(--red); font-weight: 700; flex-shrink: 0; }
 
     .panel {
       background: var(--surface);
       border: 1px solid #e2e8f0;
       border-radius: 8px;
-      padding: 18px 22px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      padding: 16px 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
     }
 
     .panel-header {
@@ -112,28 +177,17 @@
     .panel-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text); }
     .panel-subtitle { font-size: 12px; color: var(--muted); }
 
-    /* CASE SPEC SUMMARY STRIP (BORDERLESS METADATA ROW) */
+    /* CASE SPEC SUMMARY STRIP */
     .spec-strip {
-      background: transparent;
-      border: none;
       border-bottom: 1px solid #dde5ef;
-      padding: 4px 2px 10px 2px;
+      padding: 2px 2px 10px 2px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
     }
-
-    .spec-items {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--text-secondary);
-    }
-
+    .spec-items { display: flex; flex-wrap: wrap; gap: 18px; font-family: var(--mono); font-size: 11.5px; color: var(--text-secondary); }
     .spec-items strong { color: var(--text); }
 
     .controls-drawer {
@@ -144,37 +198,22 @@
       border-radius: 8px;
       width: 100%;
       display: none;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 12px;
       align-items: end;
     }
     .controls-drawer.open { display: grid; }
 
-    .field label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-
+    .field label { display: block; font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px; }
     .field input, .field select, table select {
-      width: 100%;
-      min-height: 34px;
-      background: var(--surface-alt);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 5px 9px;
-      font-family: var(--mono);
-      font-size: 12px;
-      outline: none;
+      width: 100%; min-height: 34px; background: var(--surface-alt); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px;
+      font-family: var(--mono); font-size: 12px; outline: none;
     }
     table select { min-height: 29px; padding: 3px 6px; font-size: 11.5px; border-radius: 4px; }
     .field input:focus, .field select:focus, table select:focus { border-color: var(--blue); background: var(--surface); }
 
-    /* UNIFIED KPI METRIC STRIP (ONE CLEAN CARD INSTEAD OF 4 BOXES) */
+    /* UNIFIED KPI STRIP */
     .kpi-strip {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -184,121 +223,82 @@
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
       overflow: hidden;
     }
-    @media (max-width: 960px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
-
-    .kpi-box {
-      background: transparent;
-      border: none;
-      border-right: 1px solid #eef2f7;
-      border-top: 3px solid var(--blue);
-      padding: 14px 18px;
-    }
+    @media (max-width: 900px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-box { border-right: 1px solid #eef2f7; border-top: 3px solid var(--blue); padding: 13px 16px; }
     .kpi-box:last-child { border-right: none; }
     .kpi-box.good { border-top-color: var(--green); }
     .kpi-box.warn { border-top-color: var(--amber); }
     .kpi-box.bad  { border-top-color: var(--red); }
-    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
-    .kpi-value { font-size: 22px; font-weight: 700; font-family: var(--mono); margin-top: 3px; color: var(--text); }
+    .kpi-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+    .kpi-value { font-size: 21px; font-weight: 700; font-family: var(--mono); margin-top: 2px; color: var(--text); }
     .kpi-meta { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
 
-    /* CLEAN INLINE PIPELINE TRACKER (NO HEAVY NESTED BOXES) */
-    .pipeline-bar {
-      background: transparent;
-      border: none;
-      padding: 2px 2px 6px 2px;
-    }
-
-    .pipeline-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .stages-row {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-    }
+    /* INLINE PIPELINE TRACKER */
+    .stages-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
     @media (max-width: 1100px) { .stages-row { grid-template-columns: repeat(3, 1fr); } }
     @media (max-width: 650px) { .stages-row { grid-template-columns: repeat(2, 1fr); } }
-
-    .stage-card {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 10px;
-      border: 1px solid transparent;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.72);
-    }
+    .stage-card { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid transparent; border-radius: 6px; background: rgba(255, 255, 255, 0.78); }
     .stage-card.running { background: var(--blue-tint); border-color: #bae6fd; }
     .stage-card.done { background: var(--green-tint); }
     .stage-card.fail { background: var(--red-tint); }
-    .stage-icon { width: 20px; height: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-    .stage-title { font-size: 11px; font-weight: 700; color: var(--text); line-height: 1.25; }
-    .stage-detail { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .stage-icon { width: 18px; height: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .stage-title { font-size: 11px; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .stage-detail { font-family: var(--mono); font-size: 9.8px; color: var(--muted); margin-top: 2px; }
     .stage-card.done .stage-detail { color: #065f46; }
     .stage-card.fail .stage-detail { color: #991b1b; }
-
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .spinner-svg { animation: spin 0.9s linear infinite; }
 
-    .log-console {
-      margin-top: 10px;
-      background: var(--surface);
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 10px 14px;
-      height: 145px;
-      overflow-y: auto;
-      font-family: var(--mono);
-      font-size: 11px;
-      line-height: 1.5;
-      color: var(--text-secondary);
-      display: none;
-    }
-    .log-console.open { display: block; }
-    .log-line { display: flex; gap: 8px; border-bottom: 1px solid #eef2f7; padding: 2px 0; }
-    .log-ts { color: var(--muted); flex-shrink: 0; }
-    .log-lvl-OK { color: var(--green); font-weight: 700; flex-shrink: 0; }
-    .log-lvl-INFO { color: var(--blue); font-weight: 700; flex-shrink: 0; }
-    .log-lvl-ERR { color: var(--red); font-weight: 700; flex-shrink: 0; }
-
-    /* CLEAN UNDERLINE TAB BAR (NO BOXED TAB STRIP) */
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid #dde5ef;
-    }
-
+    /* UNDERLINE TAB BAR */
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 2px solid #dde5ef; }
     .nav-tab {
-      background: transparent;
-      border: none;
-      border-bottom: 3px solid transparent;
-      border-radius: 0;
-      margin-bottom: -2px;
-      padding: 10px 18px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
+      background: transparent; border: none; border-bottom: 3px solid transparent; border-radius: 0;
+      margin-bottom: -2px; padding: 10px 18px; font-size: 13px; font-weight: 600; color: var(--muted);
+      display: flex; align-items: center; gap: 8px; cursor: pointer;
     }
-    .nav-tab:hover { background: rgba(255, 255, 255, 0.6); color: var(--text); border-color: transparent; }
+    .nav-tab:hover { background: rgba(255, 255, 255, 0.65); color: var(--text); border-color: transparent; }
     .nav-tab.active { background: transparent; color: var(--blue-dark); border-bottom-color: var(--blue); }
     .nav-pill { font-family: var(--mono); font-size: 10.5px; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: var(--text-secondary); }
     .nav-tab.active .nav-pill { background: var(--blue-tint); color: var(--blue-dark); }
 
-    .tab-pane { display: none; gap: 16px; }
+    .tab-pane { display: none; gap: 14px; }
     .tab-pane.active { display: grid; }
+
+    /* VISUAL SIMULATION PLAYER BAR */
+    .sim-player-bar {
+      background: var(--surface-alt);
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .sim-player-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .sim-step-status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .sim-progress-track {
+      width: 100%;
+      height: 5px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .sim-progress-fill {
+      height: 100%;
+      background: var(--blue);
+      width: 100%;
+      transition: width 0.3s ease;
+    }
 
     /* SUBMISSION PANEL & MOVE CARDS */
     .submission-panel {
@@ -306,41 +306,31 @@
       border-top: 3px solid var(--blue);
       border-radius: 8px;
       background: var(--surface);
-      padding: 18px 22px;
+      padding: 16px 20px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
 
-    .cascade-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 12px;
-    }
+    .cascade-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 10px; }
+    .move-card { border: 1px solid #e2e8f0; border-left: 3px solid var(--blue); border-radius: 6px; background: var(--surface-alt); padding: 11px 13px; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
+    .move-card.active-step { border-color: var(--blue); background: var(--blue-tint); box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.18); }
+    .move-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .move-route { font-family: var(--mono); font-weight: 700; font-size: 12px; color: var(--text); }
+    .move-save { font-family: var(--mono); font-weight: 700; font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: var(--green-tint); border: 1px solid #a7f3d0; color: #065f46; }
+    .move-meta { font-size: 11.5px; color: var(--text-secondary); margin-bottom: 5px; }
+    .move-reason { font-size: 11px; color: var(--blue-dark); padding-top: 4px; border-top: 1px dashed #dbeafe; }
 
-    .move-card {
-      border: 1px solid #e2e8f0;
-      border-left: 3px solid var(--blue);
-      border-radius: 6px;
-      background: var(--surface-alt);
-      padding: 12px 14px;
-    }
-    .move-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
-    .move-route { font-family: var(--mono); font-weight: 700; font-size: 12.5px; color: var(--text); }
-    .move-save { font-family: var(--mono); font-weight: 700; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--green-tint); border: 1px solid #a7f3d0; color: #065f46; }
-    .move-meta { font-size: 11.5px; color: var(--text-secondary); margin-bottom: 6px; }
-    .move-reason { font-size: 11.5px; color: var(--blue-dark); padding-top: 4px; border-top: 1px dashed #dbeafe; }
+    .two-col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; align-items: start; }
+    .equal-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 1050px) { .two-col, .equal-col { grid-template-columns: 1fr; } }
 
-    .two-col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
-    .equal-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
-    @media (max-width: 1100px) { .two-col, .equal-col { grid-template-columns: 1fr; } }
-
-    .svg-frame { background: #ffffff; border: 1px solid var(--border); border-radius: 2px; padding: 8px; overflow-x: auto; }
-    .legend-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 11.5px; color: var(--text-secondary); }
+    .svg-frame { background: #ffffff; border: 1px solid var(--border); border-radius: 4px; padding: 8px; overflow-x: auto; }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 11.5px; color: var(--text-secondary); }
     .legend-item { display: flex; align-items: center; gap: 6px; }
     .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; border: 1px solid rgba(15, 23, 42, 0.25); }
 
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { border: 1px solid #e2e8f0; padding: 7px 9px; text-align: left; }
-    th { background: var(--surface-muted); color: var(--text-secondary); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    th { background: var(--surface-muted); color: var(--text-secondary); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
     td { font-family: var(--mono); font-size: 11.5px; color: var(--text); }
     td.prose { font-family: var(--sans); font-size: 12px; }
     tr:hover td { background: #f8fafc; }
@@ -354,9 +344,8 @@
     .tag-stay { color: var(--muted); border-color: #e2e8f0; background: var(--surface-alt); }
 
     .check-list { display: grid; gap: 4px; }
-    .check-item { border: none; border-bottom: 1px solid #eef2f7; background: transparent; padding: 8px 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .check-item { border-bottom: 1px solid #eef2f7; padding: 7px 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .check-item.fail { border-radius: 6px; border: 1px solid #fecaca; background: var(--red-tint); padding: 8px 10px; }
-    .check-item.pass { border-bottom: 1px solid #eef2f7; }
     .check-left { display: flex; align-items: flex-start; gap: 8px; }
     .violation-detail { color: var(--red); font-family: var(--mono); font-size: 11px; margin-top: 3px; }
 
@@ -364,11 +353,11 @@
     .status-banner.pass { border-color: #a7f3d0; background: var(--green-tint); color: #065f46; }
     .status-banner.fail { border-color: #fecaca; background: var(--red-tint); color: #991b1b; }
 
-    .waiver-card { border: none; border-radius: 5px; padding: 7px 10px; font-size: 11.5px; margin-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .waiver-card { border-radius: 5px; padding: 7px 10px; font-size: 11.5px; margin-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .waiver-card.resolved { background: var(--green-tint); }
     .waiver-card.retained { background: var(--amber-tint); }
 
-    .compat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+    .compat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 8px; margin-top: 10px; }
     .compat-cell { border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 10px; font-size: 11.5px; background: var(--surface-alt); }
     .compat-cell.current { border: 2px solid var(--blue); background: var(--blue-tint); }
     .compat-cell.ok { border-left: 3px solid var(--green); background: #ffffff; }
@@ -376,17 +365,15 @@
     .compat-cell.conflict { border-left: 3px solid var(--red); background: var(--red-tint); }
 
     .tab-btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab-btn { padding: 5px 11px; font-size: 11px; border-radius: 6px; background: var(--surface-alt); }
+    .tab-btn { padding: 5px 10px; font-size: 11px; border-radius: 6px; background: var(--surface-alt); }
     .tab-btn.active { background: var(--blue); border-color: var(--blue-dark); color: #ffffff; }
+    .callout-info { background: var(--blue-tint); border-left: 3px solid var(--blue); border-radius: 4px; padding: 10px 14px; font-size: 12px; color: #0c4a6e; }
 
-    .callout-info { background: var(--blue-tint); border: none; border-left: 3px solid var(--blue); border-radius: 4px; padding: 10px 14px; font-size: 12px; color: #0c4a6e; }
-
-    /* SIMULATION CARDS */
+    /* SIMULATION MODEL CARDS */
     .sim-vars-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; align-items: end; }
-    .model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
-    .model-card { border: 1px solid #e2e8f0; border-radius: 8px; background: var(--surface-alt); padding: 11px 13px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.12s ease, box-shadow 0.12s ease; }
-    .model-card:hover { border-color: var(--border-strong); }
-    .model-card.selected { border: 1.5px solid var(--blue); background: #ffffff; box-shadow: 0 1px 4px rgba(2, 132, 199, 0.08); }
+    .model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 10px; }
+    .model-card { border: 1px solid #e2e8f0; border-radius: 8px; background: var(--surface-alt); padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+    .model-card.selected { border: 1.5px solid var(--blue); background: #ffffff; }
     .model-card.running { border-color: var(--blue-dark); background: var(--blue-tint); }
     .model-card.done { border-left: 4px solid var(--green); }
     .model-card.fail { border-left: 4px solid var(--red); }
@@ -401,379 +388,368 @@
   </style>
 </head>
 <body>
-  <!-- CLEAN EVALUATOR TOP BAR -->
+  <!-- TOP STICKY BAR -->
   <div class="topbar">
     <div>
-      <div class="brand-title">Pelagos Autonomous Marine Terminal — Round 1 Solution &amp; Verifier</div>
+      <div class="brand-title">Pelagos Autonomous Marine Terminal — Berth Reassignment Simulator</div>
       <div class="brand-sub" id="datasetHeader">Loading Dataset 101 telemetry...</div>
     </div>
     <div class="top-actions">
       <button class="primary" onclick="runOptimization()">Run &amp; Verify Optimal</button>
-      <button class="check-btn" onclick="exportCSV()">Download Submission CSV</button>
+      <button class="check-btn" onclick="exportCSV()">Download Roster CSV</button>
       <button onclick="exportSubmissionReport()">Download Report (.txt)</button>
+      <button id="toggleLogsTopBtn" onclick="toggleLogsSidebar()">Hide Logs (<span id="logCountBadge">0</span>)</button>
     </div>
   </div>
 
-  <div class="container">
-    <!-- CLEAN CASE SPECIFICATION STRIP (ADVANCED SETTINGS COLLAPSED BY DEFAULT) -->
-    <div class="spec-strip">
-      <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div class="spec-items" id="specSummary">
-          <span>DATASET: <strong>101</strong></span>
-          <span>BUDGET: <strong id="dispK">K = 4</strong></span>
-          <span>CONFLICT WINDOW: <strong id="dispDt">&Delta;t = 15 min</strong></span>
-          <span>ENGINE: <strong id="dispAlg">Exact MILP (HiGHS)</strong></span>
-          <span>STATUS: <strong id="runStatusText" style="color:var(--green);">READY</strong></span>
+  <!-- MAIN WORKSPACE + COLLAPSIBLE RIGHT LOG SIDEBAR -->
+  <div class="app-shell" id="appShell">
+    <div class="main-col">
+      <!-- CASE SPEC STRIP -->
+      <div class="spec-strip">
+        <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div class="spec-items">
+            <span>DATASET: <strong>101</strong></span>
+            <span>BUDGET: <strong id="dispK">K = 4</strong></span>
+            <span>CONFLICT WINDOW: <strong id="dispDt">&Delta;t = 15 min</strong></span>
+            <span>ENGINE: <strong id="dispAlg">Exact MILP (HiGHS)</strong></span>
+            <span>STATUS: <strong id="runStatusText" style="color:var(--green);">READY</strong></span>
+          </div>
+          <button class="sm" id="toggleRulesBtn" onclick="toggleRulesDrawer()">Adjust Rules / Parameters</button>
         </div>
-        <button class="sm" id="toggleRulesBtn" onclick="toggleRulesDrawer()">Adjust Rules / Parameters</button>
-      </div>
-      <div class="controls-drawer" id="rulesDrawer">
-        <div class="field">
-          <label for="algSelect">Solver View</label>
-          <select id="algSelect" onchange="onAlgorithmSelectChange()">
-            <option value="Exact MILP (HiGHS)">Exact MILP (HiGHS Optimal)</option>
-            <option value="Greedy (1-Move Best Improvement)">Greedy (1-Move Heuristic)</option>
-            <option value="GA + Local Search (Benchmark)">GA + Local Search</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="budgetK">Reassignment Budget (K)</label>
-          <input id="budgetK" type="number" min="0" max="20" value="4" />
-        </div>
-        <div class="field">
-          <label for="deltaT">Conflict Window (&Delta;t min)</label>
-          <input id="deltaT" type="number" min="0" max="120" value="15" />
-        </div>
-        <div class="field">
-          <label for="corridorMode">NONE Berth Corridor Rule</label>
-          <select id="corridorMode">
-            <option value="general_purpose_none">Option A: General-Purpose</option>
-            <option value="strict_certified_only">Option B: Uncertified (Strict)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="boundaryMode">Separation Boundary</label>
-          <select id="boundaryMode">
-            <option value="true">Strict &lt; &Delta;t (PS.pdf)</option>
-            <option value="false">Inclusive &le; &Delta;t</option>
-          </select>
-        </div>
-        <div class="field">
-          <button class="primary" style="width:100%; min-height:34px;" onclick="runOptimization()">Apply &amp; Re-Run</button>
+        <div class="controls-drawer" id="rulesDrawer">
+          <div class="field">
+            <label for="algSelect">Solver View</label>
+            <select id="algSelect" onchange="onAlgorithmSelectChange()">
+              <option value="Exact MILP (HiGHS)">Exact MILP (HiGHS Optimal)</option>
+              <option value="Greedy (1-Move Best Improvement)">Greedy (1-Move Heuristic)</option>
+              <option value="GA + Local Search (Benchmark)">GA + Local Search</option>
+            </select>
+          </div>
+          <div class="field"><label for="budgetK">Budget (K)</label><input id="budgetK" type="number" min="0" max="20" value="4" /></div>
+          <div class="field"><label for="deltaT">Conflict Window (&Delta;t)</label><input id="deltaT" type="number" min="0" max="120" value="15" /></div>
+          <div class="field">
+            <label for="corridorMode">NONE Corridor Rule</label>
+            <select id="corridorMode">
+              <option value="general_purpose_none">Option A: General-Purpose</option>
+              <option value="strict_certified_only">Option B: Uncertified (Strict)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="boundaryMode">Separation Boundary</label>
+            <select id="boundaryMode">
+              <option value="true">Strict &lt; &Delta;t (PS.pdf)</option>
+              <option value="false">Inclusive &le; &Delta;t</option>
+            </select>
+          </div>
+          <div class="field"><button class="primary" style="width:100%; min-height:34px;" onclick="runOptimization()">Apply &amp; Re-Run</button></div>
         </div>
       </div>
-    </div>
 
-    <!-- 4 CORE ROUND-1 KPI CARDS -->
-    <div class="kpi-strip">
-      <div class="kpi-box" id="kpiFeasBox">
-        <div class="kpi-label">Feasibility &amp; Rule Check</div>
-        <div class="kpi-value" id="kpiFeas">—</div>
-        <div class="kpi-meta" id="kpiFeasMeta">Independent 9-rule audit</div>
-      </div>
-      <div class="kpi-box good">
-        <div class="kpi-label">Total Harbour Transit</div>
-        <div class="kpi-value" id="kpiTransit">—</div>
-        <div class="kpi-meta" id="kpiTransitMeta">Before vs After optimization</div>
-      </div>
-      <div class="kpi-box good">
-        <div class="kpi-label">Cumulative Savings</div>
-        <div class="kpi-value" id="kpiSavings">—</div>
-        <div class="kpi-meta" id="kpiSavingsMeta">Fleet transit reduction</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">Berth Reassignments</div>
-        <div class="kpi-value" id="kpiMoves">—</div>
-        <div class="kpi-meta" id="kpiMovesMeta">Shift budget compliance</div>
-      </div>
-    </div>
-
-    <!-- COMPACT EXECUTION PIPELINE BAR -->
-    <div class="pipeline-bar">
-      <div class="pipeline-head">
-        <div>
-          <span class="panel-title">Live Execution Pipeline</span>
-          <span class="panel-subtitle" id="pipelineSummaryText" style="margin-left:8px; font-family:var(--mono);">INITIALIZING</span>
+      <!-- 4 CORE KPI CARDS -->
+      <div class="kpi-strip">
+        <div class="kpi-box" id="kpiFeasBox">
+          <div class="kpi-label">Feasibility &amp; Rule Check</div>
+          <div class="kpi-value" id="kpiFeas">—</div>
+          <div class="kpi-meta" id="kpiFeasMeta">Independent 9-rule audit</div>
         </div>
-        <button class="sm" id="toggleLogsBtn" onclick="toggleLogs()">Show Runtime Logs</button>
+        <div class="kpi-box good">
+          <div class="kpi-label">Total Harbour Transit</div>
+          <div class="kpi-value" id="kpiTransit">—</div>
+          <div class="kpi-meta" id="kpiTransitMeta">Before vs After optimization</div>
+        </div>
+        <div class="kpi-box good">
+          <div class="kpi-label">Cumulative Savings</div>
+          <div class="kpi-value" id="kpiSavings">—</div>
+          <div class="kpi-meta" id="kpiSavingsMeta">Fleet transit reduction</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Berth Reassignments</div>
+          <div class="kpi-value" id="kpiMoves">—</div>
+          <div class="kpi-meta" id="kpiMovesMeta">Shift budget compliance</div>
+        </div>
       </div>
+
+      <!-- INLINE 6-STAGE PIPELINE TRACKER -->
       <div class="stages-row" id="stagesList"></div>
-      <div class="log-console" id="logConsole"></div>
-    </div>
 
-    <!-- 3 CLEAR WORKSPACE TABS -->
-    <div class="nav-tabs" role="tablist">
-      <button class="nav-tab active" data-tab="solution" onclick="switchTab('solution')">
-        1. Round 1 Solution &amp; Harbour Map <span class="nav-pill" id="tabPillSolution">73 min &bull; 4 moves</span>
-      </button>
-      <button class="nav-tab" data-tab="verify" onclick="switchTab('verify')">
-        2. Rule Audit &amp; What-If Verifier <span class="nav-pill" id="tabPillAudit">9/9 PASS</span>
-      </button>
-      <button class="nav-tab" data-tab="simulate" onclick="switchTab('simulate')">
-        3. 10-Model Simulation &amp; Port Data <span class="nav-pill" id="tabPillSim">10 Models</span>
-      </button>
-    </div>
-
-    <!-- TAB 1: ROUND 1 SOLUTION & HARBOUR MAP -->
-    <div class="tab-pane active" id="pane-solution">
-      <!-- FINAL SUBMISSION DELIVERABLE TABLE (IMMEDIATELY VISIBLE!) -->
-      <div class="submission-panel">
-        <div class="panel-header" style="border-bottom-color:#bae6fd;">
-          <div>
-            <span class="panel-title" style="color:var(--blue-dark);">Round 1 Final Deliverable — Revised Berthing Roster (Dataset 101)</span>
-            <span class="panel-subtitle" style="margin-left:8px;">Original vs Revised Berth &bull; Reassignment Count &bull; Total Transit Before &amp; After</span>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="primary sm" onclick="exportCSV()">Download Roster (.csv)</button>
-            <button class="check-btn sm" onclick="exportSubmissionReport()">Download Report (.txt)</button>
-          </div>
-        </div>
-        <div style="overflow-x:auto;">
-          <table id="finalSubmissionTable">
-            <thead>
-              <tr>
-                <th>Voyage ID</th>
-                <th>Route &amp; Hull</th>
-                <th>Class</th>
-                <th>Channel</th>
-                <th>Original Berth</th>
-                <th>Revised Berth</th>
-                <th>Reassigned?</th>
-                <th>Transit Before</th>
-                <th>Transit After</th>
-                <th>Savings</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-            <tfoot></tfoot>
-          </table>
-        </div>
-        <div class="callout-info" style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
-            <strong>Python Deliverable:</strong> Self-contained code in <code>main.py</code> + <code>pelagos_optimizer/</code> (<code>scipy.optimize.milp</code> HiGHS, zero extra installs).
-          </div>
-          <div style="font-family:var(--mono); font-size:11px; background:#fff; border:1px solid #bae6fd; padding:3px 9px;">
-            CLI Execution: <strong>python main.py</strong> &nbsp;|&nbsp; Tests: <strong>python -m unittest discover -s tests</strong>
-          </div>
-        </div>
+      <!-- 3 WORKSPACE TABS -->
+      <div class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="solution" onclick="switchTab('solution')">
+          1. Visual Simulation &amp; Round 1 Solution <span class="nav-pill" id="tabPillSolution">73 min &bull; 4 moves</span>
+        </button>
+        <button class="nav-tab" data-tab="verify" onclick="switchTab('verify')">
+          2. Rule Audit &amp; What-If Verifier <span class="nav-pill" id="tabPillAudit">9/9 PASS</span>
+        </button>
+        <button class="nav-tab" data-tab="simulate" onclick="switchTab('simulate')">
+          3. 10-Model Simulation &amp; Port Data <span class="nav-pill" id="tabPillSim">10 Models</span>
+        </button>
       </div>
 
-      <!-- PLAIN-ENGLISH 4-MOVE SUMMARY -->
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <span class="panel-title">Why These Reassignments Work (4-Step Cascade)</span>
-            <span class="panel-subtitle" style="margin-left:8px;">Plain-English operational explanation for each berth change</span>
-          </div>
-          <span class="tag tag-move" id="cascadeCountTag">4 MOVES</span>
-        </div>
-        <div class="cascade-grid" id="cascadeCards"></div>
-      </div>
-
-      <!-- ILLUSTRATIVE HARBOUR MAP -->
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <span class="panel-title">Illustrative Harbour Waterfront Map</span>
-            <span class="panel-subtitle" style="margin-left:8px;">3 Piers &bull; 12 Berths &bull; Click any berth to inspect eligibility in Tab 2</span>
-          </div>
-          <div class="tab-btn-group">
-            <button class="tab-btn active" id="modeCascadeBtn" onclick="setSchematicMode('cascade')">Revised Roster</button>
-            <button class="tab-btn" id="modeBaselineBtn" onclick="setSchematicMode('baseline')">Baseline Roster</button>
-          </div>
-        </div>
-        <div class="svg-frame">
-          <svg id="harbourSvg" viewBox="0 0 1320 465" style="width:100%; height:auto; display:block;"></svg>
-        </div>
-        <div class="legend-row">
-          <div class="legend-item"><span class="swatch" style="background:#fef3c7; border-color:#d97706;"></span>LOCKED / MANDATORY</div>
-          <div class="legend-item"><span class="swatch" style="background:#e0f2fe; border-color:#0284c7;"></span>REASSIGNED Vessel</div>
-          <div class="legend-item"><span class="swatch" style="background:#f1f5f9; border-color:#64748b;"></span>UNCHANGED Vessel</div>
-          <div class="legend-item"><span class="swatch" style="background:#fee2e2; border-color:#dc2626;"></span>RULE VIOLATION</div>
-          <div class="legend-item"><span class="swatch" style="background:#ffffff; border:1px dashed #dc2626;"></span>Turning-Basin Conflict Pair</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 2: RULE AUDIT & WHAT-IF VERIFIER -->
-    <div class="tab-pane" id="pane-verify">
-      <div class="two-col">
+      <!-- TAB 1: VISUAL SIMULATION & ROUND 1 SOLUTION -->
+      <div class="tab-pane active" id="pane-solution">
+        <!-- ANIMATED HARBOUR BERTH SIMULATION -->
         <div class="panel">
           <div class="panel-header">
             <div>
-              <span class="panel-title">What-If Roster Tester (Edit Any Berth)</span>
-              <span class="panel-subtitle" style="margin-left:8px;">Try breaking a lock, budget, class, or &Delta;t conflict to test the verifier</span>
+              <span class="panel-title">Animated Harbour Berth Reassignment Simulation</span>
+              <span class="panel-subtitle" style="margin-left:8px;">Watch ships undock and glide smoothly from baseline berths into optimal berths</span>
             </div>
-            <div style="display:flex; gap:6px;">
-              <button class="check-btn sm" onclick="checkCurrentRoster()">Verify Edits</button>
-              <button class="sm" onclick="resetToOptimal()">Reset to Optimal</button>
+            <div class="tab-btn-group">
+              <button class="primary sm" id="playSimBtn" onclick="playVisualSimulation()">&#9654; Play Reassignment Simulation</button>
+              <button class="sm" id="stepSimBtn" onclick="stepVisualSimulation()">&#9197; Next Move</button>
+              <button class="sm" onclick="jumpToBaseline()">&#9198; Baseline</button>
+              <button class="sm" onclick="jumpToFinal()">&#9193; Final Optimal</button>
+              <button class="sm" id="speedBtn" onclick="toggleSimSpeed()">Speed: 1&times;</button>
+            </div>
+          </div>
+
+          <div class="sim-player-bar">
+            <div class="sim-step-status">
+              <span class="tag tag-move" id="simStepBadge">FINAL STATE</span>
+              <span id="simStepNarrative" style="font-family:var(--sans); font-weight:600; color:var(--text);">Showing optimal revised roster — click &#9654; Play to watch the 4-step cascade from Baseline.</span>
+            </div>
+            <div style="font-family:var(--mono); font-size:12px;">
+              LIVE TRANSIT: <strong id="simLiveTransit" style="color:var(--blue-dark); font-size:14px;">73 min</strong>
+              <span id="simLiveDelta" style="color:var(--green); font-weight:700; margin-left:6px;">(-41 min)</span>
+            </div>
+          </div>
+
+          <div class="sim-progress-track">
+            <div class="sim-progress-fill" id="simProgressFill"></div>
+          </div>
+
+          <div class="svg-frame">
+            <svg id="harbourSvg" viewBox="0 0 1320 475" style="width:100%; height:auto; display:block;"></svg>
+          </div>
+          <div class="legend-row">
+            <div class="legend-item"><span class="swatch" style="background:#fef3c7; border-color:#d97706;"></span>LOCKED / MANDATORY Ship</div>
+            <div class="legend-item"><span class="swatch" style="background:#e0f2fe; border-color:#0284c7;"></span>REASSIGNED / MOVING Ship</div>
+            <div class="legend-item"><span class="swatch" style="background:#f1f5f9; border-color:#64748b;"></span>UNCHANGED Ship</div>
+            <div class="legend-item"><span class="swatch" style="background:#fee2e2; border-color:#dc2626;"></span>CONFLICT / RULE VIOLATION</div>
+            <div class="legend-item"><span class="swatch" style="background:#ffffff; border:1px dashed #dc2626;"></span>Turning-Basin Conflict Link</div>
+          </div>
+        </div>
+
+        <!-- 4-STEP CASCADE EXPLANATION CARDS -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <span class="panel-title">Reassignment Cascade Steps</span>
+              <span class="panel-subtitle" style="margin-left:8px;">Click any step card to highlight or jump to that move</span>
+            </div>
+            <span class="tag tag-move" id="cascadeCountTag">4 MOVES</span>
+          </div>
+          <div class="cascade-grid" id="cascadeCards"></div>
+        </div>
+
+        <!-- ROUND 1 FINAL DELIVERABLE TABLE -->
+        <div class="submission-panel">
+          <div class="panel-header" style="border-bottom-color:#bae6fd;">
+            <div>
+              <span class="panel-title" style="color:var(--blue-dark);">Round 1 Final Deliverable — Revised Berthing Roster (Dataset 101)</span>
+              <span class="panel-subtitle" style="margin-left:8px;">Original vs Revised Berth &bull; Reassignment Count &bull; Total Transit Before &amp; After</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="primary sm" onclick="exportCSV()">Download Roster (.csv)</button>
+              <button class="check-btn sm" onclick="exportSubmissionReport()">Download Report (.txt)</button>
             </div>
           </div>
           <div style="overflow-x:auto;">
-            <table id="rosterTable">
+            <table id="finalSubmissionTable">
               <thead>
                 <tr>
-                  <th>Voyage</th>
-                  <th>Class / Corr</th>
-                  <th>Dep</th>
-                  <th>Base</th>
+                  <th>Voyage ID</th>
+                  <th>Route &amp; Hull</th>
+                  <th>Class</th>
+                  <th>Channel</th>
+                  <th>Original Berth</th>
                   <th>Revised Berth</th>
-                  <th>Time</th>
-                  <th>Delta</th>
-                  <th>Status</th>
+                  <th>Reassigned?</th>
+                  <th>Transit Before</th>
+                  <th>Transit After</th>
+                  <th>Savings</th>
                 </tr>
+              </thead>
+              <tbody></tbody>
+              <tfoot></tfoot>
+            </table>
+          </div>
+          <div class="callout-info" style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div><strong>Python Deliverable:</strong> Self-contained code in <code>main.py</code> + <code>pelagos_optimizer/</code> (<code>scipy.optimize.milp</code> HiGHS).</div>
+            <div style="font-family:var(--mono); font-size:11px; background:#fff; border:1px solid #bae6fd; padding:3px 9px;">CLI: <strong>python main.py</strong> &nbsp;|&nbsp; Tests: <strong>python -m unittest discover -s tests</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: RULE AUDIT & WHAT-IF VERIFIER -->
+      <div class="tab-pane" id="pane-verify">
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <span class="panel-title">What-If Roster Tester (Edit Any Berth)</span>
+                <span class="panel-subtitle" style="margin-left:8px;">Try breaking a lock, budget, class, or &Delta;t conflict to test live checking</span>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="check-btn sm" onclick="checkCurrentRoster()">Verify Edits</button>
+                <button class="sm" onclick="resetToOptimal()">Reset to Optimal</button>
+              </div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table id="rosterTable">
+                <thead>
+                  <tr>
+                    <th>Voyage</th><th>Class / Corr</th><th>Dep</th><th>Base</th>
+                    <th>Revised Berth</th><th>Time</th><th>Delta</th><th>Status</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Independent 9-Rule Compliance Audit</span>
+              <span class="panel-subtitle">Checked independently</span>
+            </div>
+            <div id="auditBanner" class="status-banner">—</div>
+            <div id="checksList" class="check-list" style="margin-top:10px;"></div>
+            <div style="margin-top:14px; border-top:1px solid #e2e8f0; padding-top:10px;">
+              <div class="panel-title" style="font-size:11.5px; margin-bottom:4px;">Baseline Legacy Waivers (Resolved vs Retained)</div>
+              <div id="waiversArea"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Outbound Departure Timeline &amp; &Delta;t Turning-Basin Arcs</span>
+            <span class="panel-subtitle">Green = Baseline conflict resolved &bull; Amber = Untouched pair waived &bull; Red = Active conflict</span>
+          </div>
+          <div class="svg-frame">
+            <svg id="timelineSvg" viewBox="0 0 920 315" style="width:100%; height:auto; display:block;"></svg>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <span class="panel-title">Voyage Berth Eligibility Inspector (All 12 Berths Explained)</span>
+              <span class="panel-subtitle" style="margin-left:8px;">Exact transit time and why each berth is Eligible or Blocked</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label for="inspectVoyageSel" style="font-size:11px; font-weight:700; color:var(--text-secondary);">VOYAGE:</label>
+              <select id="inspectVoyageSel" onchange="onInspectVoyageChange()" style="width:230px; min-height:30px; background:var(--surface-alt); border:1px solid var(--border); border-radius:5px; font-family:var(--mono); font-size:11.5px; padding:4px 8px;"></select>
+            </div>
+          </div>
+          <div id="inspectorSummary" class="callout-info"></div>
+          <div id="compatGrid" class="compat-grid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: 10-MODEL SIMULATION & PORT DATA -->
+      <div class="tab-pane" id="pane-simulate">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <span class="panel-title">10-Model Simulation Controls</span>
+              <span class="panel-subtitle" style="margin-left:8px;">Compare Exact, Hybrid, Heuristic &amp; Robust models</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="sm" onclick="toggleHyperDrawer()">Solver Tuning</button>
+              <button class="primary" onclick="runSelectedSimulation()">Simulate Selected</button>
+              <button class="check-btn" onclick="selectPreset('all'); runSelectedSimulation();">Simulate All 10</button>
+            </div>
+          </div>
+          <div class="sim-vars-row">
+            <div class="field"><label for="simBudgetK">Budget (K Moves)</label><input id="simBudgetK" type="number" min="0" max="20" value="4" onchange="syncSimToTop()" /></div>
+            <div class="field"><label for="simDeltaT">Conflict Window (&Delta;t min)</label><input id="simDeltaT" type="number" min="0" max="120" value="15" onchange="syncSimToTop()" /></div>
+            <div class="field"><label for="simUncertainty">Weather Uncertainty (&plusmn;%)</label><input id="simUncertainty" type="number" min="0" max="50" step="5" value="20" /></div>
+          </div>
+          <div class="controls-drawer" id="hyperDrawer">
+            <div class="field"><label for="simSeed">Random Seed</label><input id="simSeed" type="number" min="1" max="99999" value="42" /></div>
+            <div class="field"><label for="simIterations">Iterations / Gens</label><input id="simIterations" type="number" min="10" max="300" value="60" /></div>
+            <div class="field"><label for="simPopSize">GA Pop Size</label><input id="simPopSize" type="number" min="10" max="150" value="35" /></div>
+            <div class="field"><label for="simSaTemp">SA Temp (T0)</label><input id="simSaTemp" type="number" min="1" max="200" value="25" /></div>
+            <div class="field"><label for="simTabuTenure">Tabu Tenure</label><input id="simTabuTenure" type="number" min="1" max="30" value="6" /></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <span class="panel-title">Select Models (0–100 Fit Scores &amp; Tags)</span>
+              <span class="panel-subtitle" id="simSelectionCount" style="margin-left:8px;">Loading catalog...</span>
+            </div>
+            <div class="tab-btn-group">
+              <button class="tab-btn" onclick="selectPreset('all')">All 10</button>
+              <button class="tab-btn" onclick="selectPreset('top5')">Top 5</button>
+              <button class="tab-btn" onclick="selectPreset('tier1')">Exact</button>
+              <button class="tab-btn" onclick="selectPreset('tier2')">Heuristics</button>
+              <button class="tab-btn" onclick="selectPreset('tier3')">Robust</button>
+              <button class="tab-btn" onclick="selectPreset('none')">Clear</button>
+            </div>
+          </div>
+          <div class="model-grid" id="modelSelectorGrid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Simulation Comparison Chart &amp; Leaderboard</span>
+            <span class="panel-subtitle" id="simStatusSummary">Click Simulate All 10 above to compare</span>
+          </div>
+          <div class="svg-frame" style="margin-bottom:14px;">
+            <svg id="simChartSvg" viewBox="0 0 1120 295" style="width:100%; height:auto; display:block;"></svg>
+          </div>
+          <div style="overflow-x:auto;">
+            <table id="simResultsTable">
+              <thead>
+                <tr><th>Score</th><th>Model &amp; Tags</th><th>Status</th><th>Audit</th><th>Det. Transit</th><th>Sim Mean / Worst</th><th>Moves</th><th>Runtime</th><th>Inspect</th></tr>
               </thead>
               <tbody></tbody>
             </table>
           </div>
         </div>
 
-        <div class="panel">
-          <div class="panel-header">
-            <span class="panel-title">Independent 9-Rule Compliance Audit</span>
-            <span class="panel-subtitle">Checked independently of solver</span>
+        <div class="equal-col">
+          <div class="panel">
+            <div class="panel-header"><span class="panel-title">Reference: 12-Berth Directory</span></div>
+            <div style="overflow-x:auto;">
+              <table id="berthDirectoryTable">
+                <thead><tr><th>Berth</th><th>Pier</th><th>Classes</th><th>Corridors</th><th>Conflicts</th><th>Mand</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
           </div>
-          <div id="auditBanner" class="status-banner">—</div>
-          <div id="checksList" class="check-list" style="margin-top:10px;"></div>
-          <div style="margin-top:14px; border-top:1px solid #e2e8f0; padding-top:10px;">
-            <div class="panel-title" style="font-size:11.5px; margin-bottom:4px;">Baseline Legacy Waivers (Resolved vs Retained)</div>
-            <div id="waiversArea"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- DEPARTURE TIMELINE & 12-BERTH INSPECTOR -->
-      <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title">Outbound Departure Timeline &amp; &Delta;t Turning-Basin Arcs</span>
-          <span class="panel-subtitle">Green = Baseline conflict resolved &bull; Amber = Untouched pair waived &bull; Red = Active conflict</span>
-        </div>
-        <div class="svg-frame">
-          <svg id="timelineSvg" viewBox="0 0 920 315" style="width:100%; height:auto; display:block;"></svg>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <span class="panel-title">Voyage Berth Eligibility Inspector (All 12 Berths Explained)</span>
-            <span class="panel-subtitle" style="margin-left:8px;">Shows exact transit time and why each berth is Eligible or Blocked</span>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <label for="inspectVoyageSel" style="font-size:11px; font-weight:700; color:var(--text-secondary);">VOYAGE:</label>
-            <select id="inspectVoyageSel" onchange="onInspectVoyageChange()" style="width:230px; min-height:30px; background:var(--surface-alt); border:1px solid var(--border); font-family:var(--mono); font-size:11.5px; padding:4px 8px;"></select>
-          </div>
-        </div>
-        <div id="inspectorSummary" class="callout-info"></div>
-        <div id="compatGrid" class="compat-grid"></div>
-      </div>
-    </div>
-
-    <!-- TAB 3: 10-MODEL SIMULATION & PORT DATA -->
-    <div class="tab-pane" id="pane-simulate">
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <span class="panel-title">10-Model Simulation Controls</span>
-            <span class="panel-subtitle" style="margin-left:8px;">Compare Exact, Hybrid, Heuristic &amp; Robust models under different shift rules</span>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="sm" onclick="toggleHyperDrawer()">Solver Tuning</button>
-            <button class="primary" onclick="runSelectedSimulation()">Simulate Selected</button>
-            <button class="check-btn" onclick="selectPreset('all'); runSelectedSimulation();">Simulate All 10</button>
-          </div>
-        </div>
-        <div class="sim-vars-row">
-          <div class="field">
-            <label for="simBudgetK">Budget (K Moves)</label>
-            <input id="simBudgetK" type="number" min="0" max="20" value="4" onchange="syncSimToTop()" />
-          </div>
-          <div class="field">
-            <label for="simDeltaT">Conflict Window (&Delta;t min)</label>
-            <input id="simDeltaT" type="number" min="0" max="120" value="15" onchange="syncSimToTop()" />
-          </div>
-          <div class="field">
-            <label for="simUncertainty">Weather Uncertainty (&plusmn;%)</label>
-            <input id="simUncertainty" type="number" min="0" max="50" step="5" value="20" />
-          </div>
-        </div>
-        <div class="controls-drawer" id="hyperDrawer">
-          <div class="field"><label for="simSeed">Random Seed</label><input id="simSeed" type="number" min="1" max="99999" value="42" /></div>
-          <div class="field"><label for="simIterations">Iterations / Gens</label><input id="simIterations" type="number" min="10" max="300" value="60" /></div>
-          <div class="field"><label for="simPopSize">GA Pop Size</label><input id="simPopSize" type="number" min="10" max="150" value="35" /></div>
-          <div class="field"><label for="simSaTemp">SA Temp (T0)</label><input id="simSaTemp" type="number" min="1" max="200" value="25" /></div>
-          <div class="field"><label for="simTabuTenure">Tabu Tenure</label><input id="simTabuTenure" type="number" min="1" max="30" value="6" /></div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <span class="panel-title">Select Models (0–100 Fit Scores &amp; Tags)</span>
-            <span class="panel-subtitle" id="simSelectionCount" style="margin-left:8px;">Loading catalog...</span>
-          </div>
-          <div class="tab-btn-group">
-            <button class="tab-btn" onclick="selectPreset('all')">All 10</button>
-            <button class="tab-btn" onclick="selectPreset('top5')">Top 5</button>
-            <button class="tab-btn" onclick="selectPreset('tier1')">Exact</button>
-            <button class="tab-btn" onclick="selectPreset('tier2')">Heuristics</button>
-            <button class="tab-btn" onclick="selectPreset('tier3')">Robust</button>
-            <button class="tab-btn" onclick="selectPreset('none')">Clear</button>
-          </div>
-        </div>
-        <div class="model-grid" id="modelSelectorGrid"></div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title">Simulation Comparison Chart &amp; Leaderboard</span>
-          <span class="panel-subtitle" id="simStatusSummary">Click Simulate All 10 above to compare</span>
-        </div>
-        <div class="svg-frame" style="margin-bottom:14px;">
-          <svg id="simChartSvg" viewBox="0 0 1120 295" style="width:100%; height:auto; display:block;"></svg>
-        </div>
-        <div style="overflow-x:auto;">
-          <table id="simResultsTable">
-            <thead>
-              <tr>
-                <th>Score</th>
-                <th>Model &amp; Tags</th>
-                <th>Status</th>
-                <th>Audit</th>
-                <th>Det. Transit</th>
-                <th>Sim Mean / Worst</th>
-                <th>Moves</th>
-                <th>Runtime</th>
-                <th>Inspect</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- RAW PORT MATRICES (REFERENCE DATA) -->
-      <div class="equal-col">
-        <div class="panel">
-          <div class="panel-header"><span class="panel-title">Reference: 12-Berth Directory</span></div>
-          <div style="overflow-x:auto;">
-            <table id="berthDirectoryTable">
-              <thead><tr><th>Berth</th><th>Pier</th><th>Classes</th><th>Corridors</th><th>Conflicts</th><th>Mand</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-        <div class="panel">
-          <div class="panel-header"><span class="panel-title">Reference: Berth-to-Channel Transit (min)</span></div>
-          <div style="overflow-x:auto;">
-            <table id="transitMatrixTable">
-              <thead><tr><th>Berth</th><th>CH_NORTH</th><th>CH_EAST</th><th>CH_SOUTH</th><th>Voyage</th></tr></thead>
-              <tbody></tbody>
-            </table>
+          <div class="panel">
+            <div class="panel-header"><span class="panel-title">Reference: Berth-to-Channel Transit (min)</span></div>
+            <div style="overflow-x:auto;">
+              <table id="transitMatrixTable">
+                <thead><tr><th>Berth</th><th>CH_NORTH</th><th>CH_EAST</th><th>CH_SOUTH</th><th>Voyage</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
     </div>
+
+    <!-- COLLAPSIBLE RIGHT-HAND LIVE LOGS SIDEBAR -->
+    <aside class="log-sidebar" id="logSidebar">
+      <div class="log-sidebar-head">
+        <div>
+          <div class="panel-title" style="font-size:12px;">Live System &amp; Simulation Logs</div>
+          <div style="font-size:10.5px; color:var(--muted); font-family:var(--mono);" id="logSubtitle">Real-time events</div>
+        </div>
+        <div style="display:flex; gap:5px;">
+          <button class="sm" onclick="clearLogs()">Clear</button>
+          <button class="sm" onclick="toggleLogsSidebar()">Collapse &rarr;</button>
+        </div>
+      </div>
+      <div class="log-sidebar-body" id="logConsole"></div>
+    </aside>
   </div>
 
   <script>
@@ -798,9 +774,8 @@
       selectedAlgorithm: "Exact MILP (HiGHS)",
       activeAssignments: {},
       activeVerification: null,
-      schematicMode: "cascade",
       inspectedVoyageId: null,
-      logsOpen: false,
+      logsCollapsed: false,
       stages: {},
       logs: [],
       eventSource: null,
@@ -809,18 +784,23 @@
       simStatuses: {},
       simResults: [],
       simEventSource: null,
+      // Visual simulation playback state
+      simPlayback: {
+        moves: [],          // Ordered [{vid, fromBid, toBid, tOld, tNew, saved}]
+        stepIndex: 0,       // 0 = baseline, moves.length = final
+        currentRoster: {},  // Live assignments at current step
+        isPlaying: false,
+        speedMult: 1,
+        animatingMove: null,// {vid, fromBid, toBid, progress (0..1), tOld, tNew}
+        rafId: null,
+        berthCoords: {},    // bid -> {x, y, w, h} in harbourSvg
+      },
     };
 
     function statusIconSvg(status) {
-      if (status === "done") {
-        return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#059669"></circle><path d="M6 10.3 L8.7 13 L14.2 7.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="square"></path></svg>`;
-      }
-      if (status === "running") {
-        return `<svg class="spinner-svg" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#bae6fd" stroke-width="2.5"></circle><path d="M10 2 A8 8 0 0 1 18 10" fill="none" stroke="#0284c7" stroke-width="2.5"></path></svg>`;
-      }
-      if (status === "fail") {
-        return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#dc2626"></circle><path d="M6.8 6.8 L13.2 13.2 M13.2 6.8 L6.8 13.2" fill="none" stroke="#ffffff" stroke-width="2"></path></svg>`;
-      }
+      if (status === "done") return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#059669"></circle><path d="M6 10.3 L8.7 13 L14.2 7.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="square"></path></svg>`;
+      if (status === "running") return `<svg class="spinner-svg" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#bae6fd" stroke-width="2.5"></circle><path d="M10 2 A8 8 0 0 1 18 10" fill="none" stroke="#0284c7" stroke-width="2.5"></path></svg>`;
+      if (status === "fail") return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#dc2626"></circle><path d="M6.8 6.8 L13.2 13.2 M13.2 6.8 L6.8 13.2" fill="none" stroke="#ffffff" stroke-width="2"></path></svg>`;
       return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#cbd5e1" stroke-width="2"></circle></svg>`;
     }
 
@@ -830,14 +810,32 @@
       document.getElementById("toggleRulesBtn").textContent = el.classList.contains("open") ? "Hide Parameters" : "Adjust Rules / Parameters";
     }
 
-    function toggleHyperDrawer() {
-      document.getElementById("hyperDrawer").classList.toggle("open");
+    function toggleHyperDrawer() { document.getElementById("hyperDrawer").classList.toggle("open"); }
+
+    function toggleLogsSidebar() {
+      STATE.logsCollapsed = !STATE.logsCollapsed;
+      document.getElementById("appShell").classList.toggle("logs-collapsed", STATE.logsCollapsed);
+      const topBtn = document.getElementById("toggleLogsTopBtn");
+      topBtn.innerHTML = `${STATE.logsCollapsed ? "Show Logs" : "Hide Logs"} (<span id="logCountBadge">${STATE.logs.length}</span>)`;
     }
 
-    function toggleLogs() {
-      STATE.logsOpen = !STATE.logsOpen;
-      document.getElementById("logConsole").classList.toggle("open", STATE.logsOpen);
-      document.getElementById("toggleLogsBtn").textContent = STATE.logsOpen ? "Hide Runtime Logs" : "Show Runtime Logs";
+    function clearLogs() {
+      STATE.logs = [];
+      renderLogs();
+    }
+
+    function appendLog(ts, level, message) {
+      STATE.logs.push({ ts, level, message });
+      if (STATE.logs.length > 150) STATE.logs.shift();
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const badge = document.getElementById("logCountBadge");
+      if (badge) badge.textContent = String(STATE.logs.length);
+      const box = document.getElementById("logConsole");
+      box.innerHTML = STATE.logs.map(l => `<div class="log-line"><span class="log-ts">[${l.ts}]</span><span class="log-lvl-${l.level}">[${l.level}]</span><span>${l.message}</span></div>`).join("");
+      box.scrollTop = box.scrollHeight;
     }
 
     function switchTab(tabName) {
@@ -850,48 +848,36 @@
       renderPipeline();
     }
 
-    function appendLog(ts, level, message) {
-      STATE.logs.push({ ts, level, message });
-      if (STATE.logs.length > 100) STATE.logs.shift();
-      const box = document.getElementById("logConsole");
-      box.innerHTML = STATE.logs.map(l => `<div class="log-line"><span class="log-ts">[${l.ts}]</span><span class="log-lvl-${l.level}">[${l.level}]</span><span>${l.message}</span></div>`).join("");
-      box.scrollTop = box.scrollHeight;
-    }
-
     function nowTs() { return new Date().toTimeString().slice(0, 8); }
 
     function renderPipeline() {
-      const container = document.getElementById("stagesList");
-      container.innerHTML = STAGE_DEFS.map(s => {
+      document.getElementById("stagesList").innerHTML = STAGE_DEFS.map(s => {
         const st = STATE.stages[s.id] || { status: "pending", detail: "Waiting" };
         return `<div class="stage-card ${st.status}"><div class="stage-icon">${statusIconSvg(st.status)}</div><div><div class="stage-title">${s.title}</div><div class="stage-detail">${st.detail}</div></div></div>`;
       }).join("");
     }
 
     function currentParams() {
-      const kRaw = parseInt(document.getElementById("budgetK").value, 10);
-      const dtRaw = parseInt(document.getElementById("deltaT").value, 10);
-      const kVal = Number.isFinite(kRaw) && kRaw >= 0 ? kRaw : 0;
-      const dtVal = Number.isFinite(dtRaw) && dtRaw >= 0 ? dtRaw : 0;
+      const kRaw = parseInt(document.getElementById("budgetK").value, 10), dtRaw = parseInt(document.getElementById("deltaT").value, 10);
+      const kVal = Number.isFinite(kRaw) && kRaw >= 0 ? kRaw : 0, dtVal = Number.isFinite(dtRaw) && dtRaw >= 0 ? dtRaw : 0;
       document.getElementById("budgetK").value = String(kVal);
       document.getElementById("deltaT").value = String(dtVal);
       document.getElementById("dispK").textContent = `K = ${kVal}`;
       document.getElementById("dispDt").textContent = `\u0394t = ${dtVal} min`;
       return {
-        budget_k: kVal,
-        delta_t: dtVal,
+        budget_k: kVal, delta_t: dtVal,
         corridor_mode: document.getElementById("corridorMode").value,
         strict_lt: document.getElementById("boundaryMode").value === "true",
       };
     }
 
     function runOptimization() {
+      stopPlayback();
       if (STATE.eventSource) { STATE.eventSource.close(); STATE.eventSource = null; }
       const p = currentParams();
       resetStages("Queued");
-      STATE.logs = [];
       document.getElementById("runStatusText").textContent = "RUNNING...";
-      document.getElementById("pipelineSummaryText").textContent = "STREAMING LIVE...";
+      appendLog(nowTs(), "INFO", `Running 6-stage pipeline (K=${p.budget_k}, dt=${p.delta_t}m)...`);
 
       const qs = new URLSearchParams({
         budget_k: String(p.budget_k), delta_t: String(p.delta_t),
@@ -900,27 +886,10 @@
       const es = new EventSource(`/api/run_stream?${qs.toString()}`);
       STATE.eventSource = es;
 
-      es.addEventListener("stage", evt => {
-        const d = JSON.parse(evt.data);
-        STATE.stages[d.id] = { status: d.status, detail: d.detail };
-        renderPipeline();
-      });
-      es.addEventListener("log", evt => {
-        const d = JSON.parse(evt.data);
-        appendLog(d.ts, d.level, d.message);
-      });
-      es.addEventListener("complete", evt => {
-        const data = JSON.parse(evt.data);
-        es.close();
-        STATE.eventSource = null;
-        document.getElementById("pipelineSummaryText").textContent = "ALL 6 STAGES COMPLETED";
-        applyServerData(data);
-      });
-      es.addEventListener("error", () => {
-        document.getElementById("runStatusText").textContent = "ERROR";
-        es.close();
-        STATE.eventSource = null;
-      });
+      es.addEventListener("stage", evt => { const d = JSON.parse(evt.data); STATE.stages[d.id] = { status: d.status, detail: d.detail }; renderPipeline(); });
+      es.addEventListener("log", evt => { const d = JSON.parse(evt.data); appendLog(d.ts, d.level, d.message); });
+      es.addEventListener("complete", evt => { const data = JSON.parse(evt.data); es.close(); STATE.eventSource = null; applyServerData(data); });
+      es.addEventListener("error", () => { document.getElementById("runStatusText").textContent = "ERROR"; es.close(); STATE.eventSource = null; });
     }
 
     function applyServerData(data) {
@@ -942,6 +911,7 @@
         STATE.inspectedVoyageId = moved || STATE.dataset.voyage_order[0];
       }
       document.getElementById("runStatusText").textContent = "VERIFIED";
+      prepareVisualMoves();
       renderAll();
     }
 
@@ -957,6 +927,7 @@
         STATE.activeAssignments = { ...chosen.assignments };
         STATE.activeVerification = chosen.verification;
         document.getElementById("dispAlg").textContent = chosen.algorithm;
+        prepareVisualMoves();
         renderAll();
       }
     }
@@ -971,6 +942,7 @@
         document.getElementById("dispAlg").textContent = milp.algorithm;
         document.getElementById("runStatusText").textContent = "VERIFIED (OPTIMAL)";
         if (STATE.stages.verify) { STATE.stages.verify = { status: "done", detail: "PASS (9/9)" }; renderPipeline(); }
+        prepareVisualMoves();
         renderAll();
       }
     }
@@ -980,44 +952,219 @@
       STATE.stages.verify = { status: "running", detail: "Checking..." };
       renderPipeline();
       const resp = await fetch("/api/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          assignments: STATE.activeAssignments,
-          budget_k: p.budget_k, delta_t: p.delta_t, corridor_mode: p.corridor_mode, strict_lt: p.strict_lt,
-        }),
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ assignments: STATE.activeAssignments, budget_k: p.budget_k, delta_t: p.delta_t, corridor_mode: p.corridor_mode, strict_lt: p.strict_lt }),
       });
       const data = await resp.json();
       STATE.activeVerification = data.verification;
-      const v = data.verification;
-      const passedCnt = v.checks.filter(c => c.passed).length;
+      const v = data.verification, passedCnt = v.checks.filter(c => c.passed).length;
       STATE.stages.verify = { status: v.is_feasible ? "done" : "fail", detail: `${v.is_feasible ? "PASS" : "FAIL"} (${passedCnt}/${v.checks.length})` };
       document.getElementById("runStatusText").textContent = v.is_feasible ? "CHECK PASSED" : "VIOLATION DETECTED";
       appendLog(nowTs(), v.is_feasible ? "OK" : "ERR", `Manual check ${v.is_feasible ? "PASSED" : "FAILED"} (${passedCnt}/${v.checks.length} rules).`);
+      prepareVisualMoves();
       renderPipeline();
       renderAll();
     }
 
-    function setSchematicMode(mode) {
-      STATE.schematicMode = mode;
-      document.getElementById("modeCascadeBtn").classList.toggle("active", mode === "cascade");
-      document.getElementById("modeBaselineBtn").classList.toggle("active", mode === "baseline");
-      renderHarbourSvg();
+    // ORDER MOVES TOPOLOGICALLY SO TARGET BERTHS VACATE BEFORE BEING OCCUPIED
+    function prepareVisualMoves() {
+      const ds = STATE.dataset;
+      if (!ds) return;
+      stopPlayback();
+      const rawMoves = ds.voyage_order
+        .filter(vid => STATE.activeAssignments[vid] !== ds.voyages[vid].baseline_berth_id)
+        .map(vid => {
+          const v = ds.voyages[vid], fromBid = v.baseline_berth_id, toBid = STATE.activeAssignments[vid];
+          const tOld = ds.transit_times[`${fromBid}|${v.assigned_channel}`], tNew = ds.transit_times[`${toBid}|${v.assigned_channel}`];
+          return { vid, fromBid, toBid, tOld, tNew, saved: tOld - tNew };
+        });
+
+      // Topological sort: if move A moves into B's baseline berth, B should move first!
+      const ordered = [];
+      const remaining = [...rawMoves];
+      while (remaining.length > 0) {
+        const occupiedOrigins = new Set(remaining.map(m => m.fromBid));
+        const idx = remaining.findIndex(m => !occupiedOrigins.has(m.toBid));
+        ordered.push(remaining.splice(idx >= 0 ? idx : 0, 1)[0]);
+      }
+      STATE.simPlayback.moves = ordered;
+      STATE.simPlayback.stepIndex = ordered.length;
+      STATE.simPlayback.currentRoster = { ...STATE.activeAssignments };
+      STATE.simPlayback.animatingMove = null;
+      updatePlayerBar();
     }
 
-    function selectVoyageForInspection(vid, jumpToTab2 = false) {
-      STATE.inspectedVoyageId = vid;
-      const sel = document.getElementById("inspectVoyageSel");
-      if (sel) sel.value = vid;
-      renderVoyageInspector();
-      renderHarbourSvg();
-      if (jumpToTab2) switchTab("verify");
+    function stopPlayback() {
+      STATE.simPlayback.isPlaying = false;
+      if (STATE.simPlayback.rafId) {
+        cancelAnimationFrame(STATE.simPlayback.rafId);
+        STATE.simPlayback.rafId = null;
+      }
+      const btn = document.getElementById("playSimBtn");
+      if (btn) btn.innerHTML = "&#9654; Play Reassignment Simulation";
     }
 
-    function onInspectVoyageChange() {
-      STATE.inspectedVoyageId = document.getElementById("inspectVoyageSel").value;
-      renderVoyageInspector();
+    function toggleSimSpeed() {
+      STATE.simPlayback.speedMult = STATE.simPlayback.speedMult === 1 ? 2 : 1;
+      document.getElementById("speedBtn").innerHTML = `Speed: ${STATE.simPlayback.speedMult}&times;`;
+    }
+
+    function rosterAtStep(stepIdx) {
+      const ds = STATE.dataset;
+      const r = {};
+      ds.voyage_order.forEach(vid => { r[vid] = ds.voyages[vid].baseline_berth_id; });
+      for (let i = 0; i < stepIdx && i < STATE.simPlayback.moves.length; i++) {
+        const m = STATE.simPlayback.moves[i];
+        r[m.vid] = m.toBid;
+      }
+      return r;
+    }
+
+    function computeTransitForRoster(roster) {
+      const ds = STATE.dataset;
+      return ds.voyage_order.reduce((acc, vid) => {
+        const t = ds.transit_times[`${roster[vid]}|${ds.voyages[vid].assigned_channel}`];
+        return acc + (t >= 0 ? t : 0);
+      }, 0);
+    }
+
+    function jumpToBaseline() {
+      if (!STATE.dataset) return;
+      stopPlayback();
+      STATE.simPlayback.stepIndex = 0;
+      STATE.simPlayback.currentRoster = rosterAtStep(0);
+      STATE.simPlayback.animatingMove = null;
+      appendLog(nowTs(), "SIM", `Reset visual simulation to Baseline Roster (${computeTransitForRoster(STATE.simPlayback.currentRoster)} min).`);
+      updatePlayerBar();
       renderHarbourSvg();
+      renderCascadeCards();
+    }
+
+    function jumpToFinal() {
+      if (!STATE.dataset) return;
+      stopPlayback();
+      STATE.simPlayback.stepIndex = STATE.simPlayback.moves.length;
+      STATE.simPlayback.currentRoster = { ...STATE.activeAssignments };
+      STATE.simPlayback.animatingMove = null;
+      updatePlayerBar();
+      renderHarbourSvg();
+      renderCascadeCards();
+    }
+
+    function updatePlayerBar() {
+      const pb = STATE.simPlayback;
+      const total = pb.moves.length;
+      const curT = computeTransitForRoster(pb.currentRoster);
+      const baseT = STATE.baseline_audit ? STATE.baseline_audit.baseline_transit_time : curT;
+      const diff = curT - baseT;
+
+      document.getElementById("simLiveTransit").textContent = `${curT} min`;
+      document.getElementById("simLiveDelta").textContent = diff === 0 ? "(Baseline)" : `(${diff} min)`;
+      document.getElementById("simLiveDelta").style.color = diff < 0 ? "var(--green)" : (diff > 0 ? "var(--amber)" : "var(--muted)");
+      document.getElementById("simProgressFill").style.width = total === 0 ? "100%" : `${Math.round((pb.stepIndex / total) * 100)}%`;
+
+      const badge = document.getElementById("simStepBadge");
+      const narr = document.getElementById("simStepNarrative");
+
+      if (pb.animatingMove) {
+        const m = pb.animatingMove;
+        const v = STATE.dataset.voyages[m.vid];
+        badge.textContent = `ANIMATING ${pb.stepIndex + 1} / ${total}`;
+        narr.textContent = `Sailing ${m.vid} (${v.destination_port}, ${v.vessel_class}) from ${m.fromBid} \u2192 ${m.toBid} (saves ${m.saved} min)...`;
+      } else if (total === 0) {
+        badge.textContent = "NO MOVES";
+        narr.textContent = "All vessels remain at baseline berths.";
+      } else if (pb.stepIndex === 0) {
+        badge.textContent = `STEP 0 / ${total} (BASELINE)`;
+        narr.textContent = `Initial manual roster (${baseT} min) — click \u25b6 Play or \u23ed Next Move to animate reassignments.`;
+      } else if (pb.stepIndex >= total) {
+        badge.textContent = `FINAL (${total}/${total})`;
+        narr.textContent = `All ${total} reassignments complete — Optimal total transit: ${curT} min (${diff} min saved).`;
+      } else {
+        const lastM = pb.moves[pb.stepIndex - 1];
+        badge.textContent = `STEP ${pb.stepIndex} / ${total}`;
+        narr.textContent = `Completed ${lastM.vid}: ${lastM.fromBid} \u2192 ${lastM.toBid} (${lastM.tOld}m \u2192 ${lastM.tNew}m). Ready for next move.`;
+      }
+    }
+
+    function animateSingleStep(moveIdx, onDone) {
+      const pb = STATE.simPlayback;
+      if (moveIdx >= pb.moves.length) {
+        if (onDone) onDone();
+        return;
+      }
+      const m = pb.moves[moveIdx];
+      const v = STATE.dataset.voyages[m.vid];
+      appendLog(nowTs(), "SIM", `[Step ${moveIdx + 1}/${pb.moves.length}] Moving ${m.vid} (${v.destination_port}) ${m.fromBid} \u2192 ${m.toBid} (${m.tOld}m \u2192 ${m.tNew}m, saves ${m.saved}m)`);
+
+      const durationMs = pb.speedMult === 2 ? 580 : 1150;
+      const startTs = performance.now();
+      pb.animatingMove = { ...m, progress: 0 };
+      updatePlayerBar();
+      renderCascadeCards();
+
+      function tick(now) {
+        if (!pb.isPlaying && !pb.animatingMove) return;
+        const rawT = Math.min(1, (now - startTs) / durationMs);
+        // Smooth ease-in-out cubic
+        const eased = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+        pb.animatingMove.progress = eased;
+        renderHarbourSvg();
+
+        if (rawT < 1) {
+          pb.rafId = requestAnimationFrame(tick);
+        } else {
+          pb.animatingMove = null;
+          pb.stepIndex = moveIdx + 1;
+          pb.currentRoster = rosterAtStep(pb.stepIndex);
+          updatePlayerBar();
+          renderHarbourSvg();
+          renderCascadeCards();
+          if (onDone) onDone();
+        }
+      }
+      pb.rafId = requestAnimationFrame(tick);
+    }
+
+    function playVisualSimulation() {
+      const pb = STATE.simPlayback;
+      if (!STATE.dataset || pb.moves.length === 0) return;
+      if (pb.isPlaying) {
+        stopPlayback();
+        return;
+      }
+      if (pb.stepIndex >= pb.moves.length) {
+        pb.stepIndex = 0;
+        pb.currentRoster = rosterAtStep(0);
+        renderHarbourSvg();
+      }
+      pb.isPlaying = true;
+      document.getElementById("playSimBtn").innerHTML = "&#9208; Pause";
+      appendLog(nowTs(), "SIM", `Starting animated berth simulation (${pb.moves.length} moves)...`);
+
+      function runNext() {
+        if (!pb.isPlaying) return;
+        if (pb.stepIndex >= pb.moves.length) {
+          stopPlayback();
+          appendLog(nowTs(), "OK", `Visual simulation complete: ${computeTransitForRoster(pb.currentRoster)} min.`);
+          return;
+        }
+        animateSingleStep(pb.stepIndex, () => {
+          if (pb.isPlaying) setTimeout(runNext, pb.speedMult === 2 ? 160 : 320);
+        });
+      }
+      runNext();
+    }
+
+    function stepVisualSimulation() {
+      const pb = STATE.simPlayback;
+      if (!STATE.dataset || pb.moves.length === 0) return;
+      stopPlayback();
+      if (pb.stepIndex >= pb.moves.length) {
+        jumpToBaseline();
+        return;
+      }
+      animateSingleStep(pb.stepIndex, null);
     }
 
     function renderAll() {
@@ -1036,20 +1183,15 @@
       const v = STATE.activeVerification;
       if (!v) return;
       const passedCnt = v.checks.filter(c => c.passed).length;
-      const feasBox = document.getElementById("kpiFeasBox");
-      feasBox.className = "kpi-box " + (v.is_feasible ? "good" : "bad");
+      document.getElementById("kpiFeasBox").className = "kpi-box " + (v.is_feasible ? "good" : "bad");
       document.getElementById("kpiFeas").textContent = v.is_feasible ? "PASS (VALID)" : "FAIL (INVALID)";
       document.getElementById("kpiFeasMeta").textContent = `${passedCnt} of ${v.checks.length} operational rules satisfied`;
-
       document.getElementById("kpiTransit").textContent = v.total_transit_time >= 0 ? `${v.baseline_transit_time}m \u2192 ${v.total_transit_time}m` : "INVALID";
       document.getElementById("kpiTransitMeta").textContent = `Before: ${v.baseline_transit_time} min | After: ${v.total_transit_time} min`;
-
       document.getElementById("kpiSavings").textContent = `${v.savings_min >= 0 ? "-" : "+"}${Math.abs(v.savings_min)} min`;
       document.getElementById("kpiSavingsMeta").textContent = `${v.savings_pct}% harbour transit reduction`;
-
       document.getElementById("kpiMoves").textContent = `${v.reassignments_used} / ${v.budget_k}`;
       document.getElementById("kpiMovesMeta").textContent = v.reassignments_used <= v.budget_k ? "Compliant with shift budget K" : "EXCEEDS BUDGET K";
-
       document.getElementById("tabPillSolution").textContent = `${v.total_transit_time >= 0 ? v.total_transit_time + "m" : "ERR"} \u2022 ${v.reassignments_used} moves`;
       document.getElementById("tabPillAudit").textContent = v.is_feasible ? `${passedCnt}/${v.checks.length} PASS` : `${passedCnt}/${v.checks.length} FAIL`;
     }
@@ -1057,83 +1199,52 @@
     function renderFinalSubmissionPanel() {
       const ds = STATE.dataset, v = STATE.activeVerification;
       if (!ds || !v) return;
-      const tbody = document.querySelector("#finalSubmissionTable tbody");
-      tbody.innerHTML = ds.voyage_order.map(vid => {
-        const voy = ds.voyages[vid];
-        const origB = voy.baseline_berth_id, revB = STATE.activeAssignments[vid];
-        const moved = revB !== origB;
-        const tOld = ds.transit_times[`${origB}|${voy.assigned_channel}`];
-        const tNew = ds.transit_times[`${revB}|${voy.assigned_channel}`];
+      document.querySelector("#finalSubmissionTable tbody").innerHTML = ds.voyage_order.map(vid => {
+        const voy = ds.voyages[vid], origB = voy.baseline_berth_id, revB = STATE.activeAssignments[vid], moved = revB !== origB;
+        const tOld = ds.transit_times[`${origB}|${voy.assigned_channel}`], tNew = ds.transit_times[`${revB}|${voy.assigned_channel}`];
         const saved = tNew >= 0 ? (tOld - tNew) : null;
-        const badge = voy.locked_berth_id
-          ? `<span class="tag tag-lock">NO (LOCKED)</span>`
-          : (moved ? `<span class="tag tag-move">YES</span>` : `<span class="tag tag-stay">NO</span>`);
-        return `<tr>
-          <td><strong>${vid}</strong></td>
-          <td class="prose">${voy.origin_port}&rarr;${voy.destination_port} <span style="color:var(--muted); font-family:var(--mono);">(${voy.hull_id})</span></td>
-          <td>${voy.vessel_class}</td>
-          <td>${voy.assigned_channel}</td>
-          <td>${origB}</td>
-          <td><strong>${revB}</strong></td>
-          <td>${badge}</td>
-          <td>${tOld} min</td>
-          <td>${tNew >= 0 ? tNew + " min" : "BARRED"}</td>
-          <td style="font-weight:700; color:${saved > 0 ? "var(--green)" : (saved < 0 ? "var(--amber)" : "var(--muted)")};">
-            ${saved !== null ? (saved > 0 ? "-" + saved : (saved < 0 ? "+" + Math.abs(saved) : "0")) + " min" : "ERR"}
-          </td>
-        </tr>`;
+        const badge = voy.locked_berth_id ? `<span class="tag tag-lock">NO (LOCKED)</span>` : (moved ? `<span class="tag tag-move">YES</span>` : `<span class="tag tag-stay">NO</span>`);
+        return `<tr><td><strong>${vid}</strong></td><td class="prose">${voy.origin_port}&rarr;${voy.destination_port} <span style="color:var(--muted); font-family:var(--mono);">(${voy.hull_id})</span></td><td>${voy.vessel_class}</td><td>${voy.assigned_channel}</td><td>${origB}</td><td><strong>${revB}</strong></td><td>${badge}</td><td>${tOld} min</td><td>${tNew >= 0 ? tNew + " min" : "BARRED"}</td><td style="font-weight:700; color:${saved > 0 ? "var(--green)" : (saved < 0 ? "var(--amber)" : "var(--muted)")};">${saved !== null ? (saved > 0 ? "-" + saved : (saved < 0 ? "+" + Math.abs(saved) : "0")) + " min" : "ERR"}</td></tr>`;
       }).join("");
-
-      document.querySelector("#finalSubmissionTable tfoot").innerHTML = `<tr>
-        <td colspan="4">TOTAL / ROUND 1 SUMMARY (${ds.voyage_order.length} Voyages)</td>
-        <td>Baseline</td>
-        <td>${STATE.selectedAlgorithm}</td>
-        <td>${v.reassignments_used} / ${v.budget_k} Reassignments</td>
-        <td>${v.baseline_transit_time} min</td>
-        <td>${v.total_transit_time >= 0 ? v.total_transit_time + " min" : "INVALID"}</td>
-        <td style="color:${v.savings_min >= 0 ? "var(--green)" : "var(--red)"};">${v.savings_min >= 0 ? "-" : "+"}${Math.abs(v.savings_min)} min (${v.savings_pct}%)</td>
-      </tr>`;
+      document.querySelector("#finalSubmissionTable tfoot").innerHTML = `<tr><td colspan="4">TOTAL / ROUND 1 SUMMARY (${ds.voyage_order.length} Voyages)</td><td>Baseline</td><td>${STATE.selectedAlgorithm}</td><td>${v.reassignments_used} / ${v.budget_k} Reassignments</td><td>${v.baseline_transit_time} min</td><td>${v.total_transit_time >= 0 ? v.total_transit_time + " min" : "INVALID"}</td><td style="color:${v.savings_min >= 0 ? "var(--green)" : "var(--red)"};">${v.savings_min >= 0 ? "-" : "+"}${Math.abs(v.savings_min)} min (${v.savings_pct}%)</td></tr>`;
     }
 
     function renderCascadeCards() {
       const ds = STATE.dataset;
       if (!ds) return;
-      const grid = document.getElementById("cascadeCards");
-      const p = currentParams();
-      const moved = ds.voyage_order.filter(vid => STATE.activeAssignments[vid] !== ds.voyages[vid].baseline_berth_id);
-      document.getElementById("cascadeCountTag").textContent = `${moved.length} MOVE${moved.length === 1 ? "" : "S"}`;
-      if (moved.length === 0) {
+      const grid = document.getElementById("cascadeCards"), p = currentParams();
+      const moves = STATE.simPlayback.moves;
+      document.getElementById("cascadeCountTag").textContent = `${moves.length} MOVE${moves.length === 1 ? "" : "S"}`;
+      if (!moves.length) {
         grid.innerHTML = `<div class="callout-info" style="grid-column:1/-1;">No reassignments active — showing baseline berthing roster (${STATE.baseline_audit.baseline_transit_time} min).</div>`;
         return;
       }
       grid.innerHTML = "";
-      moved.forEach((vid, idx) => {
-        const v = ds.voyages[vid], oldB = ds.berths[v.baseline_berth_id], newBid = STATE.activeAssignments[vid], newB = ds.berths[newBid];
-        const tOld = ds.transit_times[`${oldB.berth_id}|${v.assigned_channel}`], tNew = ds.transit_times[`${newBid}|${v.assigned_channel}`];
-        const saved = tOld - tNew;
+      moves.forEach((m, idx) => {
+        const v = ds.voyages[m.vid], oldB = ds.berths[m.fromBid], newB = ds.berths[m.toBid];
         const reasons = [];
-        if (v.trade_corridor !== "NONE" && oldB.designated_corridors.length && !oldB.designated_corridors.includes(v.trade_corridor)) {
-          reasons.push(`Fixes ${v.trade_corridor} corridor mismatch at ${oldB.berth_id}`);
-        }
+        if (v.trade_corridor !== "NONE" && oldB.designated_corridors.length && !oldB.designated_corridors.includes(v.trade_corridor)) reasons.push(`Fixes ${v.trade_corridor} corridor mismatch at ${oldB.berth_id}`);
         ds.voyage_order.forEach(oid => {
-          if (oid === vid) return;
+          if (oid === m.vid) return;
           const ov = ds.voyages[oid], diff = Math.abs(v.depart_min_from_00 - ov.depart_min_from_00);
-          if ((p.strict_lt ? diff < p.delta_t : diff <= p.delta_t) && oldB.conflicting_berths.includes(ov.baseline_berth_id)) {
-            reasons.push(`Clears ${diff}m conflict w/ ${oid} (${ov.baseline_berth_id})`);
-          }
+          if ((p.strict_lt ? diff < p.delta_t : diff <= p.delta_t) && oldB.conflicting_berths.includes(ov.baseline_berth_id)) reasons.push(`Clears ${diff}m conflict w/ ${oid}`);
         });
-        const successor = moved.find(otherVid => STATE.activeAssignments[otherVid] === oldB.berth_id);
-        if (successor) reasons.push(`Frees ${oldB.berth_id} for ${successor}`);
-        if (newB.designated_corridors.includes(v.trade_corridor)) reasons.push(`Matches ${v.trade_corridor} berth ${newBid}`);
+        const successor = moves.find(other => other.toBid === oldB.berth_id);
+        if (successor) reasons.push(`Frees ${oldB.berth_id} for ${successor.vid}`);
+        if (newB.designated_corridors.includes(v.trade_corridor)) reasons.push(`Matches ${v.trade_corridor} berth ${m.toBid}`);
         if (!reasons.length) reasons.push(`Shorter transit to ${v.assigned_channel}`);
 
+        const isActiveStep = (STATE.simPlayback.animatingMove && STATE.simPlayback.animatingMove.vid === m.vid) || (STATE.simPlayback.stepIndex === idx + 1 && !STATE.simPlayback.animatingMove);
         const card = document.createElement("div");
-        card.className = "move-card";
+        card.className = `move-card ${isActiveStep ? "active-step" : ""}`;
+        card.onclick = () => {
+          stopPlayback();
+          STATE.simPlayback.stepIndex = idx;
+          STATE.simPlayback.currentRoster = rosterAtStep(idx);
+          animateSingleStep(idx, null);
+        };
         card.innerHTML = `
-          <div class="move-card-head">
-            <div class="move-route">MOVE ${idx + 1}: ${vid} &nbsp; ${oldB.berth_id} &rarr; ${newBid}</div>
-            <div class="move-save">${saved >= 0 ? "-" + saved : "+" + Math.abs(saved)}m (${tOld}m&rarr;${tNew}m)</div>
-          </div>
+          <div class="move-card-head"><div class="move-route">STEP ${idx + 1}: ${m.vid} &nbsp; ${m.fromBid} &rarr; ${m.toBid}</div><div class="move-save">${m.saved >= 0 ? "-" + m.saved : "+" + Math.abs(m.saved)}m (${m.tOld}m&rarr;${m.tNew}m)</div></div>
           <div class="move-meta"><strong>${v.destination_port}</strong> (${v.trade_corridor}) &bull; ${v.hull_id} (${v.vessel_class}) &bull; Dep ${v.scheduled_departure}</div>
           <div class="move-reason">${reasons.join(" &bull; ")}</div>
         `;
@@ -1148,15 +1259,33 @@
       return el;
     }
 
+    function drawShipCard(parent, x, y, w, h, v, fillCol, borderCol, subCol, subText) {
+      const g = svgEl("g", { style: "cursor:pointer;" });
+      g.appendChild(svgEl("rect", { x, y, width: w, height: h, rx: 3, ry: 3, fill: fillCol, stroke: borderCol, "stroke-width": 1.6 }));
+      // Simple ship silhouette icon on left side of card
+      const sx = x + 8, sy = y + 9;
+      g.appendChild(svgEl("polygon", {
+        points: `${sx},${sy + 14} ${sx + 26},${sy + 14} ${sx + 33},${sy + 7} ${sx + 26},${sy} ${sx},${sy}`,
+        fill: borderCol, opacity: "0.88"
+      }));
+      g.appendChild(svgEl("rect", { x: sx + 5, y: sy + 3, width: 10, height: 8, fill: "#ffffff", opacity: "0.9" }));
+      // Ship & voyage name + route
+      g.appendChild(svgEl("text", { x: x + 48, y: y + 16, fill: "#0f172a", "font-family": "monospace", "font-size": 10.5, "font-weight": "bold" }, `${v.voyage_id} \u00b7 ${v.destination_port}`));
+      g.appendChild(svgEl("text", { x: x + 48, y: y + 29, fill: "#475569", "font-family": "monospace", "font-size": 9 }, `${v.hull_id} (${v.vessel_class}) ${v.scheduled_departure}`));
+      g.appendChild(svgEl("text", { x: x + 10, y: y + 43, fill: subCol, "font-family": "monospace", "font-size": 9.2, "font-weight": "bold" }, subText));
+      return g;
+    }
+
     function renderHarbourSvg() {
       const svg = document.getElementById("harbourSvg");
       svg.innerHTML = "";
       const ds = STATE.dataset;
       if (!ds) return;
-      const shownAssign = {};
-      ds.voyage_order.forEach(vid => {
-        shownAssign[vid] = STATE.schematicMode === "baseline" ? ds.voyages[vid].baseline_berth_id : STATE.activeAssignments[vid];
-      });
+
+      const pb = STATE.simPlayback;
+      const shownAssign = pb.currentRoster && Object.keys(pb.currentRoster).length === ds.voyage_order.length
+        ? pb.currentRoster
+        : STATE.activeAssignments;
 
       const pierMap = new Map();
       ds.berth_order.forEach(bid => {
@@ -1167,15 +1296,21 @@
       const maxB = Math.max(1, ...Array.from(pierMap.values()).map(a => a.length));
       const piers = Array.from(pierMap.entries()).map(([sector, bList], idx) => ({
         label: `${sector.replace(/_/g, " ")} (Primary: ${ds.berths[bList[0]].primary_channel})`,
-        x: 24, y: 22 + idx * 148, berths: bList,
+        x: 24, y: 22 + idx * 150, berths: bList,
       }));
       const chIds = Array.from(new Set(ds.voyage_order.map(vid => ds.voyages[vid].assigned_channel)));
       const pal = [{ color: "#0284c7", bg: "#eff8ff" }, { color: "#059669", bg: "#ecfdf5" }, { color: "#4f46e5", bg: "#eef2ff" }, { color: "#b45309", bg: "#fffbeb" }];
-      const channels = chIds.map((id, i) => ({ id, y: 58 + i * 116, ...pal[i % pal.length] }));
+      const channels = chIds.map((id, i) => ({ id, y: 60 + i * 118, ...pal[i % pal.length] }));
 
       const pierW = Math.max(1006, maxB * 250 + 6);
-      const totalH = Math.max(446, piers.length * 148 + 16, channels.length * 116 + 40);
+      const totalH = Math.max(452, piers.length * 150 + 16, channels.length * 118 + 40);
       svg.setAttribute("viewBox", `0 0 ${pierW + 314} ${totalH + 20}`);
+
+      const defs = svgEl("defs");
+      const mk = svgEl("marker", { id: "simArrow", markerWidth: "8", markerHeight: "8", refX: "7", refY: "3.5", orient: "auto" });
+      mk.appendChild(svgEl("polygon", { points: "0 0, 8 3.5, 0 7", fill: "#0284c7" }));
+      defs.appendChild(mk);
+      svg.appendChild(defs);
 
       svg.appendChild(svgEl("rect", { x: 12, y: 10, width: pierW + 24, height: totalH, fill: "#f8fafc", stroke: "#cbd5e1", "stroke-width": 1 }));
       svg.appendChild(svgEl("rect", { x: pierW + 48, y: 10, width: 254, height: totalH, fill: "#f8fafc", stroke: "#cbd5e1", "stroke-width": 1 }));
@@ -1192,34 +1327,48 @@
 
       const occupants = {};
       ds.berth_order.forEach(bid => occupants[bid] = []);
-      ds.voyage_order.forEach(vid => { if (occupants[shownAssign[vid]]) occupants[shownAssign[vid]].push(vid); });
+      ds.voyage_order.forEach(vid => {
+        if (pb.animatingMove && pb.animatingMove.vid === vid) return; // drawn in floating layer!
+        if (occupants[shownAssign[vid]]) occupants[shownAssign[vid]].push(vid);
+      });
 
+      const berthCoords = {};
       piers.forEach(p => {
-        svg.appendChild(svgEl("rect", { x: p.x - 6, y: p.y - 6, width: p.berths.length * 250 + 6, height: 132, fill: "#ffffff", stroke: "#cbd5e1", "stroke-width": 1 }));
+        svg.appendChild(svgEl("rect", { x: p.x - 6, y: p.y - 6, width: p.berths.length * 250 + 6, height: 134, fill: "#ffffff", stroke: "#cbd5e1", "stroke-width": 1 }));
         svg.appendChild(svgEl("text", { x: p.x + 2, y: p.y + 10, fill: "#334155", "font-family": "sans-serif", "font-size": 11, "font-weight": "bold" }, p.label));
+
         p.berths.forEach((bid, idx) => {
-          const b = ds.berths[bid];
-          const bx = p.x + idx * 250, by = p.y + 20, bw = 232, bh = 96;
+          const b = ds.berths[bid], bx = p.x + idx * 250, by = p.y + 20, bw = 232, bh = 98;
+          berthCoords[bid] = { x: bx, y: by, w: bw, h: bh, cx: bx + bw / 2, cy: by + bh / 2 };
+
           if (idx < p.berths.length - 1 && b.conflicting_berths.includes(p.berths[idx + 1])) {
             svg.appendChild(svgEl("line", { x1: bx + bw, y1: by + bh / 2, x2: bx + 250, y2: by + bh / 2, stroke: "#dc2626", "stroke-width": 1.6, "stroke-dasharray": "3,3" }));
           }
+
           const occs = occupants[bid] || [];
-          const hasV = occs.length > 1 || (b.mandatory_occupancy && occs.length === 0);
-          const strokeCol = hasV ? "#dc2626" : (b.mandatory_occupancy ? "#d97706" : "#94a3b8");
-          const g = svgEl("g", { style: "cursor:pointer;" });
-          if (occs.length > 0) g.addEventListener("click", () => selectVoyageForInspection(occs[0], true));
-          g.appendChild(svgEl("rect", { x: bx, y: by, width: bw, height: bh, fill: "#ffffff", stroke: strokeCol, "stroke-width": hasV || b.mandatory_occupancy ? 2 : 1 }));
+          const isAnimSource = pb.animatingMove && pb.animatingMove.fromBid === bid;
+          const isAnimTarget = pb.animatingMove && pb.animatingMove.toBid === bid;
+          const hasV = occs.length > 1 || (b.mandatory_occupancy && occs.length === 0 && !isAnimTarget);
+          const strokeCol = isAnimTarget ? "#0284c7" : (hasV ? "#dc2626" : (b.mandatory_occupancy ? "#d97706" : "#94a3b8"));
+
+          svg.appendChild(svgEl("rect", {
+            x: bx, y: by, width: bw, height: bh,
+            fill: isAnimTarget ? "#f0f9ff" : "#ffffff",
+            stroke: strokeCol, "stroke-width": isAnimTarget || hasV || b.mandatory_occupancy ? 2 : 1
+          }));
+
           const corrTxt = b.designated_corridors.length ? b.designated_corridors.join("|") : "GENERAL";
-          g.appendChild(svgEl("text", { x: bx + 8, y: by + 16, fill: "#0f172a", "font-family": "monospace", "font-size": 12, "font-weight": "bold" }, bid));
-          g.appendChild(svgEl("text", { x: bx + 42, y: by + 16, fill: "#64748b", "font-family": "monospace", "font-size": 10 }, corrTxt));
+          svg.appendChild(svgEl("text", { x: bx + 8, y: by + 16, fill: "#0f172a", "font-family": "monospace", "font-size": 12, "font-weight": "bold" }, bid));
+          svg.appendChild(svgEl("text", { x: bx + 42, y: by + 16, fill: "#64748b", "font-family": "monospace", "font-size": 10 }, corrTxt));
           if (b.mandatory_occupancy) {
-            g.appendChild(svgEl("rect", { x: bx + bw - 68, y: by + 4, width: 62, height: 15, fill: "#fef3c7", stroke: "#d97706", "stroke-width": 1 }));
-            g.appendChild(svgEl("text", { x: bx + bw - 63, y: by + 15, fill: "#b45309", "font-family": "monospace", "font-size": 9, "font-weight": "bold" }, "MANDATORY"));
+            svg.appendChild(svgEl("rect", { x: bx + bw - 68, y: by + 4, width: 62, height: 15, fill: "#fef3c7", stroke: "#d97706", "stroke-width": 1 }));
+            svg.appendChild(svgEl("text", { x: bx + bw - 63, y: by + 15, fill: "#b45309", "font-family": "monospace", "font-size": 9, "font-weight": "bold" }, "MANDATORY"));
           }
-          g.appendChild(svgEl("text", { x: bx + 8, y: by + bh - 6, fill: "#64748b", "font-family": "monospace", "font-size": 8.8 }, b.allowed_vessel_classes.join(" | ")));
+          svg.appendChild(svgEl("text", { x: bx + 8, y: by + bh - 6, fill: "#64748b", "font-family": "monospace", "font-size": 8.6 }, b.allowed_vessel_classes.join(" | ")));
+
           if (occs.length === 0) {
-            const leftBy = ds.voyage_order.find(vid => ds.voyages[vid].baseline_berth_id === bid && shownAssign[vid] !== bid);
-            g.appendChild(svgEl("text", { x: bx + 14, y: by + 54, fill: "#94a3b8", "font-family": "monospace", "font-size": 10 }, leftBy ? `[ VACATED BY ${leftBy} ]` : "[ IDLE BERTH ]"));
+            const label = isAnimTarget ? `[ INCOMING: ${pb.animatingMove.vid} ]` : (isAnimSource ? `[ UNDOCKING: ${pb.animatingMove.vid} ]` : "[ IDLE BERTH ]");
+            svg.appendChild(svgEl("text", { x: bx + 16, y: by + 54, fill: isAnimTarget ? "#0284c7" : "#94a3b8", "font-family": "monospace", "font-size": 10, "font-weight": isAnimTarget ? "bold" : "normal" }, label));
           } else {
             occs.forEach((vid, oIdx) => {
               const v = ds.voyages[vid], isMoved = shownAssign[vid] !== v.baseline_berth_id, isLocked = Boolean(v.locked_berth_id);
@@ -1228,19 +1377,47 @@
               if (isLocked) { fillCol = "#fef3c7"; borderCol = "#d97706"; subCol = "#92400e"; }
               else if (isMoved) { fillCol = "#e0f2fe"; borderCol = "#0284c7"; subCol = "#0369a1"; }
               if (occs.length > 1) { fillCol = "#fee2e2"; borderCol = "#dc2626"; subCol = "#991b1b"; }
-              const vy = by + 23 + oIdx * 26, vh = occs.length > 1 ? 24 : 50;
-              g.appendChild(svgEl("rect", { x: bx + 8, y: vy, width: bw - 16, height: vh, fill: fillCol, stroke: borderCol, "stroke-width": 1.5 }));
-              g.appendChild(svgEl("text", { x: bx + 13, y: vy + 15, fill: "#0f172a", "font-family": "monospace", "font-size": 10.5, "font-weight": "bold" }, `${vid} -> ${v.destination_port}`));
-              if (occs.length === 1) {
-                g.appendChild(svgEl("text", { x: bx + 13, y: vy + 29, fill: "#475569", "font-family": "monospace", "font-size": 9.3 }, `${v.vessel_class} | ${v.scheduled_departure} | ${v.assigned_channel}`));
-                const note = isLocked ? `LOCKED AT ${bid} (${tVal}m)` : (isMoved ? `MOVED ${v.baseline_berth_id}->${bid} (${tBase}m -> ${tVal}m)` : `UNCHANGED AT ${bid} (${tVal}m)`);
-                g.appendChild(svgEl("text", { x: bx + 13, y: vy + 43, fill: subCol, "font-family": "monospace", "font-size": 9.3, "font-weight": "bold" }, note));
-              }
+
+              const subTxt = isLocked ? `LOCKED AT ${bid} (${tVal}m)` : (isMoved ? `DOCKED ${v.baseline_berth_id}->${bid} (${tBase}m->${tVal}m)` : `BASELINE ${bid} (${tVal}m)`);
+              const shipG = drawShipCard(svg, bx + 8, by + 23 + oIdx * 26, bw - 16, occs.length > 1 ? 24 : 52, v, fillCol, borderCol, subCol, subTxt);
+              shipG.addEventListener("click", () => selectVoyageForInspection(vid, true));
+              svg.appendChild(shipG);
             });
           }
-          svg.appendChild(g);
         });
       });
+
+      // FLOATING ANIMATED SHIP LAYER + WAKE TRAIL
+      if (pb.animatingMove) {
+        const m = pb.animatingMove;
+        const c1 = berthCoords[m.fromBid], c2 = berthCoords[m.toBid];
+        if (c1 && c2) {
+          const sx1 = c1.x + 8, sy1 = c1.y + 23, sx2 = c2.x + 8, sy2 = c2.y + 23;
+          const cx = sx1 + (sx2 - sx1) * m.progress, cy = sy1 + (sy2 - sy1) * m.progress;
+          // Dashed wake trail from origin berth to target berth
+          svg.appendChild(svgEl("line", {
+            x1: c1.cx, y1: c1.cy, x2: c2.cx, y2: c2.cy,
+            stroke: "#0284c7", "stroke-width": 2.4, "stroke-dasharray": "6,4", "marker-end": "url(#simArrow)", opacity: "0.75"
+          }));
+          const v = ds.voyages[m.vid];
+          const movingShip = drawShipCard(svg, cx, cy, 216, 52, v, "#dbeafe", "#0284c7", "#0369a1", `SAILING ${m.fromBid}->${m.toBid} (-${m.saved}m)`);
+          svg.appendChild(movingShip);
+        }
+      }
+      pb.berthCoords = berthCoords;
+    }
+
+    function selectVoyageForInspection(vid, jumpToTab2 = false) {
+      STATE.inspectedVoyageId = vid;
+      const sel = document.getElementById("inspectVoyageSel");
+      if (sel) sel.value = vid;
+      renderVoyageInspector();
+      if (jumpToTab2) switchTab("verify");
+    }
+
+    function onInspectVoyageChange() {
+      STATE.inspectedVoyageId = document.getElementById("inspectVoyageSel").value;
+      renderVoyageInspector();
     }
 
     function renderRosterTable() {
@@ -1257,18 +1434,7 @@
           const tOpt = ds.transit_times[`${bid}|${v.assigned_channel}`];
           return `<option value="${bid}" ${bid === revBid ? "selected" : ""}>${tOpt < 0 ? `${bid} (BARRED)` : `${bid} (${tOpt}m)`}</option>`;
         }).join("");
-        return `<tr>
-          <td><strong>${vid}</strong></td>
-          <td>${v.vessel_class}<br/><span style="color:var(--muted); font-size:10px;">${v.trade_corridor} &bull; ${v.assigned_channel}</span></td>
-          <td>${v.scheduled_departure}</td>
-          <td>${v.baseline_berth_id} (${tBase}m)</td>
-          <td><select data-vid="${vid}" onchange="onBerthDropdownChange(this)">${opts}</select></td>
-          <td>${tRev >= 0 ? tRev + "m" : "BARRED"}</td>
-          <td style="font-weight:700; color:${typeof delta === "number" && delta < 0 ? "#059669" : (typeof delta === "number" && delta > 0 ? "#d97706" : "#64748b")}">
-            ${typeof delta === "number" ? (delta > 0 ? "+" + delta : delta) + "m" : "ERR"}
-          </td>
-          <td>${tagHtml}</td>
-        </tr>`;
+        return `<tr><td><strong>${vid}</strong></td><td>${v.vessel_class}<br/><span style="color:var(--muted); font-size:10px;">${v.trade_corridor} &bull; ${v.assigned_channel}</span></td><td>${v.scheduled_departure}</td><td>${v.baseline_berth_id} (${tBase}m)</td><td><select data-vid="${vid}" onchange="onBerthDropdownChange(this)">${opts}</select></td><td>${tRev >= 0 ? tRev + "m" : "BARRED"}</td><td style="font-weight:700; color:${typeof delta === "number" && delta < 0 ? "#059669" : (typeof delta === "number" && delta > 0 ? "#d97706" : "#64748b")}">${typeof delta === "number" ? (delta > 0 ? "+" + delta : delta) + "m" : "ERR"}</td><td>${tagHtml}</td></tr>`;
       }).join("");
     }
 
@@ -1282,26 +1448,15 @@
       if (!v || !ba) return;
       const banner = document.getElementById("auditBanner");
       banner.className = "status-banner " + (v.is_feasible ? "pass" : "fail");
-      banner.textContent = v.is_feasible
-        ? `VERDICT: VALID & COMPLIANT — ${v.total_transit_time} min (${v.reassignments_used}/${v.budget_k} moves)`
-        : `VERDICT: INFEASIBLE — See failed checks below`;
-
+      banner.textContent = v.is_feasible ? `VERDICT: VALID & COMPLIANT — ${v.total_transit_time} min (${v.reassignments_used}/${v.budget_k} moves)` : `VERDICT: INFEASIBLE — See failed checks below`;
       document.getElementById("checksList").innerHTML = v.checks.map(c => {
         const violHtml = c.violations.length ? `<div class="violation-detail">${c.violations.map(x => "&bull; " + x).join("<br/>")}</div>` : "";
-        return `<div class="check-item ${c.passed ? "pass" : "fail"}">
-          <div class="check-left"><div style="margin-top:1px;">${statusIconSvg(c.passed ? "done" : "fail")}</div>
-          <div><div style="font-weight:700;">${c.rule_name}</div><div style="font-size:11px; color:var(--muted);">${c.details}</div>${violHtml}</div></div>
-          <span class="tag ${c.passed ? "tag-pass" : "tag-fail"}">${c.passed ? "PASS" : "FAIL"}</span>
-        </div>`;
+        return `<div class="check-item ${c.passed ? "pass" : "fail"}"><div class="check-left"><div style="margin-top:1px;">${statusIconSvg(c.passed ? "done" : "fail")}</div><div><div style="font-weight:700;">${c.rule_name}</div><div style="font-size:11px; color:var(--muted);">${c.details}</div>${violHtml}</div></div><span class="tag ${c.passed ? "tag-pass" : "tag-fail"}">${c.passed ? "PASS" : "FAIL"}</span></div>`;
       }).join("");
-
       const activeDescs = new Set(v.legacy_waivers.map(w => w.description));
       document.getElementById("waiversArea").innerHTML = ba.legacy_waivers.map(bw => {
         const retained = activeDescs.has(bw.description);
-        return `<div class="waiver-card ${retained ? "retained" : "resolved"}">
-          <div><strong>[${bw.category}]</strong> ${bw.description}</div>
-          <span class="tag ${retained ? "tag-lock" : "tag-pass"}">${retained ? "RETAINED" : "RESOLVED"}</span>
-        </div>`;
+        return `<div class="waiver-card ${retained ? "retained" : "resolved"}"><div><strong>[${bw.category}]</strong> ${bw.description}</div><span class="tag ${retained ? "tag-lock" : "tag-pass"}">${retained ? "RETAINED" : "RESOLVED"}</span></div>`;
       }).join("");
     }
 
@@ -1352,15 +1507,12 @@
       const ds = STATE.dataset;
       if (!ds) return;
       const sel = document.getElementById("inspectVoyageSel");
-      if (sel.options.length !== ds.voyage_order.length) {
-        sel.innerHTML = ds.voyage_order.map(vid => `<option value="${vid}">${vid} (${ds.voyages[vid].destination_port}, ${ds.voyages[vid].vessel_class})</option>`).join("");
-      }
+      if (sel.options.length !== ds.voyage_order.length) sel.innerHTML = ds.voyage_order.map(vid => `<option value="${vid}">${vid} (${ds.voyages[vid].destination_port}, ${ds.voyages[vid].vessel_class})</option>`).join("");
       if (!STATE.inspectedVoyageId) STATE.inspectedVoyageId = ds.voyage_order[0];
       sel.value = STATE.inspectedVoyageId;
       const v = ds.voyages[STATE.inspectedVoyageId], curBid = STATE.activeAssignments[v.voyage_id], p = currentParams();
       const tCur = ds.transit_times[`${curBid}|${v.assigned_channel}`], tBase = ds.transit_times[`${v.baseline_berth_id}|${v.assigned_channel}`];
       document.getElementById("inspectorSummary").innerHTML = `<strong>${v.voyage_id}</strong> (${v.origin_port}&rarr;${v.destination_port}) &bull; ${v.hull_id} (<strong>${v.vessel_class}</strong>) &bull; Corridor: <strong>${v.trade_corridor}</strong> &bull; Channel: <strong>${v.assigned_channel}</strong> &bull; Baseline <strong>${v.baseline_berth_id} (${tBase}m)</strong> &rarr; Active <strong>${curBid} (${tCur}m)</strong>`;
-
       document.getElementById("compatGrid").innerHTML = ds.berth_order.map(bid => {
         const b = ds.berths[bid], tVal = ds.transit_times[`${bid}|${v.assigned_channel}`], isCurrent = bid === curBid, reasons = [];
         if (v.locked_berth_id && bid !== v.locked_berth_id) reasons.push(`Locked to ${v.locked_berth_id}`);
@@ -1399,10 +1551,7 @@
       const chList = Array.from(new Set(Object.keys(ds.transit_times).map(k => k.split("|")[1])));
       document.querySelector("#transitMatrixTable thead tr").innerHTML = `<th>Berth</th>${chList.map(c => `<th>${c}</th>`).join("")}<th>Voyage</th>`;
       document.querySelector("#transitMatrixTable tbody").innerHTML = ds.berth_order.map(bid => {
-        const vals = chList.map(ch => {
-          const t = ds.transit_times[`${bid}|${ch}`];
-          return t === undefined ? `<td>—</td>` : (t < 0 ? `<td style="color:var(--red); background:var(--red-tint);">-1</td>` : `<td>${t}m</td>`);
-        }).join("");
+        const vals = chList.map(ch => { const t = ds.transit_times[`${bid}|${ch}`]; return t === undefined ? `<td>—</td>` : (t < 0 ? `<td style="color:var(--red); background:var(--red-tint);">-1</td>` : `<td>${t}m</td>`); }).join("");
         return `<tr><td><strong>${bid}</strong></td>${vals}<td>${occMap[bid] || `<span style="color:var(--muted);">Idle</span>`}</td></tr>`;
       }).join("");
     }
@@ -1465,16 +1614,14 @@
       document.getElementById("budgetK").value = String(kSim);
       document.getElementById("deltaT").value = String(dtSim);
 
-      STATE.simStatuses = {};
-      STATE.simResults = [];
+      STATE.simStatuses = {}; STATE.simResults = [];
       STATE.selectedModels.forEach(mid => { STATE.simStatuses[mid] = { status: "pending", result: null }; });
       renderModelSelector();
       document.getElementById("simStatusSummary").textContent = `SIMULATING ${STATE.selectedModels.size} MODELS...`;
 
       const qs = new URLSearchParams({
         models: Array.from(STATE.selectedModels).join(","),
-        budget_k: String(kSim), delta_t: String(dtSim),
-        corridor_mode: top.corridor_mode, strict_lt: String(top.strict_lt),
+        budget_k: String(kSim), delta_t: String(dtSim), corridor_mode: top.corridor_mode, strict_lt: String(top.strict_lt),
         uncertainty_pct: String(Math.max(0, Math.min(50, parseFloat(document.getElementById("simUncertainty").value) || 0))),
         seed: String(parseInt(document.getElementById("simSeed").value, 10) || 42),
         iterations: String(parseInt(document.getElementById("simIterations").value, 10) || 60),
@@ -1494,9 +1641,7 @@
       });
       es.addEventListener("complete", evt => {
         const data = JSON.parse(evt.data);
-        es.close();
-        STATE.simEventSource = null;
-        STATE.simResults = data.results || [];
+        es.close(); STATE.simEventSource = null; STATE.simResults = data.results || [];
         document.getElementById("simStatusSummary").textContent = `COMPLETE — ${STATE.simResults.length} MODELS EVALUATED`;
         renderSimResults();
       });
@@ -1510,35 +1655,17 @@
       STATE.activeAssignments = { ...r.assignments };
       STATE.activeVerification = r.verification;
       document.getElementById("dispAlg").textContent = r.algorithm;
+      prepareVisualMoves();
       renderAll();
       switchTab("solution");
     }
 
     function renderSimResults() {
-      const ORDER_RANK = {
-        milp: 1, cpsat: 2, hybrid_alns: 3, alns: 4, greedy: 5,
-        tabu: 6, ga_ls: 7, sa: 8, hill_climbing: 9, robust: 10,
-      };
-      const sorted = [...STATE.simResults].sort((a, b) => {
-        const ra = ORDER_RANK[a.model_id] ?? 99;
-        const rb = ORDER_RANK[b.model_id] ?? 99;
-        if (ra !== rb) return ra - rb;
-        return b.score - a.score;
-      });
+      const ORDER_RANK = { milp: 1, cpsat: 2, hybrid_alns: 3, alns: 4, greedy: 5, tabu: 6, ga_ls: 7, sa: 8, hill_climbing: 9, robust: 10 };
+      const sorted = [...STATE.simResults].sort((a, b) => ((ORDER_RANK[a.model_id] ?? 99) - (ORDER_RANK[b.model_id] ?? 99)) || (b.score - a.score));
       document.querySelector("#simResultsTable tbody").innerHTML = sorted.map(r => {
-        const feas = r.verification && r.verification.is_feasible;
-        const tagsHtml = r.tags.map(t => `<span class="mtag ${t}">${t}</span>`).join(" ");
-        return `<tr>
-          <td><span class="model-score-badge">${r.score}/100</span></td>
-          <td class="prose"><strong>${r.algorithm}</strong><div class="model-tags" style="margin-top:3px;">${tagsHtml}</div></td>
-          <td>${r.status}</td>
-          <td><span class="tag ${feas ? "tag-pass" : "tag-fail"}">${feas ? "PASS" : "FAIL"}</span></td>
-          <td><strong>${r.total_transit_time}m</strong></td>
-          <td>${r.sim_mean_transit}m / ${r.sim_worst_transit}m</td>
-          <td>${r.reassignments_used}</td>
-          <td>${r.runtime_ms}ms</td>
-          <td><button class="sm" onclick="loadSimResultToWorkspace('${r.model_id}')">Inspect</button></td>
-        </tr>`;
+        const feas = r.verification && r.verification.is_feasible, tagsHtml = r.tags.map(t => `<span class="mtag ${t}">${t}</span>`).join(" ");
+        return `<tr><td><span class="model-score-badge">${r.score}/100</span></td><td class="prose"><strong>${r.algorithm}</strong><div class="model-tags" style="margin-top:3px;">${tagsHtml}</div></td><td>${r.status}</td><td><span class="tag ${feas ? "tag-pass" : "tag-fail"}">${feas ? "PASS" : "FAIL"}</span></td><td><strong>${r.total_transit_time}m</strong></td><td>${r.sim_mean_transit}m / ${r.sim_worst_transit}m</td><td>${r.reassignments_used}</td><td>${r.runtime_ms}ms</td><td><button class="sm" onclick="loadSimResultToWorkspace('${r.model_id}')">Inspect &amp; Play</button></td></tr>`;
       }).join("");
 
       const svg = document.getElementById("simChartSvg");
@@ -1587,6 +1714,7 @@
       a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" }));
       a.download = `${ds.dataset_id}_revised_berthing_roster.csv`;
       a.click();
+      appendLog(nowTs(), "OK", `Downloaded ${ds.dataset_id}_revised_berthing_roster.csv`);
     }
 
     function exportSubmissionReport() {
@@ -1619,6 +1747,7 @@
       a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/plain;charset=utf-8;" }));
       a.download = `${ds.dataset_id}_round1_submission_report.txt`;
       a.click();
+      appendLog(nowTs(), "OK", `Downloaded ${ds.dataset_id}_round1_submission_report.txt`);
     }
 
     resetStages("Initializing");
